@@ -1,0 +1,1871 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="貓咪餐廳：點哪裡貓咪廚師就走到哪裡，切菜、煮飯、調味、出餐，還可以線上雙人跟朋友一起煮。打開連結就能玩，不用下載。">
+<meta name="theme-color" content="#173f3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="貓咪餐廳">
+<meta property="og:type" content="website">
+<meta property="og:title" content="貓咪餐廳 · 胡鬧廚房">
+<meta property="og:description" content="跟朋友一人一台手機，輸入房號就能一起當貓咪廚師煮菜出餐。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M18 38 L14 12 L40 26 Z' fill='%23f5a65b'/%3E%3Cpath d='M82 38 L86 12 L60 26 Z' fill='%23f5a65b'/%3E%3Ccircle cx='50' cy='56' r='38' fill='%23f5a65b'/%3E%3Ccircle cx='36' cy='52' r='5' fill='%235b3421'/%3E%3Ccircle cx='64' cy='52' r='5' fill='%235b3421'/%3E%3Cpath d='M44 66 Q50 72 56 66' stroke='%235b3421' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>貓咪餐廳 · 胡鬧廚房</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#173f3a;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#fff7ea}
+  html,body{height:100%;overflow:hidden}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));height:100dvh}
+  /* ---- 預設橫屏：整個遊戲就是橫向版面，不用按任何切換鍵 ----
+     手機直著拿（直向）時，版面自動轉 90 度成橫屏，把手機橫過來就能玩；
+     不呼叫全螢幕／方向鎖定 API，所以不會再卡住。 */
+  #app{height:100%;width:100%;display:flex;flex-direction:column;align-items:center}
+  @media (orientation:portrait) and (max-width:900px){
+    #app{position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;
+      transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
+  }
+  /* ---- compact HUD ---- */
+  #hud{width:min(1440px,100%);display:flex;align-items:center;gap:6px;padding:5px 8px;flex-wrap:wrap}
+  .pill{background:#0f2f2b;border:1px solid #2b6a61;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700;line-height:1.5;white-space:nowrap}
+  #phasePill{background:#7a4a21;border-color:#c98d5f}
+  #phasePill.open{background:#0f2f2b;border-color:#2b6a61}
+  .pill b{color:#ffd166}
+  #hud .sp{flex:1}
+  .hbtn{background:#0f2f2b;color:#fff7ea;border:1px solid #2b6a61;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;cursor:pointer;min-height:32px}
+  .hbtn:active{background:#2b6a61}
+  /* ---- stage ---- */
+  #wrap{position:relative;width:min(1440px,100%);flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  canvas{display:block;max-width:100%;max-height:100%;aspect-ratio:16/9;background:#f3e2c2;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  #hint{width:min(1440px,100%);padding:3px 12px;font-size:13px;font-weight:600;text-align:center;color:#ffe9bd;min-height:26px}
+  /* ---- 線上房號 ---- */
+  .codeInput{font-size:22px;font-weight:900;letter-spacing:4px;text-align:center;text-transform:uppercase;width:170px;
+    padding:8px 6px;border:2px solid #b9d8c2;border-radius:12px;color:#2f5d3a;background:#fff}
+  #roomCode{font-size:34px;font-weight:900;letter-spacing:6px;color:#2f7d4f;line-height:1.2}
+  #onlineStatus{font-weight:800;color:#2f7d4f;min-height:22px}
+  /* 提醒改小小一顆在最上面，不擋遊戲畫面；例行提示根本不跳框（見 toast()） */
+  #toast{position:absolute;left:50%;top:5px;transform:translateX(-50%);background:rgba(20,40,38,.88);border:1px solid rgba(255,209,102,.7);color:#fff7ea;
+    padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .15s;white-space:nowrap;max-width:92%;z-index:5}
+  #toast.show{opacity:1}
+  /* ---- overlays ---- */
+  .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(13,38,35,.72);z-index:20;padding:10px}
+  .overlay[hidden]{display:none}
+  .card{background:#fff8ec;color:#4a3421;border-radius:20px;padding:18px 22px;max-width:560px;width:100%;max-height:96%;overflow:auto;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+  .card h1{margin:2px 0 4px;font-size:30px;letter-spacing:1px}
+  .card h2{margin:2px 0 8px;font-size:26px}
+  .card p{margin:6px 0;font-size:15px;line-height:1.65}
+  .steps{text-align:left;margin:10px auto;max-width:440px;font-size:15px;line-height:1.9;font-weight:600}
+  .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
+  .row .lbl{width:100%;font-size:13px;font-weight:800;color:#9a7b55;letter-spacing:2px}
+  .opt{background:#fff;border:2px solid #e4cf9f;color:#4a3421;border-radius:12px;padding:7px 16px;font-size:15px;font-weight:800;cursor:pointer;min-height:40px}
+  .opt.sel{background:#ff8fab;border-color:#e56b8c;color:#fff}
+  .big{background:#ff8fab;border:none;color:#fff;font-size:20px;font-weight:900;border-radius:999px;padding:12px 44px;cursor:pointer;margin-top:14px;min-height:52px;box-shadow:0 5px 0 #d95d84}
+  .big:active{transform:translateY(3px);box-shadow:0 2px 0 #d95d84}
+  /* 橫屏高度較矮（真橫向手機，或直向手機被轉成橫屏後約 390px 高）：
+     開始卡片縮緊＋加寬，難度／玩法／開店按鈕全部一屏可見可點，不用捲動。
+     注意直向時 max-height 看的是未旋轉的視窗高度，所以要同時掛直向條件。 */
+  @media (max-height:520px), (orientation:portrait) and (max-width:900px){
+    .overlay{padding:6px}
+    .card{padding:8px 18px;max-width:min(780px,100%);max-height:100%}
+    .card h1{font-size:22px;margin:0}.card h2{font-size:21px}
+    .card p{font-size:13px;margin:2px 0;line-height:1.45}
+    .steps{font-size:12.5px;line-height:1.45;margin:5px auto;max-width:680px}
+    .row{margin:5px 0 0;align-items:center}
+    .row .lbl{width:auto;letter-spacing:1px}
+    .opt{min-height:32px;padding:4px 13px;font-size:13.5px}
+    .big{font-size:17px;padding:8px 36px;min-height:42px;margin-top:8px}
+    #hint{min-height:28px;padding:3px 12px;font-size:13.5px}
+    #roomCode{font-size:26px}
+  }
+  /* ================= 遊戲介面：封面 → 模式 → 選貓 → 倒數 ================= */
+  .overlay.screen{background:rgba(13,38,35,.55)}
+  #coverOv{background:
+    radial-gradient(circle at 12% 18%,rgba(255,209,102,.35) 0 46px,transparent 47px),
+    radial-gradient(circle at 88% 22%,rgba(255,143,171,.4) 0 58px,transparent 59px),
+    radial-gradient(circle at 82% 86%,rgba(168,216,200,.45) 0 52px,transparent 53px),
+    radial-gradient(circle at 8% 84%,rgba(255,227,236,.7) 0 40px,transparent 41px),
+    linear-gradient(160deg,#ffe3ec 0%,#fff3e0 55%,#e6f4e3 100%)}
+  .coverCard{background:transparent;box-shadow:none;color:#5b3421;max-width:760px;overflow:visible}
+  .coverCard h1{font-size:64px;margin:0;letter-spacing:4px;color:#e56b8c;
+    text-shadow:0 3px 0 #fff,0 7px 0 rgba(217,93,132,.35)}
+  .coverCard .sub{font-size:17px;font-weight:800;color:#8a5a3b;margin:2px 0 0}
+  #coverCv{display:block;margin:2px auto 0;max-width:100%}
+  .playBtn{font-size:27px;padding:15px 72px;min-height:64px;margin-top:4px}
+  .wideCard{max-width:min(880px,97%)}
+  .modeBtns{display:flex;gap:16px;justify-content:center;margin:14px 0 6px;flex-wrap:wrap}
+  .modeBtn{flex:1 1 240px;max-width:320px;background:#fff;border:3px solid #e4cf9f;border-radius:20px;
+    padding:20px 14px 16px;cursor:pointer;color:#4a3421;font-family:inherit}
+  .modeBtn:active{transform:translateY(2px)}
+  .modeBtn .ic{font-size:44px;line-height:1.15}
+  .modeBtn .t{font-size:24px;font-weight:900;margin:4px 0 2px}
+  .modeBtn .d{font-size:14px;font-weight:700;color:#9a7b55;line-height:1.5}
+  .modeBtn:hover{border-color:#ff8fab}
+  .backBtn{background:#fff;border:2px solid #e4cf9f;color:#8a5a3b;border-radius:999px;
+    padding:8px 20px;font-size:15px;font-weight:800;cursor:pointer;min-height:42px;font-family:inherit}
+  .footRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+  .footRow .big{margin-top:0}
+  .footRow .sp{flex:1}
+  /* 選貓：左邊大預覽，右邊貓種＋顏色，下面難度，右下角繼續 */
+  .selLayout{display:flex;gap:16px;align-items:center;text-align:left}
+  .previewBox{flex:0 0 176px;text-align:center;background:#ffe3ec;border:3px dashed #f2a9c0;
+    border-radius:18px;padding:6px 4px 2px}
+  #previewCv{display:block;margin:0 auto}
+  #previewName{font-size:16px;font-weight:900;color:#c94f78;padding-bottom:5px}
+  .selRight{flex:1;min-width:0}
+  .selLbl{font-size:13px;font-weight:900;color:#9a7b55;letter-spacing:2px;margin:4px 0 5px}
+  .breedRow{display:flex;gap:7px;flex-wrap:wrap}
+  .breedBtn{background:#fff;border:2.5px solid #e4cf9f;border-radius:14px;padding:3px 4px 4px;
+    cursor:pointer;color:#4a3421;font-family:inherit;width:76px}
+  .breedBtn canvas{display:block;margin:0 auto}
+  .breedBtn .bn{font-size:13.5px;font-weight:900;line-height:1.25}
+  .breedBtn.sel{border-color:#e56b8c;background:#ffe3ec}
+  .colorRow{display:flex;gap:8px;flex-wrap:wrap}
+  .swatch{width:40px;height:40px;border-radius:50%;border:3px solid #e4cf9f;cursor:pointer;padding:0}
+  .swatch.sel{border-color:#e56b8c;box-shadow:0 0 0 3px #ffd3e2}
+  #diffRow{justify-content:flex-start}
+  #diffRow.disabled{opacity:.55;pointer-events:none}
+  /* 線上 P1 / P2 兩格 */
+  #peerBar{display:flex;gap:12px;justify-content:center;margin:2px 0 8px}
+  #peerBar[hidden]{display:none}
+  .peerSlot{display:flex;align-items:center;gap:9px;background:#fff;border:2.5px solid #e4cf9f;
+    border-radius:16px;padding:3px 14px 3px 6px;min-width:196px;text-align:left}
+  .peerSlot.me{border-color:#e56b8c;background:#ffe9f1}
+  .peerSlot .pt{font-size:16px;font-weight:900}
+  .peerSlot .pd{font-size:13px;font-weight:700;color:#9a7b55}
+  .peerSlot .readyTag{font-size:13px;font-weight:900;color:#2f7d4f}
+  /* 房間畫面 */
+  .roomCols{display:flex;gap:16px;justify-content:center;align-items:stretch;flex-wrap:wrap;margin-top:8px}
+  .roomBox{flex:1 1 250px;max-width:340px;background:#fff;border:2.5px solid #e4cf9f;border-radius:18px;padding:14px}
+  .roomBox h3{margin:0 0 6px;font-size:19px}
+  .roomBox p{font-size:13.5px;color:#9a7b55;font-weight:700}
+  /* 倒數 */
+  #countOv{background:rgba(13,38,35,.35);pointer-events:none}
+  #countNum{font-size:150px;font-weight:900;color:#fff;line-height:1;
+    text-shadow:0 6px 0 rgba(217,93,132,.8),0 14px 34px rgba(0,0,0,.4)}
+  #countNum.pop{animation:countPop .9s ease-out}
+  @keyframes countPop{0%{transform:scale(1.7);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.92);opacity:.85}}
+  @media (prefers-reduced-motion:reduce){#countNum.pop{animation:none}}
+  @media (max-height:520px), (orientation:portrait) and (max-width:900px){
+    .coverCard h1{font-size:44px}
+    .coverCard .sub{font-size:14px}
+    #coverCv{height:118px;width:auto}
+    .playBtn{font-size:21px;padding:10px 52px;min-height:50px}
+    .modeBtn{padding:10px 10px 8px}
+    .modeBtn .ic{font-size:32px}.modeBtn .t{font-size:20px}.modeBtn .d{font-size:12.5px}
+    .previewBox{flex-basis:128px}
+    #previewCv{width:112px;height:112px}
+    #previewName{font-size:14px}
+    .breedBtn{width:64px}
+    .breedBtn canvas{width:46px;height:46px}
+    .breedBtn .bn{font-size:12px}
+    .swatch{width:32px;height:32px}
+    .selLbl{margin:2px 0 3px}
+    .peerSlot{min-width:170px;padding:1px 10px 1px 4px}
+    .peerSlot canvas{width:44px;height:44px}
+    #peerBar{margin-bottom:4px}
+    .footRow{margin-top:5px}
+    .backBtn{min-height:36px;padding:5px 16px;font-size:13.5px}
+    #countNum{font-size:104px}
+    .roomBox{padding:9px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+<div id="hud">
+  <span class="pill">🪙 <b id="coins">0</b></span>
+  <span class="pill">⭐ <b id="stars">0</b></span>
+  <span class="pill">⏰ <b id="clock">4:00</b></span>
+  <span class="pill" id="phasePill">🥣 備料時間</span>
+  <span class="pill">🍽 盤子 <b id="plates">5</b></span>
+  <span class="sp"></span>
+  <button class="hbtn" id="chefBtn" type="button">🐱 我的貓咪</button>
+  <button class="hbtn" id="soundBtn" type="button">🔊</button>
+  <button class="hbtn" id="pauseBtn" type="button">⏸ 暫停</button>
+</div>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720" aria-label="貓咪餐廳遊戲畫面"></canvas>
+  <div id="toast"></div>
+
+  <!-- ① 遊戲封面 -->
+  <div class="overlay screen" id="coverOv">
+    <div class="card coverCard">
+      <h1>🐱 貓咪餐廳</h1>
+      <p class="sub">點哪裡，貓咪廚師就走到哪裡 · 把手機橫著拿就能玩</p>
+      <canvas id="coverCv" width="560" height="190" aria-label="貓咪廚師們"></canvas>
+      <button class="big playBtn" id="playBtn" type="button">▶ 開始遊玩</button>
+    </div>
+  </div>
+
+  <!-- ② 選模式 -->
+  <div class="overlay screen" id="modeOv" hidden>
+    <div class="card wideCard">
+      <h2>今天怎麼玩？</h2>
+      <div class="modeBtns">
+        <button class="modeBtn" id="soloBtn" type="button">
+          <div class="ic">🐱</div><div class="t">單機模式</div>
+          <div class="d">自己一位貓咪廚師<br>選好貓咪和難度就開店</div>
+        </button>
+        <button class="modeBtn" id="onlineBtn" type="button">
+          <div class="ic">🌐</div><div class="t">線上模式</div>
+          <div class="d">跟朋友一人一台手機／電腦<br>輸入房號就能一起煮</div>
+        </button>
+      </div>
+      <div class="footRow"><button class="backBtn" id="backToCover" type="button">← 回封面</button><span class="sp"></span></div>
+    </div>
+  </div>
+
+  <!-- ③ 線上：建立／加入房間 -->
+  <div class="overlay screen" id="onlineOv" hidden>
+    <div class="card wideCard">
+      <h2>🌐 線上雙人</h2>
+      <p>這是網站版：把連結傳給朋友，朋友點開就能玩，不用下載檔案。輸入房號就能跟你一起煮。</p>
+      <div class="roomCols">
+        <div class="roomBox">
+          <h3>🏠 我來開房間（P1）</h3>
+          <button class="opt" id="hostBtn" type="button">建立房間</button>
+          <div id="roomCode" hidden></div>
+          <p id="roomHint" hidden>把房號告訴朋友；或複製網址列的連結傳給朋友，連結裡已經帶著房號，朋友點開會自動加入。</p>
+        </div>
+        <div class="roomBox">
+          <h3>🚪 加入朋友的房間（P2）</h3>
+          <div class="row">
+            <input class="codeInput" id="joinCode" maxlength="5" placeholder="房號" autocomplete="off" autocapitalize="characters">
+            <button class="opt" id="joinBtn" type="button">輸入房號加入</button>
+          </div>
+          <p>輸入朋友給你的 5 碼房號。</p>
+        </div>
+      </div>
+      <p id="onlineStatus"></p>
+      <div class="footRow"><button class="backBtn" id="backFromOnline" type="button">← 回模式選擇</button><span class="sp"></span></div>
+    </div>
+  </div>
+
+  <!-- ④ 選貓咪（上面選貓種＋顏色，下面選難度，右下角繼續） -->
+  <div class="overlay screen" id="selectOv" hidden>
+    <div class="card wideCard">
+      <h2 id="selectTitle">選你的貓咪廚師</h2>
+      <div id="peerBar" hidden>
+        <div class="peerSlot" id="p1Slot"><canvas id="p1Cv" width="64" height="64"></canvas>
+          <div><div class="pt">P1 <span class="readyTag" id="p1Ready"></span></div><div class="pd" id="p1Desc">選貓咪中…</div></div></div>
+        <div class="peerSlot" id="p2Slot"><canvas id="p2Cv" width="64" height="64"></canvas>
+          <div><div class="pt">P2 <span class="readyTag" id="p2Ready"></span></div><div class="pd" id="p2Desc">選貓咪中…</div></div></div>
+      </div>
+      <div class="selLayout">
+        <div class="previewBox">
+          <canvas id="previewCv" width="160" height="160" aria-label="你的貓咪預覽"></canvas>
+          <div id="previewName">橘色虎斑貓</div>
+        </div>
+        <div class="selRight">
+          <div class="selLbl">選貓種</div>
+          <div class="breedRow" id="breedRow"></div>
+          <div class="selLbl">選顏色</div>
+          <div class="colorRow" id="colorRow"></div>
+        </div>
+      </div>
+      <div class="row" id="diffRow"><span class="lbl" id="diffLbl">客人耐心</span>
+        <button class="opt sel" data-diff="easy" type="button">😌 超輕鬆</button>
+        <button class="opt" data-diff="mid" type="button">🙂 輕鬆</button>
+        <button class="opt" data-diff="hard" type="button">😼 正常</button>
+      </div>
+      <div class="footRow">
+        <button class="backBtn" id="backFromSelect" type="button">← 返回</button>
+        <span class="sp"></span><span id="selectStatus" style="font-weight:800;color:#2f7d4f"></span>
+        <button class="big" id="continueBtn" type="button">繼續 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ 開店倒數 -->
+  <div class="overlay" id="countOv" hidden><div id="countNum">3</div></div>
+
+  <div class="overlay" id="endOv" hidden>
+    <div class="card">
+      <h2 id="endTitle">打烊囉！</h2>
+      <p id="endText"></p>
+      <div class="footRow"><button class="backBtn" id="homeBtn" type="button">← 回封面</button><span class="sp"></span><button class="big" id="againBtn" type="button">再開一家店</button></div>
+    </div>
+  </div>
+</div>
+<div id="hint">點「開始遊玩」開店囉</div>
+</div>
+
+<!-- 線上連線程式（PeerJS 1.5.4，MIT 授權）直接內建：網站版不依賴外部 CDN，
+     打開連結就能玩，不會因為 CDN 載入失敗而連不上。 -->
+<script>
+(()=>{function e(e,t,n,r){Object.defineProperty(e,t,{get:n,set:r,enumerable:!0,configurable:!0})}function t(e){return e&&e.__esModule?e.default:e}class n{constructor(){this.chunkedMTU=16300,this._dataCount=1,this.chunk=e=>{let t=[],n=e.byteLength,r=Math.ceil(n/this.chunkedMTU),i=0,o=0;for(;o<n;){let s=Math.min(n,o+this.chunkedMTU),a=e.slice(o,s),c={__peerData:this._dataCount,n:i,data:a,total:r};t.push(c),o=s,i++}return this._dataCount++,t}}}class r{append_buffer(e){this.flush(),this._parts.push(e)}append(e){this._pieces.push(e)}flush(){if(this._pieces.length>0){let e=new Uint8Array(this._pieces);this._parts.push(e),this._pieces=[]}}toArrayBuffer(){let e=[];for(let t of this._parts)e.push(t);return function(e){let t=0;for(let n of e)t+=n.byteLength;let n=new Uint8Array(t),r=0;for(let t of e){let e=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);n.set(e,r),r+=t.byteLength}return n}(e).buffer}constructor(){this.encoder=new TextEncoder,this._pieces=[],this._parts=[]}}function i(e){return new s(e).unpack()}function o(e){let t=new a,n=t.pack(e);return n instanceof Promise?n.then(()=>t.getBuffer()):t.getBuffer()}class s{unpack(){let e;let t=this.unpack_uint8();if(t<128)return t;if((224^t)<32)return(224^t)-32;if((e=160^t)<=15)return this.unpack_raw(e);if((e=176^t)<=15)return this.unpack_string(e);if((e=144^t)<=15)return this.unpack_array(e);if((e=128^t)<=15)return this.unpack_map(e);switch(t){case 192:return null;case 193:case 212:case 213:case 214:case 215:return;case 194:return!1;case 195:return!0;case 202:return this.unpack_float();case 203:return this.unpack_double();case 204:return this.unpack_uint8();case 205:return this.unpack_uint16();case 206:return this.unpack_uint32();case 207:return this.unpack_uint64();case 208:return this.unpack_int8();case 209:return this.unpack_int16();case 210:return this.unpack_int32();case 211:return this.unpack_int64();case 216:return e=this.unpack_uint16(),this.unpack_string(e);case 217:return e=this.unpack_uint32(),this.unpack_string(e);case 218:return e=this.unpack_uint16(),this.unpack_raw(e);case 219:return e=this.unpack_uint32(),this.unpack_raw(e);case 220:return e=this.unpack_uint16(),this.unpack_array(e);case 221:return e=this.unpack_uint32(),this.unpack_array(e);case 222:return e=this.unpack_uint16(),this.unpack_map(e);case 223:return e=this.unpack_uint32(),this.unpack_map(e)}}unpack_uint8(){let e=255&this.dataView[this.index];return this.index++,e}unpack_uint16(){let e=this.read(2),t=(255&e[0])*256+(255&e[1]);return this.index+=2,t}unpack_uint32(){let e=this.read(4),t=((256*e[0]+e[1])*256+e[2])*256+e[3];return this.index+=4,t}unpack_uint64(){let e=this.read(8),t=((((((256*e[0]+e[1])*256+e[2])*256+e[3])*256+e[4])*256+e[5])*256+e[6])*256+e[7];return this.index+=8,t}unpack_int8(){let e=this.unpack_uint8();return e<128?e:e-256}unpack_int16(){let e=this.unpack_uint16();return e<32768?e:e-65536}unpack_int32(){let e=this.unpack_uint32();return e<2147483648?e:e-4294967296}unpack_int64(){let e=this.unpack_uint64();return e<0x7fffffffffffffff?e:e-18446744073709552e3}unpack_raw(e){if(this.length<this.index+e)throw Error(`BinaryPackFailure: index is out of range ${this.index} ${e} ${this.length}`);let t=this.dataBuffer.slice(this.index,this.index+e);return this.index+=e,t}unpack_string(e){let t,n;let r=this.read(e),i=0,o="";for(;i<e;)(t=r[i])<160?(n=t,i++):(192^t)<32?(n=(31&t)<<6|63&r[i+1],i+=2):(224^t)<16?(n=(15&t)<<12|(63&r[i+1])<<6|63&r[i+2],i+=3):(n=(7&t)<<18|(63&r[i+1])<<12|(63&r[i+2])<<6|63&r[i+3],i+=4),o+=String.fromCodePoint(n);return this.index+=e,o}unpack_array(e){let t=Array(e);for(let n=0;n<e;n++)t[n]=this.unpack();return t}unpack_map(e){let t={};for(let n=0;n<e;n++)t[this.unpack()]=this.unpack();return t}unpack_float(){let e=this.unpack_uint32();return(0==e>>31?1:-1)*(8388607&e|8388608)*2**((e>>23&255)-127-23)}unpack_double(){let e=this.unpack_uint32(),t=this.unpack_uint32(),n=(e>>20&2047)-1023;return(0==e>>31?1:-1)*((1048575&e|1048576)*2**(n-20)+t*2**(n-52))}read(e){let t=this.index;if(t+e<=this.length)return this.dataView.subarray(t,t+e);throw Error("BinaryPackFailure: read index out of range")}constructor(e){this.index=0,this.dataBuffer=e,this.dataView=new Uint8Array(this.dataBuffer),this.length=this.dataBuffer.byteLength}}class a{getBuffer(){return this._bufferBuilder.toArrayBuffer()}pack(e){if("string"==typeof e)this.pack_string(e);else if("number"==typeof e)Math.floor(e)===e?this.pack_integer(e):this.pack_double(e);else if("boolean"==typeof e)!0===e?this._bufferBuilder.append(195):!1===e&&this._bufferBuilder.append(194);else if(void 0===e)this._bufferBuilder.append(192);else if("object"==typeof e){if(null===e)this._bufferBuilder.append(192);else{let t=e.constructor;if(e instanceof Array){let t=this.pack_array(e);if(t instanceof Promise)return t.then(()=>this._bufferBuilder.flush())}else if(e instanceof ArrayBuffer)this.pack_bin(new Uint8Array(e));else if("BYTES_PER_ELEMENT"in e)this.pack_bin(new Uint8Array(e.buffer,e.byteOffset,e.byteLength));else if(e instanceof Date)this.pack_string(e.toString());else if(e instanceof Blob)return e.arrayBuffer().then(e=>{this.pack_bin(new Uint8Array(e)),this._bufferBuilder.flush()});else if(t==Object||t.toString().startsWith("class")){let t=this.pack_object(e);if(t instanceof Promise)return t.then(()=>this._bufferBuilder.flush())}else throw Error(`Type "${t.toString()}" not yet supported`)}}else throw Error(`Type "${typeof e}" not yet supported`);this._bufferBuilder.flush()}pack_bin(e){let t=e.length;if(t<=15)this.pack_uint8(160+t);else if(t<=65535)this._bufferBuilder.append(218),this.pack_uint16(t);else if(t<=4294967295)this._bufferBuilder.append(219),this.pack_uint32(t);else throw Error("Invalid length");this._bufferBuilder.append_buffer(e)}pack_string(e){let t=this._textEncoder.encode(e),n=t.length;if(n<=15)this.pack_uint8(176+n);else if(n<=65535)this._bufferBuilder.append(216),this.pack_uint16(n);else if(n<=4294967295)this._bufferBuilder.append(217),this.pack_uint32(n);else throw Error("Invalid length");this._bufferBuilder.append_buffer(t)}pack_array(e){let t=e.length;if(t<=15)this.pack_uint8(144+t);else if(t<=65535)this._bufferBuilder.append(220),this.pack_uint16(t);else if(t<=4294967295)this._bufferBuilder.append(221),this.pack_uint32(t);else throw Error("Invalid length");let n=r=>{if(r<t){let t=this.pack(e[r]);return t instanceof Promise?t.then(()=>n(r+1)):n(r+1)}};return n(0)}pack_integer(e){if(e>=-32&&e<=127)this._bufferBuilder.append(255&e);else if(e>=0&&e<=255)this._bufferBuilder.append(204),this.pack_uint8(e);else if(e>=-128&&e<=127)this._bufferBuilder.append(208),this.pack_int8(e);else if(e>=0&&e<=65535)this._bufferBuilder.append(205),this.pack_uint16(e);else if(e>=-32768&&e<=32767)this._bufferBuilder.append(209),this.pack_int16(e);else if(e>=0&&e<=4294967295)this._bufferBuilder.append(206),this.pack_uint32(e);else if(e>=-2147483648&&e<=2147483647)this._bufferBuilder.append(210),this.pack_int32(e);else if(e>=-0x8000000000000000&&e<=0x7fffffffffffffff)this._bufferBuilder.append(211),this.pack_int64(e);else if(e>=0&&e<=18446744073709552e3)this._bufferBuilder.append(207),this.pack_uint64(e);else throw Error("Invalid integer")}pack_double(e){let t=0;e<0&&(t=1,e=-e);let n=Math.floor(Math.log(e)/Math.LN2),r=Math.floor((e/2**n-1)*4503599627370496),i=t<<31|n+1023<<20|r/4294967296&1048575;this._bufferBuilder.append(203),this.pack_int32(i),this.pack_int32(r%4294967296)}pack_object(e){let t=Object.keys(e),n=t.length;if(n<=15)this.pack_uint8(128+n);else if(n<=65535)this._bufferBuilder.append(222),this.pack_uint16(n);else if(n<=4294967295)this._bufferBuilder.append(223),this.pack_uint32(n);else throw Error("Invalid length");let r=n=>{if(n<t.length){let i=t[n];if(e.hasOwnProperty(i)){this.pack(i);let t=this.pack(e[i]);if(t instanceof Promise)return t.then(()=>r(n+1))}return r(n+1)}};return r(0)}pack_uint8(e){this._bufferBuilder.append(e)}pack_uint16(e){this._bufferBuilder.append(e>>8),this._bufferBuilder.append(255&e)}pack_uint32(e){let t=4294967295&e;this._bufferBuilder.append((4278190080&t)>>>24),this._bufferBuilder.append((16711680&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t)}pack_uint64(e){let t=e/4294967296,n=e%4294967296;this._bufferBuilder.append((4278190080&t)>>>24),this._bufferBuilder.append((16711680&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t),this._bufferBuilder.append((4278190080&n)>>>24),this._bufferBuilder.append((16711680&n)>>>16),this._bufferBuilder.append((65280&n)>>>8),this._bufferBuilder.append(255&n)}pack_int8(e){this._bufferBuilder.append(255&e)}pack_int16(e){this._bufferBuilder.append((65280&e)>>8),this._bufferBuilder.append(255&e)}pack_int32(e){this._bufferBuilder.append(e>>>24&255),this._bufferBuilder.append((16711680&e)>>>16),this._bufferBuilder.append((65280&e)>>>8),this._bufferBuilder.append(255&e)}pack_int64(e){let t=Math.floor(e/4294967296),n=e%4294967296;this._bufferBuilder.append((4278190080&t)>>>24),this._bufferBuilder.append((16711680&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t),this._bufferBuilder.append((4278190080&n)>>>24),this._bufferBuilder.append((16711680&n)>>>16),this._bufferBuilder.append((65280&n)>>>8),this._bufferBuilder.append(255&n)}constructor(){this._bufferBuilder=new r,this._textEncoder=new TextEncoder}}let c=!0,l=!0;function p(e,t,n){let r=e.match(t);return r&&r.length>=n&&parseInt(r[n],10)}function d(e,t,n){if(!e.RTCPeerConnection)return;let r=e.RTCPeerConnection.prototype,i=r.addEventListener;r.addEventListener=function(e,r){if(e!==t)return i.apply(this,arguments);let o=e=>{let t=n(e);t&&(r.handleEvent?r.handleEvent(t):r(t))};return this._eventMap=this._eventMap||{},this._eventMap[t]||(this._eventMap[t]=new Map),this._eventMap[t].set(r,o),i.apply(this,[e,o])};let o=r.removeEventListener;r.removeEventListener=function(e,n){if(e!==t||!this._eventMap||!this._eventMap[t]||!this._eventMap[t].has(n))return o.apply(this,arguments);let r=this._eventMap[t].get(n);return this._eventMap[t].delete(n),0===this._eventMap[t].size&&delete this._eventMap[t],0===Object.keys(this._eventMap).length&&delete this._eventMap,o.apply(this,[e,r])},Object.defineProperty(r,"on"+t,{get(){return this["_on"+t]},set(e){this["_on"+t]&&(this.removeEventListener(t,this["_on"+t]),delete this["_on"+t]),e&&this.addEventListener(t,this["_on"+t]=e)},enumerable:!0,configurable:!0})}function h(e){return"boolean"!=typeof e?Error("Argument type: "+typeof e+". Please use a boolean."):(c=e,e?"adapter.js logging disabled":"adapter.js logging enabled")}function u(e){return"boolean"!=typeof e?Error("Argument type: "+typeof e+". Please use a boolean."):(l=!e,"adapter.js deprecation warnings "+(e?"disabled":"enabled"))}function f(){"object"!=typeof window||c||"undefined"==typeof console||"function"!=typeof console.log||console.log.apply(console,arguments)}function m(e,t){l&&console.warn(e+" is deprecated, please use "+t+" instead.")}function g(e){return"[object Object]"===Object.prototype.toString.call(e)}function y(e,t,n){let r=n?"outbound-rtp":"inbound-rtp",i=new Map;if(null===t)return i;let o=[];return e.forEach(e=>{"track"===e.type&&e.trackIdentifier===t.id&&o.push(e)}),o.forEach(t=>{e.forEach(n=>{n.type===r&&n.trackId===t.id&&function e(t,n,r){!n||r.has(n.id)||(r.set(n.id,n),Object.keys(n).forEach(i=>{i.endsWith("Id")?e(t,t.get(n[i]),r):i.endsWith("Ids")&&n[i].forEach(n=>{e(t,t.get(n),r)})}))}(e,n,i)})}),i}var _,C,b,v,k,T,S,R,P,w,E,D,x,I,M,O,j={};function L(e,t){let n=e&&e.navigator;if(!n.mediaDevices)return;let r=function(e){if("object"!=typeof e||e.mandatory||e.optional)return e;let t={};return Object.keys(e).forEach(n=>{if("require"===n||"advanced"===n||"mediaSource"===n)return;let r="object"==typeof e[n]?e[n]:{ideal:e[n]};void 0!==r.exact&&"number"==typeof r.exact&&(r.min=r.max=r.exact);let i=function(e,t){return e?e+t.charAt(0).toUpperCase()+t.slice(1):"deviceId"===t?"sourceId":t};if(void 0!==r.ideal){t.optional=t.optional||[];let e={};"number"==typeof r.ideal?(e[i("min",n)]=r.ideal,t.optional.push(e),(e={})[i("max",n)]=r.ideal):e[i("",n)]=r.ideal,t.optional.push(e)}void 0!==r.exact&&"number"!=typeof r.exact?(t.mandatory=t.mandatory||{},t.mandatory[i("",n)]=r.exact):["min","max"].forEach(e=>{void 0!==r[e]&&(t.mandatory=t.mandatory||{},t.mandatory[i(e,n)]=r[e])})}),e.advanced&&(t.optional=(t.optional||[]).concat(e.advanced)),t},i=function(e,i){if(t.version>=61)return i(e);if((e=JSON.parse(JSON.stringify(e)))&&"object"==typeof e.audio){let t=function(e,t,n){t in e&&!(n in e)&&(e[n]=e[t],delete e[t])};t((e=JSON.parse(JSON.stringify(e))).audio,"autoGainControl","googAutoGainControl"),t(e.audio,"noiseSuppression","googNoiseSuppression"),e.audio=r(e.audio)}if(e&&"object"==typeof e.video){let o=e.video.facingMode;o=o&&("object"==typeof o?o:{ideal:o});let s=t.version<66;if(o&&("user"===o.exact||"environment"===o.exact||"user"===o.ideal||"environment"===o.ideal)&&!(n.mediaDevices.getSupportedConstraints&&n.mediaDevices.getSupportedConstraints().facingMode&&!s)){let t;if(delete e.video.facingMode,"environment"===o.exact||"environment"===o.ideal?t=["back","rear"]:("user"===o.exact||"user"===o.ideal)&&(t=["front"]),t)return n.mediaDevices.enumerateDevices().then(n=>{let s=(n=n.filter(e=>"videoinput"===e.kind)).find(e=>t.some(t=>e.label.toLowerCase().includes(t)));return!s&&n.length&&t.includes("back")&&(s=n[n.length-1]),s&&(e.video.deviceId=o.exact?{exact:s.deviceId}:{ideal:s.deviceId}),e.video=r(e.video),f("chrome: "+JSON.stringify(e)),i(e)})}e.video=r(e.video)}return f("chrome: "+JSON.stringify(e)),i(e)},o=function(e){return t.version>=64?e:{name:({PermissionDeniedError:"NotAllowedError",PermissionDismissedError:"NotAllowedError",InvalidStateError:"NotAllowedError",DevicesNotFoundError:"NotFoundError",ConstraintNotSatisfiedError:"OverconstrainedError",TrackStartError:"NotReadableError",MediaDeviceFailedDueToShutdown:"NotAllowedError",MediaDeviceKillSwitchOn:"NotAllowedError",TabCaptureError:"AbortError",ScreenCaptureError:"AbortError",DeviceCaptureError:"AbortError"})[e.name]||e.name,message:e.message,constraint:e.constraint||e.constraintName,toString(){return this.name+(this.message&&": ")+this.message}}};if(n.getUserMedia=(function(e,t,r){i(e,e=>{n.webkitGetUserMedia(e,t,e=>{r&&r(o(e))})})}).bind(n),n.mediaDevices.getUserMedia){let e=n.mediaDevices.getUserMedia.bind(n.mediaDevices);n.mediaDevices.getUserMedia=function(t){return i(t,t=>e(t).then(e=>{if(t.audio&&!e.getAudioTracks().length||t.video&&!e.getVideoTracks().length)throw e.getTracks().forEach(e=>{e.stop()}),new DOMException("","NotFoundError");return e},e=>Promise.reject(o(e))))}}}function A(e){e.MediaStream=e.MediaStream||e.webkitMediaStream}function B(e){if("object"!=typeof e||!e.RTCPeerConnection||"ontrack"in e.RTCPeerConnection.prototype)d(e,"track",e=>(e.transceiver||Object.defineProperty(e,"transceiver",{value:{receiver:e.receiver}}),e));else{Object.defineProperty(e.RTCPeerConnection.prototype,"ontrack",{get(){return this._ontrack},set(e){this._ontrack&&this.removeEventListener("track",this._ontrack),this.addEventListener("track",this._ontrack=e)},enumerable:!0,configurable:!0});let t=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){return this._ontrackpoly||(this._ontrackpoly=t=>{t.stream.addEventListener("addtrack",n=>{let r;r=e.RTCPeerConnection.prototype.getReceivers?this.getReceivers().find(e=>e.track&&e.track.id===n.track.id):{track:n.track};let i=new Event("track");i.track=n.track,i.receiver=r,i.transceiver={receiver:r},i.streams=[t.stream],this.dispatchEvent(i)}),t.stream.getTracks().forEach(n=>{let r;r=e.RTCPeerConnection.prototype.getReceivers?this.getReceivers().find(e=>e.track&&e.track.id===n.id):{track:n};let i=new Event("track");i.track=n,i.receiver=r,i.transceiver={receiver:r},i.streams=[t.stream],this.dispatchEvent(i)})},this.addEventListener("addstream",this._ontrackpoly)),t.apply(this,arguments)}}}function F(e){if("object"==typeof e&&e.RTCPeerConnection&&!("getSenders"in e.RTCPeerConnection.prototype)&&"createDTMFSender"in e.RTCPeerConnection.prototype){let t=function(e,t){return{track:t,get dtmf(){return void 0===this._dtmf&&("audio"===t.kind?this._dtmf=e.createDTMFSender(t):this._dtmf=null),this._dtmf},_pc:e}};if(!e.RTCPeerConnection.prototype.getSenders){e.RTCPeerConnection.prototype.getSenders=function(){return this._senders=this._senders||[],this._senders.slice()};let n=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addTrack=function(e,r){let i=n.apply(this,arguments);return i||(i=t(this,e),this._senders.push(i)),i};let r=e.RTCPeerConnection.prototype.removeTrack;e.RTCPeerConnection.prototype.removeTrack=function(e){r.apply(this,arguments);let t=this._senders.indexOf(e);-1!==t&&this._senders.splice(t,1)}}let n=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(e){this._senders=this._senders||[],n.apply(this,[e]),e.getTracks().forEach(e=>{this._senders.push(t(this,e))})};let r=e.RTCPeerConnection.prototype.removeStream;e.RTCPeerConnection.prototype.removeStream=function(e){this._senders=this._senders||[],r.apply(this,[e]),e.getTracks().forEach(e=>{let t=this._senders.find(t=>t.track===e);t&&this._senders.splice(this._senders.indexOf(t),1)})}}else if("object"==typeof e&&e.RTCPeerConnection&&"getSenders"in e.RTCPeerConnection.prototype&&"createDTMFSender"in e.RTCPeerConnection.prototype&&e.RTCRtpSender&&!("dtmf"in e.RTCRtpSender.prototype)){let t=e.RTCPeerConnection.prototype.getSenders;e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e},Object.defineProperty(e.RTCRtpSender.prototype,"dtmf",{get(){return void 0===this._dtmf&&("audio"===this.track.kind?this._dtmf=this._pc.createDTMFSender(this.track):this._dtmf=null),this._dtmf}})}}function U(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender&&e.RTCRtpReceiver))return;if(!("getStats"in e.RTCRtpSender.prototype)){let t=e.RTCPeerConnection.prototype.getSenders;t&&(e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e});let n=e.RTCPeerConnection.prototype.addTrack;n&&(e.RTCPeerConnection.prototype.addTrack=function(){let e=n.apply(this,arguments);return e._pc=this,e}),e.RTCRtpSender.prototype.getStats=function(){let e=this;return this._pc.getStats().then(t=>y(t,e.track,!0))}}if(!("getStats"in e.RTCRtpReceiver.prototype)){let t=e.RTCPeerConnection.prototype.getReceivers;t&&(e.RTCPeerConnection.prototype.getReceivers=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e}),d(e,"track",e=>(e.receiver._pc=e.srcElement,e)),e.RTCRtpReceiver.prototype.getStats=function(){let e=this;return this._pc.getStats().then(t=>y(t,e.track,!1))}}if(!("getStats"in e.RTCRtpSender.prototype&&"getStats"in e.RTCRtpReceiver.prototype))return;let t=e.RTCPeerConnection.prototype.getStats;e.RTCPeerConnection.prototype.getStats=function(){if(arguments.length>0&&arguments[0]instanceof e.MediaStreamTrack){let e,t,n;let r=arguments[0];return(this.getSenders().forEach(t=>{t.track===r&&(e?n=!0:e=t)}),this.getReceivers().forEach(e=>(e.track===r&&(t?n=!0:t=e),e.track===r)),n||e&&t)?Promise.reject(new DOMException("There are more than one sender or receiver for the track.","InvalidAccessError")):e?e.getStats():t?t.getStats():Promise.reject(new DOMException("There is no sender or receiver for the track.","InvalidAccessError"))}return t.apply(this,arguments)}}function z(e){e.RTCPeerConnection.prototype.getLocalStreams=function(){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},Object.keys(this._shimmedLocalStreams).map(e=>this._shimmedLocalStreams[e][0])};let t=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addTrack=function(e,n){if(!n)return t.apply(this,arguments);this._shimmedLocalStreams=this._shimmedLocalStreams||{};let r=t.apply(this,arguments);return this._shimmedLocalStreams[n.id]?-1===this._shimmedLocalStreams[n.id].indexOf(r)&&this._shimmedLocalStreams[n.id].push(r):this._shimmedLocalStreams[n.id]=[n,r],r};let n=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(e){this._shimmedLocalStreams=this._shimmedLocalStreams||{},e.getTracks().forEach(e=>{if(this.getSenders().find(t=>t.track===e))throw new DOMException("Track already exists.","InvalidAccessError")});let t=this.getSenders();n.apply(this,arguments);let r=this.getSenders().filter(e=>-1===t.indexOf(e));this._shimmedLocalStreams[e.id]=[e].concat(r)};let r=e.RTCPeerConnection.prototype.removeStream;e.RTCPeerConnection.prototype.removeStream=function(e){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},delete this._shimmedLocalStreams[e.id],r.apply(this,arguments)};let i=e.RTCPeerConnection.prototype.removeTrack;e.RTCPeerConnection.prototype.removeTrack=function(e){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},e&&Object.keys(this._shimmedLocalStreams).forEach(t=>{let n=this._shimmedLocalStreams[t].indexOf(e);-1!==n&&this._shimmedLocalStreams[t].splice(n,1),1===this._shimmedLocalStreams[t].length&&delete this._shimmedLocalStreams[t]}),i.apply(this,arguments)}}function N(e,t){if(!e.RTCPeerConnection)return;if(e.RTCPeerConnection.prototype.addTrack&&t.version>=65)return z(e);let n=e.RTCPeerConnection.prototype.getLocalStreams;e.RTCPeerConnection.prototype.getLocalStreams=function(){let e=n.apply(this);return this._reverseStreams=this._reverseStreams||{},e.map(e=>this._reverseStreams[e.id])};let r=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(t){if(this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{},t.getTracks().forEach(e=>{if(this.getSenders().find(t=>t.track===e))throw new DOMException("Track already exists.","InvalidAccessError")}),!this._reverseStreams[t.id]){let n=new e.MediaStream(t.getTracks());this._streams[t.id]=n,this._reverseStreams[n.id]=t,t=n}r.apply(this,[t])};let i=e.RTCPeerConnection.prototype.removeStream;function o(e,t){let n=t.sdp;return Object.keys(e._reverseStreams||[]).forEach(t=>{let r=e._reverseStreams[t],i=e._streams[r.id];n=n.replace(RegExp(i.id,"g"),r.id)}),new RTCSessionDescription({type:t.type,sdp:n})}e.RTCPeerConnection.prototype.removeStream=function(e){this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{},i.apply(this,[this._streams[e.id]||e]),delete this._reverseStreams[this._streams[e.id]?this._streams[e.id].id:e.id],delete this._streams[e.id]},e.RTCPeerConnection.prototype.addTrack=function(t,n){if("closed"===this.signalingState)throw new DOMException("The RTCPeerConnection's signalingState is 'closed'.","InvalidStateError");let r=[].slice.call(arguments,1);if(1!==r.length||!r[0].getTracks().find(e=>e===t))throw new DOMException("The adapter.js addTrack polyfill only supports a single  stream which is associated with the specified track.","NotSupportedError");if(this.getSenders().find(e=>e.track===t))throw new DOMException("Track already exists.","InvalidAccessError");this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{};let i=this._streams[n.id];if(i)i.addTrack(t),Promise.resolve().then(()=>{this.dispatchEvent(new Event("negotiationneeded"))});else{let r=new e.MediaStream([t]);this._streams[n.id]=r,this._reverseStreams[r.id]=n,this.addStream(r)}return this.getSenders().find(e=>e.track===t)},["createOffer","createAnswer"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){let e=arguments,t=arguments.length&&"function"==typeof arguments[0];return t?n.apply(this,[t=>{let n=o(this,t);e[0].apply(null,[n])},t=>{e[1]&&e[1].apply(null,t)},arguments[2]]):n.apply(this,arguments).then(e=>o(this,e))}})[t]});let s=e.RTCPeerConnection.prototype.setLocalDescription;e.RTCPeerConnection.prototype.setLocalDescription=function(){var e,t;let n;return arguments.length&&arguments[0].type&&(arguments[0]=(e=this,t=arguments[0],n=t.sdp,Object.keys(e._reverseStreams||[]).forEach(t=>{let r=e._reverseStreams[t],i=e._streams[r.id];n=n.replace(RegExp(r.id,"g"),i.id)}),new RTCSessionDescription({type:t.type,sdp:n}))),s.apply(this,arguments)};let a=Object.getOwnPropertyDescriptor(e.RTCPeerConnection.prototype,"localDescription");Object.defineProperty(e.RTCPeerConnection.prototype,"localDescription",{get(){let e=a.get.apply(this);return""===e.type?e:o(this,e)}}),e.RTCPeerConnection.prototype.removeTrack=function(e){let t;if("closed"===this.signalingState)throw new DOMException("The RTCPeerConnection's signalingState is 'closed'.","InvalidStateError");if(!e._pc)throw new DOMException("Argument 1 of RTCPeerConnection.removeTrack does not implement interface RTCRtpSender.","TypeError");if(e._pc!==this)throw new DOMException("Sender was not created by this connection.","InvalidAccessError");this._streams=this._streams||{},Object.keys(this._streams).forEach(n=>{this._streams[n].getTracks().find(t=>e.track===t)&&(t=this._streams[n])}),t&&(1===t.getTracks().length?this.removeStream(this._reverseStreams[t.id]):t.removeTrack(e.track),this.dispatchEvent(new Event("negotiationneeded")))}}function $(e,t){!e.RTCPeerConnection&&e.webkitRTCPeerConnection&&(e.RTCPeerConnection=e.webkitRTCPeerConnection),e.RTCPeerConnection&&t.version<53&&["setLocalDescription","setRemoteDescription","addIceCandidate"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){return arguments[0]=new("addIceCandidate"===t?e.RTCIceCandidate:e.RTCSessionDescription)(arguments[0]),n.apply(this,arguments)}})[t]})}function J(e,t){d(e,"negotiationneeded",e=>{let n=e.target;if(!(t.version<72)&&(!n.getConfiguration||"plan-b"!==n.getConfiguration().sdpSemantics)||"stable"===n.signalingState)return e})}e(j,"shimMediaStream",()=>A),e(j,"shimOnTrack",()=>B),e(j,"shimGetSendersWithDtmf",()=>F),e(j,"shimSenderReceiverGetStats",()=>U),e(j,"shimAddTrackRemoveTrackWithNative",()=>z),e(j,"shimAddTrackRemoveTrack",()=>N),e(j,"shimPeerConnection",()=>$),e(j,"fixNegotiationNeeded",()=>J),e(j,"shimGetUserMedia",()=>L);var V={};function G(e,t){let n=e&&e.navigator,r=e&&e.MediaStreamTrack;if(n.getUserMedia=function(e,t,r){m("navigator.getUserMedia","navigator.mediaDevices.getUserMedia"),n.mediaDevices.getUserMedia(e).then(t,r)},!(t.version>55&&"autoGainControl"in n.mediaDevices.getSupportedConstraints())){let e=function(e,t,n){t in e&&!(n in e)&&(e[n]=e[t],delete e[t])},t=n.mediaDevices.getUserMedia.bind(n.mediaDevices);if(n.mediaDevices.getUserMedia=function(n){return"object"==typeof n&&"object"==typeof n.audio&&(e((n=JSON.parse(JSON.stringify(n))).audio,"autoGainControl","mozAutoGainControl"),e(n.audio,"noiseSuppression","mozNoiseSuppression")),t(n)},r&&r.prototype.getSettings){let t=r.prototype.getSettings;r.prototype.getSettings=function(){let n=t.apply(this,arguments);return e(n,"mozAutoGainControl","autoGainControl"),e(n,"mozNoiseSuppression","noiseSuppression"),n}}if(r&&r.prototype.applyConstraints){let t=r.prototype.applyConstraints;r.prototype.applyConstraints=function(n){return"audio"===this.kind&&"object"==typeof n&&(e(n=JSON.parse(JSON.stringify(n)),"autoGainControl","mozAutoGainControl"),e(n,"noiseSuppression","mozNoiseSuppression")),t.apply(this,[n])}}}}function W(e,t){e.navigator.mediaDevices&&"getDisplayMedia"in e.navigator.mediaDevices||!e.navigator.mediaDevices||(e.navigator.mediaDevices.getDisplayMedia=function(n){if(!(n&&n.video)){let e=new DOMException("getDisplayMedia without video constraints is undefined");return e.name="NotFoundError",e.code=8,Promise.reject(e)}return!0===n.video?n.video={mediaSource:t}:n.video.mediaSource=t,e.navigator.mediaDevices.getUserMedia(n)})}function H(e){"object"==typeof e&&e.RTCTrackEvent&&"receiver"in e.RTCTrackEvent.prototype&&!("transceiver"in e.RTCTrackEvent.prototype)&&Object.defineProperty(e.RTCTrackEvent.prototype,"transceiver",{get(){return{receiver:this.receiver}}})}function Y(e,t){if("object"!=typeof e||!(e.RTCPeerConnection||e.mozRTCPeerConnection))return;!e.RTCPeerConnection&&e.mozRTCPeerConnection&&(e.RTCPeerConnection=e.mozRTCPeerConnection),t.version<53&&["setLocalDescription","setRemoteDescription","addIceCandidate"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){return arguments[0]=new("addIceCandidate"===t?e.RTCIceCandidate:e.RTCSessionDescription)(arguments[0]),n.apply(this,arguments)}})[t]});let n={inboundrtp:"inbound-rtp",outboundrtp:"outbound-rtp",candidatepair:"candidate-pair",localcandidate:"local-candidate",remotecandidate:"remote-candidate"},r=e.RTCPeerConnection.prototype.getStats;e.RTCPeerConnection.prototype.getStats=function(){let[e,i,o]=arguments;return r.apply(this,[e||null]).then(e=>{if(t.version<53&&!i)try{e.forEach(e=>{e.type=n[e.type]||e.type})}catch(t){if("TypeError"!==t.name)throw t;e.forEach((t,r)=>{e.set(r,Object.assign({},t,{type:n[t.type]||t.type}))})}return e}).then(i,o)}}function K(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender)||e.RTCRtpSender&&"getStats"in e.RTCRtpSender.prototype)return;let t=e.RTCPeerConnection.prototype.getSenders;t&&(e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e});let n=e.RTCPeerConnection.prototype.addTrack;n&&(e.RTCPeerConnection.prototype.addTrack=function(){let e=n.apply(this,arguments);return e._pc=this,e}),e.RTCRtpSender.prototype.getStats=function(){return this.track?this._pc.getStats(this.track):Promise.resolve(new Map)}}function X(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender)||e.RTCRtpSender&&"getStats"in e.RTCRtpReceiver.prototype)return;let t=e.RTCPeerConnection.prototype.getReceivers;t&&(e.RTCPeerConnection.prototype.getReceivers=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e}),d(e,"track",e=>(e.receiver._pc=e.srcElement,e)),e.RTCRtpReceiver.prototype.getStats=function(){return this._pc.getStats(this.track)}}function q(e){!e.RTCPeerConnection||"removeStream"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.removeStream=function(e){m("removeStream","removeTrack"),this.getSenders().forEach(t=>{t.track&&e.getTracks().includes(t.track)&&this.removeTrack(t)})})}function Q(e){e.DataChannel&&!e.RTCDataChannel&&(e.RTCDataChannel=e.DataChannel)}function Z(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.addTransceiver;t&&(e.RTCPeerConnection.prototype.addTransceiver=function(){this.setParametersPromises=[];let e=arguments[1]&&arguments[1].sendEncodings;void 0===e&&(e=[]);let n=(e=[...e]).length>0;n&&e.forEach(e=>{if("rid"in e&&!/^[a-z0-9]{0,16}$/i.test(e.rid))throw TypeError("Invalid RID value provided.");if("scaleResolutionDownBy"in e&&!(parseFloat(e.scaleResolutionDownBy)>=1))throw RangeError("scale_resolution_down_by must be >= 1.0");if("maxFramerate"in e&&!(parseFloat(e.maxFramerate)>=0))throw RangeError("max_framerate must be >= 0.0")});let r=t.apply(this,arguments);if(n){let{sender:t}=r,n=t.getParameters();"encodings"in n&&(1!==n.encodings.length||0!==Object.keys(n.encodings[0]).length)||(n.encodings=e,t.sendEncodings=e,this.setParametersPromises.push(t.setParameters(n).then(()=>{delete t.sendEncodings}).catch(()=>{delete t.sendEncodings})))}return r})}function ee(e){if(!("object"==typeof e&&e.RTCRtpSender))return;let t=e.RTCRtpSender.prototype.getParameters;t&&(e.RTCRtpSender.prototype.getParameters=function(){let e=t.apply(this,arguments);return"encodings"in e||(e.encodings=[].concat(this.sendEncodings||[{}])),e})}function et(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.createOffer;e.RTCPeerConnection.prototype.createOffer=function(){return this.setParametersPromises&&this.setParametersPromises.length?Promise.all(this.setParametersPromises).then(()=>t.apply(this,arguments)).finally(()=>{this.setParametersPromises=[]}):t.apply(this,arguments)}}function en(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.createAnswer;e.RTCPeerConnection.prototype.createAnswer=function(){return this.setParametersPromises&&this.setParametersPromises.length?Promise.all(this.setParametersPromises).then(()=>t.apply(this,arguments)).finally(()=>{this.setParametersPromises=[]}):t.apply(this,arguments)}}e(V,"shimOnTrack",()=>H),e(V,"shimPeerConnection",()=>Y),e(V,"shimSenderGetStats",()=>K),e(V,"shimReceiverGetStats",()=>X),e(V,"shimRemoveStream",()=>q),e(V,"shimRTCDataChannel",()=>Q),e(V,"shimAddTransceiver",()=>Z),e(V,"shimGetParameters",()=>ee),e(V,"shimCreateOffer",()=>et),e(V,"shimCreateAnswer",()=>en),e(V,"shimGetUserMedia",()=>G),e(V,"shimGetDisplayMedia",()=>W);var er={};function ei(e){if("object"==typeof e&&e.RTCPeerConnection){if("getLocalStreams"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.getLocalStreams=function(){return this._localStreams||(this._localStreams=[]),this._localStreams}),!("addStream"in e.RTCPeerConnection.prototype)){let t=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addStream=function(e){this._localStreams||(this._localStreams=[]),this._localStreams.includes(e)||this._localStreams.push(e),e.getAudioTracks().forEach(n=>t.call(this,n,e)),e.getVideoTracks().forEach(n=>t.call(this,n,e))},e.RTCPeerConnection.prototype.addTrack=function(e,...n){return n&&n.forEach(e=>{this._localStreams?this._localStreams.includes(e)||this._localStreams.push(e):this._localStreams=[e]}),t.apply(this,arguments)}}"removeStream"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.removeStream=function(e){this._localStreams||(this._localStreams=[]);let t=this._localStreams.indexOf(e);if(-1===t)return;this._localStreams.splice(t,1);let n=e.getTracks();this.getSenders().forEach(e=>{n.includes(e.track)&&this.removeTrack(e)})})}}function eo(e){if("object"==typeof e&&e.RTCPeerConnection&&("getRemoteStreams"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.getRemoteStreams=function(){return this._remoteStreams?this._remoteStreams:[]}),!("onaddstream"in e.RTCPeerConnection.prototype))){Object.defineProperty(e.RTCPeerConnection.prototype,"onaddstream",{get(){return this._onaddstream},set(e){this._onaddstream&&(this.removeEventListener("addstream",this._onaddstream),this.removeEventListener("track",this._onaddstreampoly)),this.addEventListener("addstream",this._onaddstream=e),this.addEventListener("track",this._onaddstreampoly=e=>{e.streams.forEach(e=>{if(this._remoteStreams||(this._remoteStreams=[]),this._remoteStreams.includes(e))return;this._remoteStreams.push(e);let t=new Event("addstream");t.stream=e,this.dispatchEvent(t)})})}});let t=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){let e=this;return this._onaddstreampoly||this.addEventListener("track",this._onaddstreampoly=function(t){t.streams.forEach(t=>{if(e._remoteStreams||(e._remoteStreams=[]),e._remoteStreams.indexOf(t)>=0)return;e._remoteStreams.push(t);let n=new Event("addstream");n.stream=t,e.dispatchEvent(n)})}),t.apply(e,arguments)}}}function es(e){if("object"!=typeof e||!e.RTCPeerConnection)return;let t=e.RTCPeerConnection.prototype,n=t.createOffer,r=t.createAnswer,i=t.setLocalDescription,o=t.setRemoteDescription,s=t.addIceCandidate;t.createOffer=function(e,t){let r=arguments.length>=2?arguments[2]:arguments[0],i=n.apply(this,[r]);return t?(i.then(e,t),Promise.resolve()):i},t.createAnswer=function(e,t){let n=arguments.length>=2?arguments[2]:arguments[0],i=r.apply(this,[n]);return t?(i.then(e,t),Promise.resolve()):i};let a=function(e,t,n){let r=i.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r};t.setLocalDescription=a,a=function(e,t,n){let r=o.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r},t.setRemoteDescription=a,a=function(e,t,n){let r=s.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r},t.addIceCandidate=a}function ea(e){let t=e&&e.navigator;if(t.mediaDevices&&t.mediaDevices.getUserMedia){let e=t.mediaDevices,n=e.getUserMedia.bind(e);t.mediaDevices.getUserMedia=e=>n(ec(e))}!t.getUserMedia&&t.mediaDevices&&t.mediaDevices.getUserMedia&&(t.getUserMedia=(function(e,n,r){t.mediaDevices.getUserMedia(e).then(n,r)}).bind(t))}function ec(e){return e&&void 0!==e.video?Object.assign({},e,{video:function e(t){return g(t)?Object.keys(t).reduce(function(n,r){let i=g(t[r]),o=i?e(t[r]):t[r],s=i&&!Object.keys(o).length;return void 0===o||s?n:Object.assign(n,{[r]:o})},{}):t}(e.video)}):e}function el(e){if(!e.RTCPeerConnection)return;let t=e.RTCPeerConnection;e.RTCPeerConnection=function(e,n){if(e&&e.iceServers){let t=[];for(let n=0;n<e.iceServers.length;n++){let r=e.iceServers[n];void 0===r.urls&&r.url?(m("RTCIceServer.url","RTCIceServer.urls"),(r=JSON.parse(JSON.stringify(r))).urls=r.url,delete r.url,t.push(r)):t.push(e.iceServers[n])}e.iceServers=t}return new t(e,n)},e.RTCPeerConnection.prototype=t.prototype,"generateCertificate"in t&&Object.defineProperty(e.RTCPeerConnection,"generateCertificate",{get:()=>t.generateCertificate})}function ep(e){"object"==typeof e&&e.RTCTrackEvent&&"receiver"in e.RTCTrackEvent.prototype&&!("transceiver"in e.RTCTrackEvent.prototype)&&Object.defineProperty(e.RTCTrackEvent.prototype,"transceiver",{get(){return{receiver:this.receiver}}})}function ed(e){let t=e.RTCPeerConnection.prototype.createOffer;e.RTCPeerConnection.prototype.createOffer=function(e){if(e){void 0!==e.offerToReceiveAudio&&(e.offerToReceiveAudio=!!e.offerToReceiveAudio);let t=this.getTransceivers().find(e=>"audio"===e.receiver.track.kind);!1===e.offerToReceiveAudio&&t?"sendrecv"===t.direction?t.setDirection?t.setDirection("sendonly"):t.direction="sendonly":"recvonly"===t.direction&&(t.setDirection?t.setDirection("inactive"):t.direction="inactive"):!0!==e.offerToReceiveAudio||t||this.addTransceiver("audio",{direction:"recvonly"}),void 0!==e.offerToReceiveVideo&&(e.offerToReceiveVideo=!!e.offerToReceiveVideo);let n=this.getTransceivers().find(e=>"video"===e.receiver.track.kind);!1===e.offerToReceiveVideo&&n?"sendrecv"===n.direction?n.setDirection?n.setDirection("sendonly"):n.direction="sendonly":"recvonly"===n.direction&&(n.setDirection?n.setDirection("inactive"):n.direction="inactive"):!0!==e.offerToReceiveVideo||n||this.addTransceiver("video",{direction:"recvonly"})}return t.apply(this,arguments)}}function eh(e){"object"!=typeof e||e.AudioContext||(e.AudioContext=e.webkitAudioContext)}e(er,"shimLocalStreamsAPI",()=>ei),e(er,"shimRemoteStreamsAPI",()=>eo),e(er,"shimCallbacksAPI",()=>es),e(er,"shimGetUserMedia",()=>ea),e(er,"shimConstraints",()=>ec),e(er,"shimRTCIceServerUrls",()=>el),e(er,"shimTrackEventTransceiver",()=>ep),e(er,"shimCreateOfferLegacy",()=>ed),e(er,"shimAudioContext",()=>eh);var eu={};e(eu,"shimRTCIceCandidate",()=>eg),e(eu,"shimRTCIceCandidateRelayProtocol",()=>ey),e(eu,"shimMaxMessageSize",()=>e_),e(eu,"shimSendThrowTypeError",()=>eC),e(eu,"shimConnectionState",()=>eb),e(eu,"removeExtmapAllowMixed",()=>ev),e(eu,"shimAddIceCandidateNullOrEmpty",()=>ek),e(eu,"shimParameterlessSetLocalDescription",()=>eT);var ef={};let em={};function eg(e){if(!e.RTCIceCandidate||e.RTCIceCandidate&&"foundation"in e.RTCIceCandidate.prototype)return;let n=e.RTCIceCandidate;e.RTCIceCandidate=function(e){if("object"==typeof e&&e.candidate&&0===e.candidate.indexOf("a=")&&((e=JSON.parse(JSON.stringify(e))).candidate=e.candidate.substring(2)),e.candidate&&e.candidate.length){let r=new n(e),i=t(ef).parseCandidate(e.candidate);for(let e in i)e in r||Object.defineProperty(r,e,{value:i[e]});return r.toJSON=function(){return{candidate:r.candidate,sdpMid:r.sdpMid,sdpMLineIndex:r.sdpMLineIndex,usernameFragment:r.usernameFragment}},r}return new n(e)},e.RTCIceCandidate.prototype=n.prototype,d(e,"icecandidate",t=>(t.candidate&&Object.defineProperty(t,"candidate",{value:new e.RTCIceCandidate(t.candidate),writable:"false"}),t))}function ey(e){!e.RTCIceCandidate||e.RTCIceCandidate&&"relayProtocol"in e.RTCIceCandidate.prototype||d(e,"icecandidate",e=>{if(e.candidate){let n=t(ef).parseCandidate(e.candidate.candidate);"relay"===n.type&&(e.candidate.relayProtocol=({0:"tls",1:"tcp",2:"udp"})[n.priority>>24])}return e})}function e_(e,n){if(!e.RTCPeerConnection)return;"sctp"in e.RTCPeerConnection.prototype||Object.defineProperty(e.RTCPeerConnection.prototype,"sctp",{get(){return void 0===this._sctp?null:this._sctp}});let r=function(e){if(!e||!e.sdp)return!1;let n=t(ef).splitSections(e.sdp);return n.shift(),n.some(e=>{let n=t(ef).parseMLine(e);return n&&"application"===n.kind&&-1!==n.protocol.indexOf("SCTP")})},i=function(e){let t=e.sdp.match(/mozilla...THIS_IS_SDPARTA-(\d+)/);if(null===t||t.length<2)return -1;let n=parseInt(t[1],10);return n!=n?-1:n},o=function(e){let t=65536;return"firefox"===n.browser&&(t=n.version<57?-1===e?16384:2147483637:n.version<60?57===n.version?65535:65536:2147483637),t},s=function(e,r){let i=65536;"firefox"===n.browser&&57===n.version&&(i=65535);let o=t(ef).matchPrefix(e.sdp,"a=max-message-size:");return o.length>0?i=parseInt(o[0].substring(19),10):"firefox"===n.browser&&-1!==r&&(i=2147483637),i},a=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){if(this._sctp=null,"chrome"===n.browser&&n.version>=76){let{sdpSemantics:e}=this.getConfiguration();"plan-b"===e&&Object.defineProperty(this,"sctp",{get(){return void 0===this._sctp?null:this._sctp},enumerable:!0,configurable:!0})}if(r(arguments[0])){let e;let t=i(arguments[0]),n=o(t),r=s(arguments[0],t);e=0===n&&0===r?Number.POSITIVE_INFINITY:0===n||0===r?Math.max(n,r):Math.min(n,r);let a={};Object.defineProperty(a,"maxMessageSize",{get:()=>e}),this._sctp=a}return a.apply(this,arguments)}}function eC(e){if(!(e.RTCPeerConnection&&"createDataChannel"in e.RTCPeerConnection.prototype))return;function t(e,t){let n=e.send;e.send=function(){let r=arguments[0],i=r.length||r.size||r.byteLength;if("open"===e.readyState&&t.sctp&&i>t.sctp.maxMessageSize)throw TypeError("Message too large (can send a maximum of "+t.sctp.maxMessageSize+" bytes)");return n.apply(e,arguments)}}let n=e.RTCPeerConnection.prototype.createDataChannel;e.RTCPeerConnection.prototype.createDataChannel=function(){let e=n.apply(this,arguments);return t(e,this),e},d(e,"datachannel",e=>(t(e.channel,e.target),e))}function eb(e){if(!e.RTCPeerConnection||"connectionState"in e.RTCPeerConnection.prototype)return;let t=e.RTCPeerConnection.prototype;Object.defineProperty(t,"connectionState",{get(){return({completed:"connected",checking:"connecting"})[this.iceConnectionState]||this.iceConnectionState},enumerable:!0,configurable:!0}),Object.defineProperty(t,"onconnectionstatechange",{get(){return this._onconnectionstatechange||null},set(e){this._onconnectionstatechange&&(this.removeEventListener("connectionstatechange",this._onconnectionstatechange),delete this._onconnectionstatechange),e&&this.addEventListener("connectionstatechange",this._onconnectionstatechange=e)},enumerable:!0,configurable:!0}),["setLocalDescription","setRemoteDescription"].forEach(e=>{let n=t[e];t[e]=function(){return this._connectionstatechangepoly||(this._connectionstatechangepoly=e=>{let t=e.target;if(t._lastConnectionState!==t.connectionState){t._lastConnectionState=t.connectionState;let n=new Event("connectionstatechange",e);t.dispatchEvent(n)}return e},this.addEventListener("iceconnectionstatechange",this._connectionstatechangepoly)),n.apply(this,arguments)}})}function ev(e,t){if(!e.RTCPeerConnection||"chrome"===t.browser&&t.version>=71||"safari"===t.browser&&t.version>=605)return;let n=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(t){if(t&&t.sdp&&-1!==t.sdp.indexOf("\na=extmap-allow-mixed")){let n=t.sdp.split("\n").filter(e=>"a=extmap-allow-mixed"!==e.trim()).join("\n");e.RTCSessionDescription&&t instanceof e.RTCSessionDescription?arguments[0]=new e.RTCSessionDescription({type:t.type,sdp:n}):t.sdp=n}return n.apply(this,arguments)}}function ek(e,t){if(!(e.RTCPeerConnection&&e.RTCPeerConnection.prototype))return;let n=e.RTCPeerConnection.prototype.addIceCandidate;n&&0!==n.length&&(e.RTCPeerConnection.prototype.addIceCandidate=function(){return arguments[0]?("chrome"===t.browser&&t.version<78||"firefox"===t.browser&&t.version<68||"safari"===t.browser)&&arguments[0]&&""===arguments[0].candidate?Promise.resolve():n.apply(this,arguments):(arguments[1]&&arguments[1].apply(null),Promise.resolve())})}function eT(e,t){if(!(e.RTCPeerConnection&&e.RTCPeerConnection.prototype))return;let n=e.RTCPeerConnection.prototype.setLocalDescription;n&&0!==n.length&&(e.RTCPeerConnection.prototype.setLocalDescription=function(){let e=arguments[0]||{};if("object"!=typeof e||e.type&&e.sdp)return n.apply(this,arguments);if(!(e={type:e.type,sdp:e.sdp}).type)switch(this.signalingState){case"stable":case"have-local-offer":case"have-remote-pranswer":e.type="offer";break;default:e.type="answer"}return e.sdp||"offer"!==e.type&&"answer"!==e.type?n.apply(this,[e]):("offer"===e.type?this.createOffer:this.createAnswer).apply(this).then(e=>n.apply(this,[e]))})}em.generateIdentifier=function(){return Math.random().toString(36).substring(2,12)},em.localCName=em.generateIdentifier(),em.splitLines=function(e){return e.trim().split("\n").map(e=>e.trim())},em.splitSections=function(e){return e.split("\nm=").map((e,t)=>(t>0?"m="+e:e).trim()+"\r\n")},em.getDescription=function(e){let t=em.splitSections(e);return t&&t[0]},em.getMediaSections=function(e){let t=em.splitSections(e);return t.shift(),t},em.matchPrefix=function(e,t){return em.splitLines(e).filter(e=>0===e.indexOf(t))},em.parseCandidate=function(e){let t;let n={foundation:(t=0===e.indexOf("a=candidate:")?e.substring(12).split(" "):e.substring(10).split(" "))[0],component:{1:"rtp",2:"rtcp"}[t[1]]||t[1],protocol:t[2].toLowerCase(),priority:parseInt(t[3],10),ip:t[4],address:t[4],port:parseInt(t[5],10),type:t[7]};for(let e=8;e<t.length;e+=2)switch(t[e]){case"raddr":n.relatedAddress=t[e+1];break;case"rport":n.relatedPort=parseInt(t[e+1],10);break;case"tcptype":n.tcpType=t[e+1];break;case"ufrag":n.ufrag=t[e+1],n.usernameFragment=t[e+1];break;default:void 0===n[t[e]]&&(n[t[e]]=t[e+1])}return n},em.writeCandidate=function(e){let t=[];t.push(e.foundation);let n=e.component;"rtp"===n?t.push(1):"rtcp"===n?t.push(2):t.push(n),t.push(e.protocol.toUpperCase()),t.push(e.priority),t.push(e.address||e.ip),t.push(e.port);let r=e.type;return t.push("typ"),t.push(r),"host"!==r&&e.relatedAddress&&e.relatedPort&&(t.push("raddr"),t.push(e.relatedAddress),t.push("rport"),t.push(e.relatedPort)),e.tcpType&&"tcp"===e.protocol.toLowerCase()&&(t.push("tcptype"),t.push(e.tcpType)),(e.usernameFragment||e.ufrag)&&(t.push("ufrag"),t.push(e.usernameFragment||e.ufrag)),"candidate:"+t.join(" ")},em.parseIceOptions=function(e){return e.substring(14).split(" ")},em.parseRtpMap=function(e){let t=e.substring(9).split(" "),n={payloadType:parseInt(t.shift(),10)};return t=t[0].split("/"),n.name=t[0],n.clockRate=parseInt(t[1],10),n.channels=3===t.length?parseInt(t[2],10):1,n.numChannels=n.channels,n},em.writeRtpMap=function(e){let t=e.payloadType;void 0!==e.preferredPayloadType&&(t=e.preferredPayloadType);let n=e.channels||e.numChannels||1;return"a=rtpmap:"+t+" "+e.name+"/"+e.clockRate+(1!==n?"/"+n:"")+"\r\n"},em.parseExtmap=function(e){let t=e.substring(9).split(" ");return{id:parseInt(t[0],10),direction:t[0].indexOf("/")>0?t[0].split("/")[1]:"sendrecv",uri:t[1],attributes:t.slice(2).join(" ")}},em.writeExtmap=function(e){return"a=extmap:"+(e.id||e.preferredId)+(e.direction&&"sendrecv"!==e.direction?"/"+e.direction:"")+" "+e.uri+(e.attributes?" "+e.attributes:"")+"\r\n"},em.parseFmtp=function(e){let t;let n={},r=e.substring(e.indexOf(" ")+1).split(";");for(let e=0;e<r.length;e++)n[(t=r[e].trim().split("="))[0].trim()]=t[1];return n},em.writeFmtp=function(e){let t="",n=e.payloadType;if(void 0!==e.preferredPayloadType&&(n=e.preferredPayloadType),e.parameters&&Object.keys(e.parameters).length){let r=[];Object.keys(e.parameters).forEach(t=>{void 0!==e.parameters[t]?r.push(t+"="+e.parameters[t]):r.push(t)}),t+="a=fmtp:"+n+" "+r.join(";")+"\r\n"}return t},em.parseRtcpFb=function(e){let t=e.substring(e.indexOf(" ")+1).split(" ");return{type:t.shift(),parameter:t.join(" ")}},em.writeRtcpFb=function(e){let t="",n=e.payloadType;return void 0!==e.preferredPayloadType&&(n=e.preferredPayloadType),e.rtcpFeedback&&e.rtcpFeedback.length&&e.rtcpFeedback.forEach(e=>{t+="a=rtcp-fb:"+n+" "+e.type+(e.parameter&&e.parameter.length?" "+e.parameter:"")+"\r\n"}),t},em.parseSsrcMedia=function(e){let t=e.indexOf(" "),n={ssrc:parseInt(e.substring(7,t),10)},r=e.indexOf(":",t);return r>-1?(n.attribute=e.substring(t+1,r),n.value=e.substring(r+1)):n.attribute=e.substring(t+1),n},em.parseSsrcGroup=function(e){let t=e.substring(13).split(" ");return{semantics:t.shift(),ssrcs:t.map(e=>parseInt(e,10))}},em.getMid=function(e){let t=em.matchPrefix(e,"a=mid:")[0];if(t)return t.substring(6)},em.parseFingerprint=function(e){let t=e.substring(14).split(" ");return{algorithm:t[0].toLowerCase(),value:t[1].toUpperCase()}},em.getDtlsParameters=function(e,t){return{role:"auto",fingerprints:em.matchPrefix(e+t,"a=fingerprint:").map(em.parseFingerprint)}},em.writeDtlsParameters=function(e,t){let n="a=setup:"+t+"\r\n";return e.fingerprints.forEach(e=>{n+="a=fingerprint:"+e.algorithm+" "+e.value+"\r\n"}),n},em.parseCryptoLine=function(e){let t=e.substring(9).split(" ");return{tag:parseInt(t[0],10),cryptoSuite:t[1],keyParams:t[2],sessionParams:t.slice(3)}},em.writeCryptoLine=function(e){return"a=crypto:"+e.tag+" "+e.cryptoSuite+" "+("object"==typeof e.keyParams?em.writeCryptoKeyParams(e.keyParams):e.keyParams)+(e.sessionParams?" "+e.sessionParams.join(" "):"")+"\r\n"},em.parseCryptoKeyParams=function(e){if(0!==e.indexOf("inline:"))return null;let t=e.substring(7).split("|");return{keyMethod:"inline",keySalt:t[0],lifeTime:t[1],mkiValue:t[2]?t[2].split(":")[0]:void 0,mkiLength:t[2]?t[2].split(":")[1]:void 0}},em.writeCryptoKeyParams=function(e){return e.keyMethod+":"+e.keySalt+(e.lifeTime?"|"+e.lifeTime:"")+(e.mkiValue&&e.mkiLength?"|"+e.mkiValue+":"+e.mkiLength:"")},em.getCryptoParameters=function(e,t){return em.matchPrefix(e+t,"a=crypto:").map(em.parseCryptoLine)},em.getIceParameters=function(e,t){let n=em.matchPrefix(e+t,"a=ice-ufrag:")[0],r=em.matchPrefix(e+t,"a=ice-pwd:")[0];return n&&r?{usernameFragment:n.substring(12),password:r.substring(10)}:null},em.writeIceParameters=function(e){let t="a=ice-ufrag:"+e.usernameFragment+"\r\na=ice-pwd:"+e.password+"\r\n";return e.iceLite&&(t+="a=ice-lite\r\n"),t},em.parseRtpParameters=function(e){let t={codecs:[],headerExtensions:[],fecMechanisms:[],rtcp:[]},n=em.splitLines(e)[0].split(" ");t.profile=n[2];for(let r=3;r<n.length;r++){let i=n[r],o=em.matchPrefix(e,"a=rtpmap:"+i+" ")[0];if(o){let n=em.parseRtpMap(o),r=em.matchPrefix(e,"a=fmtp:"+i+" ");switch(n.parameters=r.length?em.parseFmtp(r[0]):{},n.rtcpFeedback=em.matchPrefix(e,"a=rtcp-fb:"+i+" ").map(em.parseRtcpFb),t.codecs.push(n),n.name.toUpperCase()){case"RED":case"ULPFEC":t.fecMechanisms.push(n.name.toUpperCase())}}}em.matchPrefix(e,"a=extmap:").forEach(e=>{t.headerExtensions.push(em.parseExtmap(e))});let r=em.matchPrefix(e,"a=rtcp-fb:* ").map(em.parseRtcpFb);return t.codecs.forEach(e=>{r.forEach(t=>{e.rtcpFeedback.find(e=>e.type===t.type&&e.parameter===t.parameter)||e.rtcpFeedback.push(t)})}),t},em.writeRtpDescription=function(e,t){let n="";n+="m="+e+" "+(t.codecs.length>0?"9":"0")+" "+(t.profile||"UDP/TLS/RTP/SAVPF")+" "+t.codecs.map(e=>void 0!==e.preferredPayloadType?e.preferredPayloadType:e.payloadType).join(" ")+"\r\nc=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\n",t.codecs.forEach(e=>{n+=em.writeRtpMap(e)+em.writeFmtp(e)+em.writeRtcpFb(e)});let r=0;return t.codecs.forEach(e=>{e.maxptime>r&&(r=e.maxptime)}),r>0&&(n+="a=maxptime:"+r+"\r\n"),t.headerExtensions&&t.headerExtensions.forEach(e=>{n+=em.writeExtmap(e)}),n},em.parseRtpEncodingParameters=function(e){let t;let n=[],r=em.parseRtpParameters(e),i=-1!==r.fecMechanisms.indexOf("RED"),o=-1!==r.fecMechanisms.indexOf("ULPFEC"),s=em.matchPrefix(e,"a=ssrc:").map(e=>em.parseSsrcMedia(e)).filter(e=>"cname"===e.attribute),a=s.length>0&&s[0].ssrc,c=em.matchPrefix(e,"a=ssrc-group:FID").map(e=>e.substring(17).split(" ").map(e=>parseInt(e,10)));c.length>0&&c[0].length>1&&c[0][0]===a&&(t=c[0][1]),r.codecs.forEach(e=>{if("RTX"===e.name.toUpperCase()&&e.parameters.apt){let r={ssrc:a,codecPayloadType:parseInt(e.parameters.apt,10)};a&&t&&(r.rtx={ssrc:t}),n.push(r),i&&((r=JSON.parse(JSON.stringify(r))).fec={ssrc:a,mechanism:o?"red+ulpfec":"red"},n.push(r))}}),0===n.length&&a&&n.push({ssrc:a});let l=em.matchPrefix(e,"b=");return l.length&&(l=0===l[0].indexOf("b=TIAS:")?parseInt(l[0].substring(7),10):0===l[0].indexOf("b=AS:")?950*parseInt(l[0].substring(5),10)-16e3:void 0,n.forEach(e=>{e.maxBitrate=l})),n},em.parseRtcpParameters=function(e){let t={},n=em.matchPrefix(e,"a=ssrc:").map(e=>em.parseSsrcMedia(e)).filter(e=>"cname"===e.attribute)[0];n&&(t.cname=n.value,t.ssrc=n.ssrc);let r=em.matchPrefix(e,"a=rtcp-rsize");t.reducedSize=r.length>0,t.compound=0===r.length;let i=em.matchPrefix(e,"a=rtcp-mux");return t.mux=i.length>0,t},em.writeRtcpParameters=function(e){let t="";return e.reducedSize&&(t+="a=rtcp-rsize\r\n"),e.mux&&(t+="a=rtcp-mux\r\n"),void 0!==e.ssrc&&e.cname&&(t+="a=ssrc:"+e.ssrc+" cname:"+e.cname+"\r\n"),t},em.parseMsid=function(e){let t;let n=em.matchPrefix(e,"a=msid:");if(1===n.length)return{stream:(t=n[0].substring(7).split(" "))[0],track:t[1]};let r=em.matchPrefix(e,"a=ssrc:").map(e=>em.parseSsrcMedia(e)).filter(e=>"msid"===e.attribute);if(r.length>0)return{stream:(t=r[0].value.split(" "))[0],track:t[1]}},em.parseSctpDescription=function(e){let t;let n=em.parseMLine(e),r=em.matchPrefix(e,"a=max-message-size:");r.length>0&&(t=parseInt(r[0].substring(19),10)),isNaN(t)&&(t=65536);let i=em.matchPrefix(e,"a=sctp-port:");if(i.length>0)return{port:parseInt(i[0].substring(12),10),protocol:n.fmt,maxMessageSize:t};let o=em.matchPrefix(e,"a=sctpmap:");if(o.length>0){let e=o[0].substring(10).split(" ");return{port:parseInt(e[0],10),protocol:e[1],maxMessageSize:t}}},em.writeSctpDescription=function(e,t){let n=[];return n="DTLS/SCTP"!==e.protocol?["m="+e.kind+" 9 "+e.protocol+" "+t.protocol+"\r\n","c=IN IP4 0.0.0.0\r\n","a=sctp-port:"+t.port+"\r\n"]:["m="+e.kind+" 9 "+e.protocol+" "+t.port+"\r\n","c=IN IP4 0.0.0.0\r\n","a=sctpmap:"+t.port+" "+t.protocol+" 65535\r\n"],void 0!==t.maxMessageSize&&n.push("a=max-message-size:"+t.maxMessageSize+"\r\n"),n.join("")},em.generateSessionId=function(){return Math.random().toString().substr(2,22)},em.writeSessionBoilerplate=function(e,t,n){return"v=0\r\no="+(n||"thisisadapterortc")+" "+(e||em.generateSessionId())+" "+(void 0!==t?t:2)+" IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n"},em.getDirection=function(e,t){let n=em.splitLines(e);for(let e=0;e<n.length;e++)switch(n[e]){case"a=sendrecv":case"a=sendonly":case"a=recvonly":case"a=inactive":return n[e].substring(2)}return t?em.getDirection(t):"sendrecv"},em.getKind=function(e){return em.splitLines(e)[0].split(" ")[0].substring(2)},em.isRejected=function(e){return"0"===e.split(" ",2)[1]},em.parseMLine=function(e){let t=em.splitLines(e)[0].substring(2).split(" ");return{kind:t[0],port:parseInt(t[1],10),protocol:t[2],fmt:t.slice(3).join(" ")}},em.parseOLine=function(e){let t=em.matchPrefix(e,"o=")[0].substring(2).split(" ");return{username:t[0],sessionId:t[1],sessionVersion:parseInt(t[2],10),netType:t[3],addressType:t[4],address:t[5]}},em.isValidSDP=function(e){if("string"!=typeof e||0===e.length)return!1;let t=em.splitLines(e);for(let e=0;e<t.length;e++)if(t[e].length<2||"="!==t[e].charAt(1))return!1;return!0},ef=em;let eS=function({window:e}={},t={shimChrome:!0,shimFirefox:!0,shimSafari:!0}){let n=function(e){let t={browser:null,version:null};if(void 0===e||!e.navigator||!e.navigator.userAgent)return t.browser="Not a browser.",t;let{navigator:n}=e;if(n.userAgentData&&n.userAgentData.brands){let e=n.userAgentData.brands.find(e=>"Chromium"===e.brand);if(e)return{browser:"chrome",version:parseInt(e.version,10)}}return n.mozGetUserMedia?(t.browser="firefox",t.version=p(n.userAgent,/Firefox\/(\d+)\./,1)):n.webkitGetUserMedia||!1===e.isSecureContext&&e.webkitRTCPeerConnection?(t.browser="chrome",t.version=p(n.userAgent,/Chrom(e|ium)\/(\d+)\./,2)):e.RTCPeerConnection&&n.userAgent.match(/AppleWebKit\/(\d+)\./)?(t.browser="safari",t.version=p(n.userAgent,/AppleWebKit\/(\d+)\./,1),t.supportsUnifiedPlan=e.RTCRtpTransceiver&&"currentDirection"in e.RTCRtpTransceiver.prototype):t.browser="Not a supported browser.",t}(e),r={browserDetails:n,commonShim:eu,extractVersion:p,disableLog:h,disableWarnings:u,sdp:ef};switch(n.browser){case"chrome":if(!j||!j.shimPeerConnection||!t.shimChrome){f("Chrome shim is not included in this adapter release.");break}if(null===n.version){f("Chrome shim can not determine version, not shimming.");break}f("adapter.js shimming chrome."),r.browserShim=j,ek(e,n),eT(e,n),j.shimGetUserMedia(e,n),j.shimMediaStream(e,n),j.shimPeerConnection(e,n),j.shimOnTrack(e,n),j.shimAddTrackRemoveTrack(e,n),j.shimGetSendersWithDtmf(e,n),j.shimSenderReceiverGetStats(e,n),j.fixNegotiationNeeded(e,n),eg(e,n),ey(e,n),eb(e,n),e_(e,n),eC(e,n),ev(e,n);break;case"firefox":if(!V||!V.shimPeerConnection||!t.shimFirefox){f("Firefox shim is not included in this adapter release.");break}f("adapter.js shimming firefox."),r.browserShim=V,ek(e,n),eT(e,n),V.shimGetUserMedia(e,n),V.shimPeerConnection(e,n),V.shimOnTrack(e,n),V.shimRemoveStream(e,n),V.shimSenderGetStats(e,n),V.shimReceiverGetStats(e,n),V.shimRTCDataChannel(e,n),V.shimAddTransceiver(e,n),V.shimGetParameters(e,n),V.shimCreateOffer(e,n),V.shimCreateAnswer(e,n),eg(e,n),eb(e,n),e_(e,n),eC(e,n);break;case"safari":if(!er||!t.shimSafari){f("Safari shim is not included in this adapter release.");break}f("adapter.js shimming safari."),r.browserShim=er,ek(e,n),eT(e,n),er.shimRTCIceServerUrls(e,n),er.shimCreateOfferLegacy(e,n),er.shimCallbacksAPI(e,n),er.shimLocalStreamsAPI(e,n),er.shimRemoteStreamsAPI(e,n),er.shimTrackEventTransceiver(e,n),er.shimGetUserMedia(e,n),er.shimAudioContext(e,n),eg(e,n),ey(e,n),e_(e,n),eC(e,n),ev(e,n);break;default:f("Unsupported browser!")}return r}({window:"undefined"==typeof window?void 0:window}),eR=eS.default||eS,eP=new class{isWebRTCSupported(){return"undefined"!=typeof RTCPeerConnection}isBrowserSupported(){let e=this.getBrowser(),t=this.getVersion();return!!this.supportedBrowsers.includes(e)&&("chrome"===e?t>=this.minChromeVersion:"firefox"===e?t>=this.minFirefoxVersion:"safari"===e&&!this.isIOS&&t>=this.minSafariVersion)}getBrowser(){return eR.browserDetails.browser}getVersion(){return eR.browserDetails.version||0}isUnifiedPlanSupported(){let e;let t=this.getBrowser(),n=eR.browserDetails.version||0;if("chrome"===t&&n<this.minChromeVersion)return!1;if("firefox"===t&&n>=this.minFirefoxVersion)return!0;if(!window.RTCRtpTransceiver||!("currentDirection"in RTCRtpTransceiver.prototype))return!1;let r=!1;try{(e=new RTCPeerConnection).addTransceiver("audio"),r=!0}catch(e){}finally{e&&e.close()}return r}toString(){return`Supports:
+    browser:${this.getBrowser()}
+    version:${this.getVersion()}
+    isIOS:${this.isIOS}
+    isWebRTCSupported:${this.isWebRTCSupported()}
+    isBrowserSupported:${this.isBrowserSupported()}
+    isUnifiedPlanSupported:${this.isUnifiedPlanSupported()}`}constructor(){this.isIOS="undefined"!=typeof navigator&&["iPad","iPhone","iPod"].includes(navigator.platform),this.supportedBrowsers=["firefox","chrome","safari"],this.minFirefoxVersion=59,this.minChromeVersion=72,this.minSafariVersion=605}},ew=e=>!e||/^[A-Za-z0-9]+(?:[ _-][A-Za-z0-9]+)*$/.test(e),eE=()=>Math.random().toString(36).slice(2),eD={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}],sdpSemantics:"unified-plan"},ex=new class extends n{noop(){}blobToArrayBuffer(e,t){let n=new FileReader;return n.onload=function(e){e.target&&t(e.target.result)},n.readAsArrayBuffer(e),n}binaryStringToArrayBuffer(e){let t=new Uint8Array(e.length);for(let n=0;n<e.length;n++)t[n]=255&e.charCodeAt(n);return t.buffer}isSecure(){return"https:"===location.protocol}constructor(...e){super(...e),this.CLOUD_HOST="0.peerjs.com",this.CLOUD_PORT=443,this.chunkedBrowsers={Chrome:1,chrome:1},this.defaultConfig=eD,this.browser=eP.getBrowser(),this.browserVersion=eP.getVersion(),this.pack=o,this.unpack=i,this.supports=function(){let e;let t={browser:eP.isBrowserSupported(),webRTC:eP.isWebRTCSupported(),audioVideo:!1,data:!1,binaryBlob:!1,reliable:!1};if(!t.webRTC)return t;try{let n;e=new RTCPeerConnection(eD),t.audioVideo=!0;try{n=e.createDataChannel("_PEERJSTEST",{ordered:!0}),t.data=!0,t.reliable=!!n.ordered;try{n.binaryType="blob",t.binaryBlob=!eP.isIOS}catch(e){}}catch(e){}finally{n&&n.close()}}catch(e){}finally{e&&e.close()}return t}(),this.validateId=ew,this.randomToken=eE}};(_=P||(P={}))[_.Disabled=0]="Disabled",_[_.Errors=1]="Errors",_[_.Warnings=2]="Warnings",_[_.All=3]="All";var eI=new class{get logLevel(){return this._logLevel}set logLevel(e){this._logLevel=e}log(...e){this._logLevel>=3&&this._print(3,...e)}warn(...e){this._logLevel>=2&&this._print(2,...e)}error(...e){this._logLevel>=1&&this._print(1,...e)}setLogFunction(e){this._print=e}_print(e,...t){let n=["PeerJS: ",...t];for(let e in n)n[e]instanceof Error&&(n[e]="("+n[e].name+") "+n[e].message);e>=3?console.log(...n):e>=2?console.warn("WARNING",...n):e>=1&&console.error("ERROR",...n)}constructor(){this._logLevel=0}},eM={},eO=Object.prototype.hasOwnProperty,ej="~";function eL(){}function eA(e,t,n){this.fn=e,this.context=t,this.once=n||!1}function eB(e,t,n,r,i){if("function"!=typeof n)throw TypeError("The listener must be a function");var o=new eA(n,r||e,i),s=ej?ej+t:t;return e._events[s]?e._events[s].fn?e._events[s]=[e._events[s],o]:e._events[s].push(o):(e._events[s]=o,e._eventsCount++),e}function eF(e,t){0==--e._eventsCount?e._events=new eL:delete e._events[t]}function eU(){this._events=new eL,this._eventsCount=0}Object.create&&(eL.prototype=Object.create(null),new eL().__proto__||(ej=!1)),eU.prototype.eventNames=function(){var e,t,n=[];if(0===this._eventsCount)return n;for(t in e=this._events)eO.call(e,t)&&n.push(ej?t.slice(1):t);return Object.getOwnPropertySymbols?n.concat(Object.getOwnPropertySymbols(e)):n},eU.prototype.listeners=function(e){var t=ej?ej+e:e,n=this._events[t];if(!n)return[];if(n.fn)return[n.fn];for(var r=0,i=n.length,o=Array(i);r<i;r++)o[r]=n[r].fn;return o},eU.prototype.listenerCount=function(e){var t=ej?ej+e:e,n=this._events[t];return n?n.fn?1:n.length:0},eU.prototype.emit=function(e,t,n,r,i,o){var s=ej?ej+e:e;if(!this._events[s])return!1;var a,c,l=this._events[s],p=arguments.length;if(l.fn){switch(l.once&&this.removeListener(e,l.fn,void 0,!0),p){case 1:return l.fn.call(l.context),!0;case 2:return l.fn.call(l.context,t),!0;case 3:return l.fn.call(l.context,t,n),!0;case 4:return l.fn.call(l.context,t,n,r),!0;case 5:return l.fn.call(l.context,t,n,r,i),!0;case 6:return l.fn.call(l.context,t,n,r,i,o),!0}for(c=1,a=Array(p-1);c<p;c++)a[c-1]=arguments[c];l.fn.apply(l.context,a)}else{var d,h=l.length;for(c=0;c<h;c++)switch(l[c].once&&this.removeListener(e,l[c].fn,void 0,!0),p){case 1:l[c].fn.call(l[c].context);break;case 2:l[c].fn.call(l[c].context,t);break;case 3:l[c].fn.call(l[c].context,t,n);break;case 4:l[c].fn.call(l[c].context,t,n,r);break;default:if(!a)for(d=1,a=Array(p-1);d<p;d++)a[d-1]=arguments[d];l[c].fn.apply(l[c].context,a)}}return!0},eU.prototype.on=function(e,t,n){return eB(this,e,t,n,!1)},eU.prototype.once=function(e,t,n){return eB(this,e,t,n,!0)},eU.prototype.removeListener=function(e,t,n,r){var i=ej?ej+e:e;if(!this._events[i])return this;if(!t)return eF(this,i),this;var o=this._events[i];if(o.fn)o.fn!==t||r&&!o.once||n&&o.context!==n||eF(this,i);else{for(var s=0,a=[],c=o.length;s<c;s++)(o[s].fn!==t||r&&!o[s].once||n&&o[s].context!==n)&&a.push(o[s]);a.length?this._events[i]=1===a.length?a[0]:a:eF(this,i)}return this},eU.prototype.removeAllListeners=function(e){var t;return e?(t=ej?ej+e:e,this._events[t]&&eF(this,t)):(this._events=new eL,this._eventsCount=0),this},eU.prototype.off=eU.prototype.removeListener,eU.prototype.addListener=eU.prototype.on,eU.prefixed=ej,eU.EventEmitter=eU,eM=eU,(C=w||(w={})).Data="data",C.Media="media",(b=E||(E={})).BrowserIncompatible="browser-incompatible",b.Disconnected="disconnected",b.InvalidID="invalid-id",b.InvalidKey="invalid-key",b.Network="network",b.PeerUnavailable="peer-unavailable",b.SslUnavailable="ssl-unavailable",b.ServerError="server-error",b.SocketError="socket-error",b.SocketClosed="socket-closed",b.UnavailableID="unavailable-id",b.WebRTC="webrtc",(v=D||(D={})).NegotiationFailed="negotiation-failed",v.ConnectionClosed="connection-closed",(k=x||(x={})).NotOpenYet="not-open-yet",k.MessageToBig="message-too-big",(T=I||(I={})).Binary="binary",T.BinaryUTF8="binary-utf8",T.JSON="json",T.None="raw",(S=M||(M={})).Message="message",S.Disconnected="disconnected",S.Error="error",S.Close="close",(R=O||(O={})).Heartbeat="HEARTBEAT",R.Candidate="CANDIDATE",R.Offer="OFFER",R.Answer="ANSWER",R.Open="OPEN",R.Error="ERROR",R.IdTaken="ID-TAKEN",R.InvalidKey="INVALID-KEY",R.Leave="LEAVE",R.Expire="EXPIRE";var ez={};ez=JSON.parse('{"name":"peerjs","version":"1.5.4","keywords":["peerjs","webrtc","p2p","rtc"],"description":"PeerJS client","homepage":"https://peerjs.com","bugs":{"url":"https://github.com/peers/peerjs/issues"},"repository":{"type":"git","url":"https://github.com/peers/peerjs"},"license":"MIT","contributors":["Michelle Bu <michelle@michellebu.com>","afrokick <devbyru@gmail.com>","ericz <really.ez@gmail.com>","Jairo <kidandcat@gmail.com>","Jonas Gloning <34194370+jonasgloning@users.noreply.github.com>","Jairo Caro-Accino Viciana <jairo@galax.be>","Carlos Caballero <carlos.caballero.gonzalez@gmail.com>","hc <hheennrryy@gmail.com>","Muhammad Asif <capripio@gmail.com>","PrashoonB <prashoonbhattacharjee@gmail.com>","Harsh Bardhan Mishra <47351025+HarshCasper@users.noreply.github.com>","akotynski <aleksanderkotbury@gmail.com>","lmb <i@lmb.io>","Jairooo <jairocaro@msn.com>","Moritz Stückler <moritz.stueckler@gmail.com>","Simon <crydotsnakegithub@gmail.com>","Denis Lukov <denismassters@gmail.com>","Philipp Hancke <fippo@andyet.net>","Hans Oksendahl <hansoksendahl@gmail.com>","Jess <jessachandler@gmail.com>","khankuan <khankuan@gmail.com>","DUODVK <kurmanov.work@gmail.com>","XiZhao <kwang1imsa@gmail.com>","Matthias Lohr <matthias@lohr.me>","=frank tree <=frnktrb@googlemail.com>","Andre Eckardt <aeckardt@outlook.com>","Chris Cowan <agentme49@gmail.com>","Alex Chuev <alex@chuev.com>","alxnull <alxnull@e.mail.de>","Yemel Jardi <angel.jardi@gmail.com>","Ben Parnell <benjaminparnell.94@gmail.com>","Benny Lichtner <bennlich@gmail.com>","fresheneesz <bitetrudpublic@gmail.com>","bob.barstead@exaptive.com <bob.barstead@exaptive.com>","chandika <chandika@gmail.com>","emersion <contact@emersion.fr>","Christopher Van <cvan@users.noreply.github.com>","eddieherm <edhermoso@gmail.com>","Eduardo Pinho <enet4mikeenet@gmail.com>","Evandro Zanatta <ezanatta@tray.net.br>","Gardner Bickford <gardner@users.noreply.github.com>","Gian Luca <gianluca.cecchi@cynny.com>","PatrickJS <github@gdi2290.com>","jonnyf <github@jonathanfoss.co.uk>","Hizkia Felix <hizkifw@gmail.com>","Hristo Oskov <hristo.oskov@gmail.com>","Isaac Madwed <i.madwed@gmail.com>","Ilya Konanykhin <ilya.konanykhin@gmail.com>","jasonbarry <jasbarry@me.com>","Jonathan Burke <jonathan.burke.1311@googlemail.com>","Josh Hamit <josh.hamit@gmail.com>","Jordan Austin <jrax86@gmail.com>","Joel Wetzell <jwetzell@yahoo.com>","xizhao <kevin.wang@cloudera.com>","Alberto Torres <kungfoobar@gmail.com>","Jonathan Mayol <mayoljonathan@gmail.com>","Jefferson Felix <me@jsfelix.dev>","Rolf Erik Lekang <me@rolflekang.com>","Kevin Mai-Husan Chia <mhchia@users.noreply.github.com>","Pepijn de Vos <pepijndevos@gmail.com>","JooYoung <qkdlql@naver.com>","Tobias Speicher <rootcommander@gmail.com>","Steve Blaurock <sblaurock@gmail.com>","Kyrylo Shegeda <shegeda@ualberta.ca>","Diwank Singh Tomer <singh@diwank.name>","Sören Balko <Soeren.Balko@gmail.com>","Arpit Solanki <solankiarpit1997@gmail.com>","Yuki Ito <yuki@gnnk.net>","Artur Zayats <zag2art@gmail.com>"],"funding":{"type":"opencollective","url":"https://opencollective.com/peer"},"collective":{"type":"opencollective","url":"https://opencollective.com/peer"},"files":["dist/*"],"sideEffects":["lib/global.ts","lib/supports.ts"],"main":"dist/bundler.cjs","module":"dist/bundler.mjs","browser-minified":"dist/peerjs.min.js","browser-unminified":"dist/peerjs.js","browser-minified-msgpack":"dist/serializer.msgpack.mjs","types":"dist/types.d.ts","engines":{"node":">= 14"},"targets":{"types":{"source":"lib/exports.ts"},"main":{"source":"lib/exports.ts","sourceMap":{"inlineSources":true}},"module":{"source":"lib/exports.ts","includeNodeModules":["eventemitter3"],"sourceMap":{"inlineSources":true}},"browser-minified":{"context":"browser","outputFormat":"global","optimize":true,"engines":{"browsers":"chrome >= 83, edge >= 83, firefox >= 80, safari >= 15"},"source":"lib/global.ts"},"browser-unminified":{"context":"browser","outputFormat":"global","optimize":false,"engines":{"browsers":"chrome >= 83, edge >= 83, firefox >= 80, safari >= 15"},"source":"lib/global.ts"},"browser-minified-msgpack":{"context":"browser","outputFormat":"esmodule","isLibrary":true,"optimize":true,"engines":{"browsers":"chrome >= 83, edge >= 83, firefox >= 102, safari >= 15"},"source":"lib/dataconnection/StreamConnection/MsgPack.ts"}},"scripts":{"contributors":"git-authors-cli --print=false && prettier --write package.json && git add package.json package-lock.json && git commit -m \\"chore(contributors): update and sort contributors list\\"","check":"tsc --noEmit && tsc -p e2e/tsconfig.json --noEmit","watch":"parcel watch","build":"rm -rf dist && parcel build","prepublishOnly":"npm run build","test":"jest","test:watch":"jest --watch","coverage":"jest --coverage --collectCoverageFrom=\\"./lib/**\\"","format":"prettier --write .","format:check":"prettier --check .","semantic-release":"semantic-release","e2e":"wdio run e2e/wdio.local.conf.ts","e2e:bstack":"wdio run e2e/wdio.bstack.conf.ts"},"devDependencies":{"@parcel/config-default":"^2.9.3","@parcel/packager-ts":"^2.9.3","@parcel/transformer-typescript-tsc":"^2.9.3","@parcel/transformer-typescript-types":"^2.9.3","@semantic-release/changelog":"^6.0.1","@semantic-release/git":"^10.0.1","@swc/core":"^1.3.27","@swc/jest":"^0.2.24","@types/jasmine":"^4.3.4","@wdio/browserstack-service":"^8.11.2","@wdio/cli":"^8.11.2","@wdio/globals":"^8.11.2","@wdio/jasmine-framework":"^8.11.2","@wdio/local-runner":"^8.11.2","@wdio/spec-reporter":"^8.11.2","@wdio/types":"^8.10.4","http-server":"^14.1.1","jest":"^29.3.1","jest-environment-jsdom":"^29.3.1","mock-socket":"^9.0.0","parcel":"^2.9.3","prettier":"^3.0.0","semantic-release":"^21.0.0","ts-node":"^10.9.1","typescript":"^5.0.0","wdio-geckodriver-service":"^5.0.1"},"dependencies":{"@msgpack/msgpack":"^2.8.0","eventemitter3":"^4.0.7","peerjs-js-binarypack":"^2.1.0","webrtc-adapter":"^9.0.0"},"alias":{"process":false,"buffer":false}}');class eN extends eM.EventEmitter{start(e,t){this._id=e;let n=`${this._baseUrl}&id=${e}&token=${t}`;!this._socket&&this._disconnected&&(this._socket=new WebSocket(n+"&version="+ez.version),this._disconnected=!1,this._socket.onmessage=e=>{let t;try{t=JSON.parse(e.data),eI.log("Server message received:",t)}catch(t){eI.log("Invalid server message",e.data);return}this.emit(M.Message,t)},this._socket.onclose=e=>{this._disconnected||(eI.log("Socket closed.",e),this._cleanup(),this._disconnected=!0,this.emit(M.Disconnected))},this._socket.onopen=()=>{this._disconnected||(this._sendQueuedMessages(),eI.log("Socket open"),this._scheduleHeartbeat())})}_scheduleHeartbeat(){this._wsPingTimer=setTimeout(()=>{this._sendHeartbeat()},this.pingInterval)}_sendHeartbeat(){if(!this._wsOpen()){eI.log("Cannot send heartbeat, because socket closed");return}let e=JSON.stringify({type:O.Heartbeat});this._socket.send(e),this._scheduleHeartbeat()}_wsOpen(){return!!this._socket&&1===this._socket.readyState}_sendQueuedMessages(){let e=[...this._messagesQueue];for(let t of(this._messagesQueue=[],e))this.send(t)}send(e){if(this._disconnected)return;if(!this._id){this._messagesQueue.push(e);return}if(!e.type){this.emit(M.Error,"Invalid message");return}if(!this._wsOpen())return;let t=JSON.stringify(e);this._socket.send(t)}close(){this._disconnected||(this._cleanup(),this._disconnected=!0)}_cleanup(){this._socket&&(this._socket.onopen=this._socket.onmessage=this._socket.onclose=null,this._socket.close(),this._socket=void 0),clearTimeout(this._wsPingTimer)}constructor(e,t,n,r,i,o=5e3){super(),this.pingInterval=o,this._disconnected=!0,this._messagesQueue=[],this._baseUrl=(e?"wss://":"ws://")+t+":"+n+r+"peerjs?key="+i}}class e${startConnection(e){let t=this._startPeerConnection();if(this.connection.peerConnection=t,this.connection.type===w.Media&&e._stream&&this._addTracksToConnection(e._stream,t),e.originator){let n=this.connection,r={ordered:!!e.reliable},i=t.createDataChannel(n.label,r);n._initializeDataChannel(i),this._makeOffer()}else this.handleSDP("OFFER",e.sdp)}_startPeerConnection(){eI.log("Creating RTCPeerConnection.");let e=new RTCPeerConnection(this.connection.provider.options.config);return this._setupListeners(e),e}_setupListeners(e){let t=this.connection.peer,n=this.connection.connectionId,r=this.connection.type,i=this.connection.provider;eI.log("Listening for ICE candidates."),e.onicecandidate=e=>{e.candidate&&e.candidate.candidate&&(eI.log(`Received ICE candidates for ${t}:`,e.candidate),i.socket.send({type:O.Candidate,payload:{candidate:e.candidate,type:r,connectionId:n},dst:t}))},e.oniceconnectionstatechange=()=>{switch(e.iceConnectionState){case"failed":eI.log("iceConnectionState is failed, closing connections to "+t),this.connection.emitError(D.NegotiationFailed,"Negotiation of connection to "+t+" failed."),this.connection.close();break;case"closed":eI.log("iceConnectionState is closed, closing connections to "+t),this.connection.emitError(D.ConnectionClosed,"Connection to "+t+" closed."),this.connection.close();break;case"disconnected":eI.log("iceConnectionState changed to disconnected on the connection with "+t);break;case"completed":e.onicecandidate=()=>{}}this.connection.emit("iceStateChanged",e.iceConnectionState)},eI.log("Listening for data channel"),e.ondatachannel=e=>{eI.log("Received data channel");let r=e.channel;i.getConnection(t,n)._initializeDataChannel(r)},eI.log("Listening for remote stream"),e.ontrack=e=>{eI.log("Received remote stream");let r=e.streams[0],o=i.getConnection(t,n);o.type===w.Media&&this._addStreamToMediaConnection(r,o)}}cleanup(){eI.log("Cleaning up PeerConnection to "+this.connection.peer);let e=this.connection.peerConnection;if(!e)return;this.connection.peerConnection=null,e.onicecandidate=e.oniceconnectionstatechange=e.ondatachannel=e.ontrack=()=>{};let t="closed"!==e.signalingState,n=!1,r=this.connection.dataChannel;r&&(n=!!r.readyState&&"closed"!==r.readyState),(t||n)&&e.close()}async _makeOffer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createOffer(this.connection.options.constraints);eI.log("Created offer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),eI.log("Set localDescription:",n,`for:${this.connection.peer}`);let r={sdp:n,type:this.connection.type,connectionId:this.connection.connectionId,metadata:this.connection.metadata};if(this.connection.type===w.Data){let e=this.connection;r={...r,label:e.label,reliable:e.reliable,serialization:e.serialization}}t.socket.send({type:O.Offer,payload:r,dst:this.connection.peer})}catch(e){"OperationError: Failed to set local offer sdp: Called in wrong state: kHaveRemoteOffer"!=e&&(t.emitError(E.WebRTC,e),eI.log("Failed to setLocalDescription, ",e))}}catch(e){t.emitError(E.WebRTC,e),eI.log("Failed to createOffer, ",e)}}async _makeAnswer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createAnswer();eI.log("Created answer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),eI.log("Set localDescription:",n,`for:${this.connection.peer}`),t.socket.send({type:O.Answer,payload:{sdp:n,type:this.connection.type,connectionId:this.connection.connectionId},dst:this.connection.peer})}catch(e){t.emitError(E.WebRTC,e),eI.log("Failed to setLocalDescription, ",e)}}catch(e){t.emitError(E.WebRTC,e),eI.log("Failed to create answer, ",e)}}async handleSDP(e,t){t=new RTCSessionDescription(t);let n=this.connection.peerConnection,r=this.connection.provider;eI.log("Setting remote description",t);try{await n.setRemoteDescription(t),eI.log(`Set remoteDescription:${e} for:${this.connection.peer}`),"OFFER"===e&&await this._makeAnswer()}catch(e){r.emitError(E.WebRTC,e),eI.log("Failed to setRemoteDescription, ",e)}}async handleCandidate(e){eI.log("handleCandidate:",e);try{await this.connection.peerConnection.addIceCandidate(e),eI.log(`Added ICE candidate for:${this.connection.peer}`)}catch(e){this.connection.provider.emitError(E.WebRTC,e),eI.log("Failed to handleCandidate, ",e)}}_addTracksToConnection(e,t){if(eI.log(`add tracks from stream ${e.id} to peer connection`),!t.addTrack)return eI.error("Your browser does't support RTCPeerConnection#addTrack. Ignored.");e.getTracks().forEach(n=>{t.addTrack(n,e)})}_addStreamToMediaConnection(e,t){eI.log(`add stream ${e.id} to media connection ${t.connectionId}`),t.addStream(e)}constructor(e){this.connection=e}}class eJ extends eM.EventEmitter{emitError(e,t){eI.error("Error:",t),this.emit("error",new eV(`${e}`,t))}}class eV extends Error{constructor(e,t){"string"==typeof t?super(t):(super(),Object.assign(this,t)),this.type=e}}class eG extends eJ{get open(){return this._open}constructor(e,t,n){super(),this.peer=e,this.provider=t,this.options=n,this._open=!1,this.metadata=n.metadata}}class eW extends eG{get type(){return w.Media}get localStream(){return this._localStream}get remoteStream(){return this._remoteStream}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{eI.log(`DC#${this.connectionId} dc connection success`),this.emit("willCloseOnRemote")},this.dataChannel.onclose=()=>{eI.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}addStream(e){eI.log("Receiving stream",e),this._remoteStream=e,super.emit("stream",e)}handleMessage(e){let t=e.type,n=e.payload;switch(e.type){case O.Answer:this._negotiator.handleSDP(t,n.sdp),this._open=!0;break;case O.Candidate:this._negotiator.handleCandidate(n.candidate);break;default:eI.warn(`Unrecognized message type:${t} from peer:${this.peer}`)}}answer(e,t={}){if(this._localStream){eI.warn("Local stream already exists on this MediaConnection. Are you answering a call twice?");return}for(let n of(this._localStream=e,t&&t.sdpTransform&&(this.options.sdpTransform=t.sdpTransform),this._negotiator.startConnection({...this.options._payload,_stream:e}),this.provider._getMessages(this.connectionId)))this.handleMessage(n);this._open=!0}close(){this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this._localStream=null,this._remoteStream=null,this.provider&&(this.provider._removeConnection(this),this.provider=null),this.options&&this.options._stream&&(this.options._stream=null),this.open&&(this._open=!1,super.emit("close"))}constructor(e,t,n){super(e,t,n),this._localStream=this.options._stream,this.connectionId=this.options.connectionId||eW.ID_PREFIX+ex.randomToken(),this._negotiator=new e$(this),this._localStream&&this._negotiator.startConnection({_stream:this._localStream,originator:!0})}}eW.ID_PREFIX="mc_";class eH{_buildRequest(e){let t=this._options.secure?"https":"http",{host:n,port:r,path:i,key:o}=this._options,s=new URL(`${t}://${n}:${r}${i}${o}/${e}`);return s.searchParams.set("ts",`${Date.now()}${Math.random()}`),s.searchParams.set("version",ez.version),fetch(s.href,{referrerPolicy:this._options.referrerPolicy})}async retrieveId(){try{let e=await this._buildRequest("id");if(200!==e.status)throw Error(`Error. Status:${e.status}`);return e.text()}catch(t){eI.error("Error retrieving ID",t);let e="";throw"/"===this._options.path&&this._options.host!==ex.CLOUD_HOST&&(e=" If you passed in a `path` to your self-hosted PeerServer, you'll also need to pass in that same path when creating a new Peer."),Error("Could not get an ID from the server."+e)}}async listAllPeers(){try{let e=await this._buildRequest("peers");if(200!==e.status){if(401===e.status){let e="";throw e=this._options.host===ex.CLOUD_HOST?"It looks like you're using the cloud server. You can email team@peerjs.com to enable peer listing for your API key.":"You need to enable `allow_discovery` on your self-hosted PeerServer to use this feature.",Error("It doesn't look like you have permission to list peers IDs. "+e)}throw Error(`Error. Status:${e.status}`)}return e.json()}catch(e){throw eI.error("Error retrieving list peers",e),Error("Could not get list peers from the server."+e)}}constructor(e){this._options=e}}class eY extends eG{get type(){return w.Data}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{eI.log(`DC#${this.connectionId} dc connection success`),this._open=!0,this.emit("open")},this.dataChannel.onmessage=e=>{eI.log(`DC#${this.connectionId} dc onmessage:`,e.data)},this.dataChannel.onclose=()=>{eI.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}close(e){if(e?.flush){this.send({__peerData:{type:"close"}});return}this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this.provider&&(this.provider._removeConnection(this),this.provider=null),this.dataChannel&&(this.dataChannel.onopen=null,this.dataChannel.onmessage=null,this.dataChannel.onclose=null,this.dataChannel=null),this.open&&(this._open=!1,super.emit("close"))}send(e,t=!1){if(!this.open){this.emitError(x.NotOpenYet,"Connection is not open. You should listen for the `open` event before sending messages.");return}return this._send(e,t)}async handleMessage(e){let t=e.payload;switch(e.type){case O.Answer:await this._negotiator.handleSDP(e.type,t.sdp);break;case O.Candidate:await this._negotiator.handleCandidate(t.candidate);break;default:eI.warn("Unrecognized message type:",e.type,"from peer:",this.peer)}}constructor(e,t,n){super(e,t,n),this.connectionId=this.options.connectionId||eY.ID_PREFIX+eE(),this.label=this.options.label||this.connectionId,this.reliable=!!this.options.reliable,this._negotiator=new e$(this),this._negotiator.startConnection(this.options._payload||{originator:!0,reliable:this.reliable})}}eY.ID_PREFIX="dc_",eY.MAX_BUFFERED_AMOUNT=8388608;class eK extends eY{get bufferSize(){return this._bufferSize}_initializeDataChannel(e){super._initializeDataChannel(e),this.dataChannel.binaryType="arraybuffer",this.dataChannel.addEventListener("message",e=>this._handleDataMessage(e))}_bufferedSend(e){(this._buffering||!this._trySend(e))&&(this._buffer.push(e),this._bufferSize=this._buffer.length)}_trySend(e){if(!this.open)return!1;if(this.dataChannel.bufferedAmount>eY.MAX_BUFFERED_AMOUNT)return this._buffering=!0,setTimeout(()=>{this._buffering=!1,this._tryBuffer()},50),!1;try{this.dataChannel.send(e)}catch(e){return eI.error(`DC#:${this.connectionId} Error when sending:`,e),this._buffering=!0,this.close(),!1}return!0}_tryBuffer(){if(!this.open||0===this._buffer.length)return;let e=this._buffer[0];this._trySend(e)&&(this._buffer.shift(),this._bufferSize=this._buffer.length,this._tryBuffer())}close(e){if(e?.flush){this.send({__peerData:{type:"close"}});return}this._buffer=[],this._bufferSize=0,super.close()}constructor(...e){super(...e),this._buffer=[],this._bufferSize=0,this._buffering=!1}}class eX extends eK{close(e){super.close(e),this._chunkedData={}}_handleDataMessage({data:e}){let t=i(e),n=t.__peerData;if(n){if("close"===n.type){this.close();return}this._handleChunk(t);return}this.emit("data",t)}_handleChunk(e){let t=e.__peerData,n=this._chunkedData[t]||{data:[],count:0,total:e.total};if(n.data[e.n]=new Uint8Array(e.data),n.count++,this._chunkedData[t]=n,n.total===n.count){delete this._chunkedData[t];let e=function(e){let t=0;for(let n of e)t+=n.byteLength;let n=new Uint8Array(t),r=0;for(let t of e)n.set(t,r),r+=t.byteLength;return n}(n.data);this._handleDataMessage({data:e})}}_send(e,t){let n=o(e);if(n instanceof Promise)return this._send_blob(n);if(!t&&n.byteLength>this.chunker.chunkedMTU){this._sendChunks(n);return}this._bufferedSend(n)}async _send_blob(e){let t=await e;if(t.byteLength>this.chunker.chunkedMTU){this._sendChunks(t);return}this._bufferedSend(t)}_sendChunks(e){let t=this.chunker.chunk(e);for(let e of(eI.log(`DC#${this.connectionId} Try to send ${t.length} chunks...`),t))this.send(e,!0)}constructor(e,t,r){super(e,t,r),this.chunker=new n,this.serialization=I.Binary,this._chunkedData={}}}class eq extends eK{_handleDataMessage({data:e}){super.emit("data",e)}_send(e,t){this._bufferedSend(e)}constructor(...e){super(...e),this.serialization=I.None}}class eQ extends eK{_handleDataMessage({data:e}){let t=this.parse(this.decoder.decode(e)),n=t.__peerData;if(n&&"close"===n.type){this.close();return}this.emit("data",t)}_send(e,t){let n=this.encoder.encode(this.stringify(e));if(n.byteLength>=ex.chunkedMTU){this.emitError(x.MessageToBig,"Message too big for JSON channel");return}this._bufferedSend(n)}constructor(...e){super(...e),this.serialization=I.JSON,this.encoder=new TextEncoder,this.decoder=new TextDecoder,this.stringify=JSON.stringify,this.parse=JSON.parse}}class eZ extends eJ{get id(){return this._id}get options(){return this._options}get open(){return this._open}get socket(){return this._socket}get connections(){let e=Object.create(null);for(let[t,n]of this._connections)e[t]=n;return e}get destroyed(){return this._destroyed}get disconnected(){return this._disconnected}_createServerConnection(){let e=new eN(this._options.secure,this._options.host,this._options.port,this._options.path,this._options.key,this._options.pingInterval);return e.on(M.Message,e=>{this._handleMessage(e)}),e.on(M.Error,e=>{this._abort(E.SocketError,e)}),e.on(M.Disconnected,()=>{this.disconnected||(this.emitError(E.Network,"Lost connection to server."),this.disconnect())}),e.on(M.Close,()=>{this.disconnected||this._abort(E.SocketClosed,"Underlying socket is already closed.")}),e}_initialize(e){this._id=e,this.socket.start(e,this._options.token)}_handleMessage(e){let t=e.type,n=e.payload,r=e.src;switch(t){case O.Open:this._lastServerId=this.id,this._open=!0,this.emit("open",this.id);break;case O.Error:this._abort(E.ServerError,n.msg);break;case O.IdTaken:this._abort(E.UnavailableID,`ID "${this.id}" is taken`);break;case O.InvalidKey:this._abort(E.InvalidKey,`API KEY "${this._options.key}" is invalid`);break;case O.Leave:eI.log(`Received leave message from ${r}`),this._cleanupPeer(r),this._connections.delete(r);break;case O.Expire:this.emitError(E.PeerUnavailable,`Could not connect to peer ${r}`);break;case O.Offer:{let e=n.connectionId,t=this.getConnection(r,e);if(t&&(t.close(),eI.warn(`Offer received for existing Connection ID:${e}`)),n.type===w.Media){let i=new eW(r,this,{connectionId:e,_payload:n,metadata:n.metadata});t=i,this._addConnection(r,t),this.emit("call",i)}else if(n.type===w.Data){let i=new this._serializers[n.serialization](r,this,{connectionId:e,_payload:n,metadata:n.metadata,label:n.label,serialization:n.serialization,reliable:n.reliable});t=i,this._addConnection(r,t),this.emit("connection",i)}else{eI.warn(`Received malformed connection type:${n.type}`);return}for(let n of this._getMessages(e))t.handleMessage(n);break}default:{if(!n){eI.warn(`You received a malformed message from ${r} of type ${t}`);return}let i=n.connectionId,o=this.getConnection(r,i);o&&o.peerConnection?o.handleMessage(e):i?this._storeMessage(i,e):eI.warn("You received an unrecognized message:",e)}}}_storeMessage(e,t){this._lostMessages.has(e)||this._lostMessages.set(e,[]),this._lostMessages.get(e).push(t)}_getMessages(e){let t=this._lostMessages.get(e);return t?(this._lostMessages.delete(e),t):[]}connect(e,t={}){if(t={serialization:"default",...t},this.disconnected){eI.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect, or call reconnect on this peer if you believe its ID to still be available."),this.emitError(E.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}let n=new this._serializers[t.serialization](e,this,t);return this._addConnection(e,n),n}call(e,t,n={}){if(this.disconnected){eI.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect."),this.emitError(E.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}if(!t){eI.error("To call a peer, you must provide a stream from your browser's `getUserMedia`.");return}let r=new eW(e,this,{...n,_stream:t});return this._addConnection(e,r),r}_addConnection(e,t){eI.log(`add connection ${t.type}:${t.connectionId} to peerId:${e}`),this._connections.has(e)||this._connections.set(e,[]),this._connections.get(e).push(t)}_removeConnection(e){let t=this._connections.get(e.peer);if(t){let n=t.indexOf(e);-1!==n&&t.splice(n,1)}this._lostMessages.delete(e.connectionId)}getConnection(e,t){let n=this._connections.get(e);if(!n)return null;for(let e of n)if(e.connectionId===t)return e;return null}_delayedAbort(e,t){setTimeout(()=>{this._abort(e,t)},0)}_abort(e,t){eI.error("Aborting!"),this.emitError(e,t),this._lastServerId?this.disconnect():this.destroy()}destroy(){this.destroyed||(eI.log(`Destroy peer with ID:${this.id}`),this.disconnect(),this._cleanup(),this._destroyed=!0,this.emit("close"))}_cleanup(){for(let e of this._connections.keys())this._cleanupPeer(e),this._connections.delete(e);this.socket.removeAllListeners()}_cleanupPeer(e){let t=this._connections.get(e);if(t)for(let e of t)e.close()}disconnect(){if(this.disconnected)return;let e=this.id;eI.log(`Disconnect peer with ID:${e}`),this._disconnected=!0,this._open=!1,this.socket.close(),this._lastServerId=e,this._id=null,this.emit("disconnected",e)}reconnect(){if(this.disconnected&&!this.destroyed)eI.log(`Attempting reconnection to server with ID ${this._lastServerId}`),this._disconnected=!1,this._initialize(this._lastServerId);else if(this.destroyed)throw Error("This peer cannot reconnect to the server. It has already been destroyed.");else if(this.disconnected||this.open)throw Error(`Peer ${this.id} cannot reconnect because it is not disconnected from the server!`);else eI.error("In a hurry? We're still trying to make the initial connection!")}listAllPeers(e=e=>{}){this._api.listAllPeers().then(t=>e(t)).catch(e=>this._abort(E.ServerError,e))}constructor(e,t){let n;if(super(),this._serializers={raw:eq,json:eQ,binary:eX,"binary-utf8":eX,default:eX},this._id=null,this._lastServerId=null,this._destroyed=!1,this._disconnected=!1,this._open=!1,this._connections=new Map,this._lostMessages=new Map,e&&e.constructor==Object?t=e:e&&(n=e.toString()),t={debug:0,host:ex.CLOUD_HOST,port:ex.CLOUD_PORT,path:"/",key:eZ.DEFAULT_KEY,token:ex.randomToken(),config:ex.defaultConfig,referrerPolicy:"strict-origin-when-cross-origin",serializers:{},...t},this._options=t,this._serializers={...this._serializers,...this.options.serializers},"/"===this._options.host&&(this._options.host=window.location.hostname),this._options.path&&("/"!==this._options.path[0]&&(this._options.path="/"+this._options.path),"/"!==this._options.path[this._options.path.length-1]&&(this._options.path+="/")),void 0===this._options.secure&&this._options.host!==ex.CLOUD_HOST?this._options.secure=ex.isSecure():this._options.host==ex.CLOUD_HOST&&(this._options.secure=!0),this._options.logFunction&&eI.setLogFunction(this._options.logFunction),eI.logLevel=this._options.debug||0,this._api=new eH(t),this._socket=this._createServerConnection(),!ex.supports.audioVideo&&!ex.supports.data){this._delayedAbort(E.BrowserIncompatible,"The current browser does not support WebRTC");return}if(n&&!ex.validateId(n)){this._delayedAbort(E.InvalidID,`ID "${n}" is invalid`);return}n?this._initialize(n):this._api.retrieveId().then(e=>this._initialize(e)).catch(e=>this._abort(E.ServerError,e))}}eZ.DEFAULT_KEY="peerjs",window.peerjs={Peer:eZ,util:ex},window.Peer=eZ})();
+</script>
+<script>
+"use strict";
+/* ================= 貓咪餐廳：點哪走哪 · Canvas 單一畫布（防卡頓） ================= */
+var W=1280,H=720;
+var cv=document.getElementById('game'),ctx=cv.getContext('2d');
+/* 解析度上限 1.5 倍，避免高解析手機卡頓 */
+(function(){var d=Math.min(window.devicePixelRatio||1,1.5);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);})();
+
+var ING={chicken:{name:'雞肉',col:'#f6b8c1',dark:'#e58aa0'},salmon:{name:'鮭魚',col:'#ff9e7d',dark:'#f07f57'},shrimp:{name:'鮮蝦',col:'#ffb3ab',dark:'#ef7d72'}};
+var SEA={oil:{name:'魚油',col:'#f4c542'},catnip:{name:'貓草粉',col:'#7bc47f'},cheese:{name:'起司粉',col:'#ffd97a'}};
+var DIFF={easy:{patience:160,spawn:9,label:'超輕鬆'},mid:{patience:115,spawn:7,label:'輕鬆'},hard:{patience:80,spawn:5,label:'正常'}};
+var FURS=['#f5a65b','#9aa7b8','#f2e3c9','#7a6a5f','#f6c6d8','#a8d8c8','#e8b4b8','#c9b8e8'];
+/* 可選的貓種（花紋／耳朵）與毛色 */
+var BREEDS=[
+  {id:'tabby',name:'虎斑貓'},{id:'calico',name:'三花貓'},{id:'siamese',name:'暹羅貓'},
+  {id:'cow',name:'奶牛貓'},{id:'fold',name:'摺耳貓'},{id:'plain',name:'純色貓'}
+];
+var COLORS=[
+  {fur:'#f5a65b',name:'橘色'},{fur:'#fff6ea',name:'白色'},{fur:'#f2e3c9',name:'奶油色'},
+  {fur:'#9aa7b8',name:'灰色'},{fur:'#7a5a44',name:'巧克力色'},{fur:'#f6c6d8',name:'粉紅色'},
+  {fur:'#a8d8c8',name:'薄荷色'},{fur:'#c9b8e8',name:'紫色'}
+];
+function breedName(id){for(var i=0;i<BREEDS.length;i++)if(BREEDS[i].id===id)return BREEDS[i].name;return '貓咪';}
+function colorName(fur){for(var i=0;i<COLORS.length;i++)if(COLORS[i].fur===fur)return COLORS[i].name;return '';}
+function pickLabel(p){return colorName(p.fur)+breedName(p.breed);}
+
+/* ---- 工作台（小尺寸，靠邊排，中間留大走道） ---- */
+function st(id,kind,x,y,w,h,label,ix,iy,extra){var o={id:id,kind:kind,x:x,y:y,w:w,h:h,label:label,ix:ix,iy:iy};if(extra)for(var k in extra)o[k]=extra[k];return o;}
+var stations=[
+  st('ing_chicken','ing',18,300,66,58,'雞肉',118,330,{ing:'chicken'}),
+  st('ing_salmon','ing',18,408,66,58,'鮭魚',118,438,{ing:'salmon'}),
+  st('ing_shrimp','ing',18,516,66,58,'鮮蝦',118,546,{ing:'shrimp'}),
+  st('board1','board',168,632,88,54,'砧板',212,596,{item:null,prog:0}),
+  st('board2','board',286,632,88,54,'砧板',330,596,{item:null,prog:0}),
+  st('stove1','stove',512,632,88,54,'灶台',556,596,{item:null,prog:0,burn:0}),
+  st('stove2','stove',630,632,88,54,'灶台',674,596,{item:null,prog:0,burn:0}),
+  st('sea_oil','sea',1196,300,66,58,'魚油',1162,330,{sea:'oil'}),
+  st('sea_catnip','sea',1196,408,66,58,'貓草粉',1162,438,{sea:'catnip'}),
+  st('sea_cheese','sea',1196,516,66,58,'起司粉',1162,546,{sea:'cheese'}),
+  st('sink','sink',862,632,88,54,'洗碗槽',906,596,{prog:0}),
+  st('plates','plates',980,632,80,54,'盤子',1020,596,{}),
+  st('water','water',1090,632,80,54,'裝水',1130,596,{}),
+  st('trash','trash',1200,632,62,54,'垃圾桶',1212,596,{})
+];
+/* 3 張備餐空桌：煮好的菜先放這裡，等客人要再調味上菜 */
+var stageTables=[
+  {id:'stage1',x:378,y:408,w:118,h:62,item:null},
+  {id:'stage2',x:581,y:408,w:118,h:62,item:null},
+  {id:'stage3',x:784,y:408,w:118,h:62,item:null}
+];
+var guestTables=[170,430,690,950].map(function(x,i){return{id:i,x:x,y:152,guest:null,dirty:false};});
+var DOOR={x:1218,y:96};
+
+/* ---- 遊戲狀態 ---- */
+var G=null;
+/* 線上雙人：onlineRole='host'|'guest'|null；房主 P1、朋友 P2。
+   P2 以前會卡的原因：房主每 66ms 把「整個遊戲狀態」塞進同一條可靠有序通道，
+   P2 收到一包才跳一格、自己點了也要等房主回傳才開始動，網路一抖還會排隊越積越舊。
+   現在改成：控制訊息（點按／選貓／開始）走可靠通道，畫面狀態走另一條
+   不等順序的快照通道（20 次/秒、只傳必要欄位、塞車就丟舊包不排隊）；
+   P2 端用補間＋速度預測把 20 次/秒補成連續移動，自己那隻貓還會先本地
+   預測走路，不用等房主回傳。peerVer 是對方版本，舊版朋友仍走舊格式相容。 */
+var onlineRole=null,myChefIdx=0,peer=null,conn=null,snapConn=null,roomCodeStr='',seenToastSeq=0,snapT=0;
+var peerVer=1,snapSeq=0,lastSnapSeq=-1,lastSnapAt=0,snapTargets=null,predHoldUntil=0,lastHint='',lastHudKey='',lastChefBtn='';
+/* 一局 4 分鐘：前 1 分鐘備料（沒有客人），之後客人才陸陸續續進來 */
+function newGame(diffKey,picks){
+  picks=picks&&picks.length?picks:[{breed:'tabby',fur:'#f5a65b'}];
+  var aprons=['#ff8fab','#5fb878'],names=['P1 廚師','P2 廚師'],spots=[[520,520],[760,520]];
+  return{
+    running:false,paused:false,over:false,time:240,prepT:60,coins:0,stars:0,served:0,lost:0,caught:0,escaped:0,
+    diff:DIFF[diffKey],cleanPlates:5,dirtyWaiting:0,spawnT:1.2,dashCooldown:0,
+    chefs:picks.map(function(p,i){return mkChef(spots[i][0],spots[i][1],aprons[i],
+      picks.length>1?names[i]:'貓咪廚師',p.fur,p.breed);}),
+    sel:0,dasher:null,helper:null,particles:[],floaters:[],shake:0
+  };
+}
+function mkChef(x,y,col,name,fur,breed){return{x:x,y:y,col:col,name:name,fur:fur||'#fff6ea',breed:breed||'plain',
+  hands:null,path:[],target:null,act:null,face:1,bob:0,moving:false,chase:false};}
+function chef(){return G.chefs[G.sel];}
+
+/* ================= 路徑規劃（格子 A*，保證不卡住） ================= */
+var CELL=20,GW=W/CELL,GH=H/CELL;
+function blocked(cx,cy){
+  var x=cx*CELL+10,y=cy*CELL+10;
+  if(x<36||x>1244||y<282||y>688)return true;               /* 廚房範圍（櫃檯以下） */
+  var i,r;
+  for(i=0;i<stageTables.length;i++){r=stageTables[i];if(x>r.x-14&&x<r.x+r.w+14&&y>r.y-14&&y<r.y+r.h+14)return true;}
+  for(i=0;i<stations.length;i++){r=stations[i];if(x>r.x-10&&x<r.x+r.w+10&&y>r.y-10&&y<r.y+r.h+10)return true;}
+  return false;
+}
+function findPath(sx,sy,tx,ty){
+  tx=Math.max(40,Math.min(1240,tx));ty=Math.max(286,Math.min(684,ty));
+  var s={x:Math.floor(sx/CELL),y:Math.floor(sy/CELL)},t={x:Math.floor(tx/CELL),y:Math.floor(ty/CELL)};
+  if(blocked(t.x,t.y)){ /* 目標被擋住就找最近的空位 */
+    var best=null,bd=1e9;
+    for(var dy=-3;dy<=3;dy++)for(var dx=-3;dx<=3;dx++){var nx=t.x+dx,ny=t.y+dy;
+      if(nx<0||ny<0||nx>=GW||ny>=GH||blocked(nx,ny))continue;
+      var d=dx*dx+dy*dy;if(d<bd){bd=d;best={x:nx,y:ny};}}
+    if(best)t=best;
+  }
+  var key=function(x,y){return y*GW+x;};
+  var open=[s],came={},gs={};gs[key(s.x,s.y)]=0;
+  var dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  var guard=0;
+  while(open.length&&guard++<4000){
+    var bi=0,bf=1e18;
+    for(var i=0;i<open.length;i++){var n=open[i],f=(gs[key(n.x,n.y)]||0)+Math.abs(n.x-t.x)+Math.abs(n.y-t.y);if(f<bf){bf=f;bi=i;}}
+    var cur=open.splice(bi,1)[0];
+    if(cur.x===t.x&&cur.y===t.y){
+      var pts=[],c=cur;
+      while(c){pts.push({x:c.x*CELL+10,y:c.y*CELL+10});c=came[key(c.x,c.y)];}
+      pts.reverse();pts.push({x:tx,y:ty});
+      return pts.filter(function(p,i){return i===0||Math.hypot(p.x-pts[i-1].x,p.y-pts[i-1].y)>6;});
+    }
+    for(var j=0;j<8;j++){
+      var nx2=cur.x+dirs[j][0],ny2=cur.y+dirs[j][1];
+      if(nx2<0||ny2<0||nx2>=GW||ny2>=GH||blocked(nx2,ny2))continue;
+      if(j>=4&&(blocked(cur.x+dirs[j][0],cur.y)||blocked(cur.x,cur.y+dirs[j][1])))continue;
+      var ng=(gs[key(cur.x,cur.y)]||0)+(j>=4?1.41:1),k=key(nx2,ny2);
+      if(gs[k]===undefined||ng<gs[k]){gs[k]=ng;came[k]=cur;open.push({x:nx2,y:ny2});}
+    }
+  }
+  return[{x:tx,y:ty}];
+}
+function sendChef(c,tx,ty,act){
+  c.path=findPath(c.x,c.y,tx,ty);c.act=act||null;c.chase=false;
+}
+
+/* ================= 音效（輕量） ================= */
+var AC=null,soundOn=true;
+function beep(f,d,type,vol){if(!soundOn)return;try{
+  if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended')AC.resume();
+  var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(vol||.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));
+  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));
+}catch(e){}}
+function meow(){beep(720,.12,'sine',.07);setTimeout(function(){beep(980,.16,'sine',.07);},90);}
+function ding(){beep(1320,.25,'triangle',.09);}
+function coinSnd(){beep(1568,.1,'square',.04);setTimeout(function(){beep(2093,.18,'square',.04);},80);}
+
+/* ================= UI 小工具 ================= */
+var toastEl=document.getElementById('toast'),toastT=null,toastSeq=0,lastToast='';
+/* 提醒不要擋畫面：切菜／煮飯／出餐這類例行提示不跳框，只寫在最下面一行小字；
+   只有逃單、燒焦、客人走掉這種重要事件才跳上面那顆小提醒。 */
+var IMPORTANT_TOAST=/(逃單|不付錢|沒付錢|抓到了|跑掉了|燒焦|生氣走了|斷線|離線了|快追|備料結束)/;
+function toast(msg){
+  if(!IMPORTANT_TOAST.test(msg)){hint('👉 '+msg);return;}
+  toastEl.textContent=msg;toastEl.classList.add('show');
+  toastSeq++;lastToast=msg;
+  clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('show');},1600);}
+function hint(msg){if(msg===lastHint)return;lastHint=msg;document.getElementById('hint').textContent=msg;}
+function floater(x,y,txt,col){G.floaters.push({x:x,y:y,txt:txt,col:col||'#ffd166',t:0});}
+function burst(x,y,col,n){for(var i=0;i<(n||10)&&G.particles.length<90;i++)
+  G.particles.push({x:x,y:y,vx:(Math.random()-.5)*160,vy:-60-Math.random()*120,t:0,life:.7+Math.random()*.4,col:col,r:3+Math.random()*4});}
+
+/* ================= 客人 ================= */
+var ingKeys=Object.keys(ING),seaKeys=Object.keys(SEA);
+function spawnGuest(){
+  var free=guestTables.filter(function(t){return !t.guest&&!t.dirty;});
+  if(!free.length)return;
+  var t=free[Math.floor(Math.random()*free.length)];
+  t.guest={fur:FURS[Math.floor(Math.random()*FURS.length)],
+    breed:BREEDS[Math.floor(Math.random()*BREEDS.length)].id,
+    ing:ingKeys[Math.floor(Math.random()*3)],sea:seaKeys[Math.floor(Math.random()*3)],
+    patience:G.diff.patience,maxPat:G.diff.patience,gotWater:false,gotFood:false,eatT:0,mood:0,
+    x:DOOR.x,y:DOOR.y,leaving:false,happy:false,pendingPay:0,pendingStar:0};
+  meow();updateHint();
+}
+/* 主菜＋水都送到：客人先開吃，吃完才付錢（所以逃單只會發生在真的吃過的客人身上） */
+function guestDone(t){
+  var g=t.guest,frac=g.patience/g.maxPat;
+  g.pendingPay=60+Math.round(50*frac);
+  g.pendingStar=frac>.55?3:(frac>.28?2:1);
+  G.served++;
+  floater(t.x,t.y-96,'😋 開動囉！','#ffb7c9');
+  burst(t.x,t.y-60,'#ff8fab',10);meow();
+  g.eatT=3.2;g.happy=true;
+  toast('客人貓咪吃得好開心，吃完就會付錢');
+}
+
+/* ================= 廚師動作（到達後執行） ================= */
+function itemName(it){
+  if(!it)return'空手';
+  if(it.type==='water')return'一杯水';
+  if(it.type==='plate')return'空盤子';
+  if(it.type==='dirty')return'髒盤子';
+  var s=ING[it.ing].name;
+  if(it.burnt)return'燒焦的'+s;
+  if(it.type==='raw')return'生'+s;
+  if(it.type==='chopped')return s+'絲';
+  s='煮好的'+s;if(it.sea)s+='＋'+SEA[it.sea].name;
+  if(it.type==='plated')s+='（已裝盤）';
+  return s;
+}
+function arrive(c){
+  var a=c.act;c.act=null;if(!a)return;
+  var s=a.st,h=c.hands;
+  if(a.kind==='ing'){
+    if(h){toast(c.name+'手上拿著'+itemName(h)+'，先放備餐桌或垃圾桶');return;}
+    c.hands={type:'raw',ing:s.ing,sea:null};beep(520,.1);updateHint();
+  }
+  else if(a.kind==='board'){
+    if(h&&h.type==='raw'&&!s.item){s.item=h;s.prog=0;c.hands=null;c.act={kind:'chopping',st:s};toast('切切切…點別的地方可以先離開');}
+    else if(!h&&s.item&&s.prog>=1){c.hands=s.item;s.item=null;s.prog=0;beep(660,.1);updateHint();}
+    else if(!h&&s.item){c.act={kind:'chopping',st:s};toast('繼續切絲…');}
+    else if(h)toast('砧板只能放生食材切絲喔');
+    else toast('先去左邊拿食材，再點砧板');
+  }
+  else if(a.kind==='stove'){
+    if(h&&h.type==='chopped'&&!s.item){s.item=h;s.prog=0;s.burn=0;c.hands=null;toast('上灶台煮啦！你可以先去做別的事');beep(440,.15,'triangle');updateHint();}
+    else if(!h&&s.item&&s.prog>=1){c.hands=s.item;if(s.burn>=1)c.hands.burnt=true;s.item=null;s.prog=0;s.burn=0;beep(880,.12);updateHint();}
+    else if(h&&h.type==='raw')toast('要先切絲才能煮喔，點砧板');
+    else if(s.item)toast('還在煮…等進度條滿了再來拿');
+    else toast('先把切好的食材拿來點灶台');
+  }
+  else if(a.kind==='sea'){
+    if(h&&(h.type==='cooked'||h.type==='plated')&&!h.burnt){h.sea=s.sea;burst(c.x,c.y-40,SEA[s.sea].col,8);ding();toast('加了'+SEA[s.sea].name+'！');updateHint();}
+    else toast('煮好的菜才能調味喔');
+  }
+  else if(a.kind==='plates'){
+    if(h&&h.type==='cooked'&&!h.burnt){
+      if(G.cleanPlates<=0){toast('沒有乾淨盤子了！去收髒盤子洗一洗');return;}
+      G.cleanPlates--;h.type='plated';ding();toast('裝盤完成！');updateHint();
+    }else if(!h){
+      if(G.cleanPlates<=0){toast('沒有乾淨盤子了！去收髒盤子洗一洗');return;}
+      G.cleanPlates--;c.hands={type:'plate'};beep(700,.1);updateHint();
+    }else toast('拿煮好的菜來點盤子就能裝盤');
+  }
+  else if(a.kind==='water'){
+    if(h){toast(c.name+'手上拿著'+itemName(h));return;}
+    c.hands={type:'water'};beep(980,.12,'sine',.05);updateHint();
+  }
+  else if(a.kind==='sink'){
+    if(h&&h.type==='dirty'){c.hands=null;c.act={kind:'washing',st:s,t:0};toast('洗碗中…');}
+    else if(G.dirtyWaiting>0){c.act={kind:'washing',st:s,t:0};toast('洗碗中…');}
+    else toast('目前沒有髒盤子要洗');
+  }
+  else if(a.kind==='trash'){
+    if(h){toast('丟掉'+itemName(h));if(h.type==='plate'||h.type==='plated')G.cleanPlates=Math.min(5,G.cleanPlates+1);c.hands=null;beep(300,.15);updateHint();}
+  }
+  else if(a.kind==='stage'){
+    var tb=a.tb;
+    if(h&&h.type==='plate'&&tb.item&&tb.item.type==='cooked'&&!tb.item.burnt){
+      tb.item.type='plated';c.hands=null;ding();toast('在備餐桌上裝盤完成！點它拿起來出餐');updateHint();}
+    else if(h&&h.type==='cooked'&&!h.burnt&&tb.item&&tb.item.type==='plate'){
+      h.type='plated';tb.item=h;c.hands=null;ding();toast('在備餐桌上裝盤完成！點它拿起來出餐');updateHint();}
+    else if(h&&!tb.item){tb.item=h;c.hands=null;beep(600,.1);toast('先放備餐桌，等客人要再拿去調味上菜');updateHint();}
+    else if(!h&&tb.item){c.hands=tb.item;tb.item=null;beep(660,.1);updateHint();}
+    else if(h&&tb.item)toast('這張備餐桌已經有菜了，換一張空的');
+    else toast('這張是空的備餐桌，可以放做好的菜');
+  }
+  else if(a.kind==='serve'){
+    var t=a.tb,g=t.guest;
+    if(t.dirty&&!g){
+      if(!h){c.hands={type:'dirty'};t.dirty=false;beep(560,.1);toast('收走髒盤子，點洗碗槽洗一洗');updateHint();}
+      else toast('空手才能收髒盤子');
+      return;
+    }
+    if(!g){toast('這桌還沒有客人');return;}
+    if(g.eatT>0){toast('客人正在吃，等等再收盤子');return;}
+    if(h&&h.type==='water'){
+      if(g.gotWater){toast('這位客人已經有水了');return;}
+      g.gotWater=true;c.hands=null;floater(t.x,t.y-80,'💧 謝謝','#8fd8ff');beep(1040,.15);
+      if(g.gotFood)guestDone(t);else toast('水送到了！再送主菜');updateHint();
+    }
+    else if(h&&h.type==='plated'){
+      if(h.ing!==g.ing){toast('客人想要'+ING[g.ing].name+'，這盤是'+ING[h.ing].name);g.mood=1;return;}
+      if(h.sea!==g.sea){toast('客人想要加'+SEA[g.sea].name+'喔，點右邊調味');g.mood=1;return;}
+      g.gotFood=true;c.hands=null;burst(t.x,t.y-50,'#ffd166',10);
+      if(g.gotWater)guestDone(t);else toast('主菜送到了！再裝一杯水給客人');updateHint();
+    }
+    else if(h&&h.type==='cooked')toast('要先裝盤才能出餐，點盤子那邊');
+    else if(h)toast('客人想要'+ING[g.ing].name+'＋'+SEA[g.sea].name+'和一杯水');
+    else toast('客人想要'+ING[g.ing].name+'＋'+SEA[g.sea].name+'和一杯水');
+  }
+}
+function updateHint(){
+  if(!G||!G.running)return;
+  var c=chef(),h=c.hands,msg;
+  var waiting=guestTables.filter(function(t){return t.guest&&t.guest.eatT<=0;})[0];
+  if(!h)msg=waiting?('客人想吃'+ING[waiting.guest.ing].name+'＋'+SEA[waiting.guest.sea].name+'：先點左邊拿'+ING[waiting.guest.ing].name)
+    :(G.prepT>0?'備料時間：先切菜、煮菜，放中間備餐桌，客人來就能馬上出餐':'點左邊食材，先備一點菜放備餐桌吧');
+  else if(h.type==='raw')msg='拿著生'+ING[h.ing].name+'：點砧板切絲';
+  else if(h.type==='chopped')msg=ING[h.ing].name+'絲切好了：點灶台煮';
+  else if(h.type==='cooked')msg=h.burnt?'燒焦了！點垃圾桶丟掉重做':('煮好了！可以點備餐桌先放著，或點盤子裝盤'+(h.sea?'':'、點右邊調味'));
+  else if(h.type==='plated')msg=h.sea?'裝盤調味都好了：點客人出餐！':'已裝盤：點右邊加調味，再點客人出餐';
+  else if(h.type==='water')msg='拿著水：點客人送水';
+  else if(h.type==='dirty')msg='拿著髒盤子：點洗碗槽';
+  else if(h.type==='plate')msg='拿著空盤子：點放著煮好菜的備餐桌就能裝盤';
+  hint('👉 '+c.name+'：'+msg);
+}
+
+/* ================= 點擊操作 ================= */
+function tapAt(mx,my,forceIdx){
+  if(!G||!G.running||G.paused||G.over)return;
+  var actorIdx=(forceIdx!=null)?forceIdx:(onlineRole?myChefIdx:G.sel);
+  var c=G.chefs[actorIdx]||chef();
+  /* 逃單小貓優先 */
+  if(G.dasher&&Math.hypot(mx-G.dasher.x,my-G.dasher.y)<62){
+    c.chase=true;c.act=null;c.path=[];
+    toast('快追！抓住逃單小貓！');beep(1200,.12,'square',.05);return;
+  }
+  /* 正在切菜時連點砧板，切更快（像胡鬧廚房按住切） */
+  if(c.act&&c.act.kind==='chopping'){
+    var bs=c.act.st;
+    if(mx>bs.x-30&&mx<bs.x+bs.w+30&&my>bs.y-40&&my<bs.y+bs.h+30){
+      bs.prog=Math.min(1,bs.prog+0.07);beep(950,.05,'square',.03);
+      burst(bs.x+bs.w/2,bs.y+10,'#ffd9a0',3);return;
+    }
+  }
+  /* 單機一位廚師、線上每人固定一位（同機雙人已拿掉），點廚師就是走過去 */
+  /* 客人桌（隔著櫃檯出餐） */
+  for(var j=0;j<guestTables.length;j++){
+    var t=guestTables[j];
+    if(Math.hypot(mx-t.x,my-t.y)<92){sendChef(c,t.x,300,{kind:'serve',tb:t});return;}
+  }
+  /* 備餐桌 */
+  for(var k=0;k<stageTables.length;k++){
+    var tb=stageTables[k];
+    if(mx>tb.x-16&&mx<tb.x+tb.w+16&&my>tb.y-20&&my<tb.y+tb.h+20){
+      var iy=(c.y<tb.y+tb.h/2)?tb.y-34:tb.y+tb.h+34;
+      sendChef(c,tb.x+tb.w/2,iy,{kind:'stage',tb:tb});return;
+    }
+  }
+  /* 工作台（視覺小、點擊範圍寬容） */
+  var best=null,bd=1e9;
+  stations.forEach(function(s){
+    var cx=s.x+s.w/2,cy=s.y+s.h/2,d=Math.hypot(mx-cx,my-cy);
+    if(mx>s.x-22&&mx<s.x+s.w+22&&my>s.y-24&&my<s.y+s.h+24&&d<bd){bd=d;best=s;}
+  });
+  if(best){sendChef(c,best.ix,best.iy,{kind:best.kind,st:best});return;}
+  /* 點地板就走過去（隨時改主意，不會卡住） */
+  if(my>262)sendChef(c,mx,my,null);
+}
+/* P2 本地預測：點下去自己那隻貓立刻照同樣的路徑先走，不等房主回傳；
+   真正的拿食材／切菜／出餐結果仍以房主快照為準（到達時不本地執行 arrive）。 */
+function predictTap(mx,my){
+  if(!G||!G.running||G.paused||G.over)return;
+  predHoldUntil=performance.now()+900;
+  tapAt(mx,my,myChefIdx);
+}
+/* 版面被 CSS 轉成橫屏時（直向手機），點擊座標也要跟著轉回來 */
+var portraitMQ=window.matchMedia('(orientation: portrait) and (max-width: 900px)');
+cv.addEventListener('pointerdown',function(e){
+  var r=cv.getBoundingClientRect(),mx,my;
+  if(portraitMQ.matches){
+    mx=(e.clientY-r.top)/r.height*W;
+    my=(r.left+r.width-e.clientX)/r.width*H;
+  }else{
+    mx=(e.clientX-r.left)/r.width*W;
+    my=(e.clientY-r.top)/r.height*H;
+  }
+  if(onlineRole==='guest'&&conn&&conn.open){
+    conn.send({type:'tap',x:Math.round(mx),y:Math.round(my)});
+    predictTap(mx,my);
+    beep(700,.05,'sine',.03);
+    return;
+  }
+  tapAt(mx,my);
+});
+
+/* ================= 更新 ================= */
+function update(dt){
+  if(!G.running||G.paused||G.over)return;
+  G.time-=dt;
+  if(G.time<=0){G.time=0;endGame();return;}
+  if(G.dashCooldown>0)G.dashCooldown-=dt;
+  /* 前 1 分鐘備料：沒有客人，先切菜煮菜放備餐桌 */
+  if(G.prepT>0){
+    G.prepT-=dt;
+    if(G.prepT<=0){G.prepT=0;G.spawnT=1;
+      toast('🐾 備料結束，客人貓咪要進來了！');meow();updateHint();}
+  }else{
+    /* 之後客人陸陸續續進來 */
+    G.spawnT-=dt;
+    if(G.spawnT<=0){spawnGuest();G.spawnT=G.diff.spawn*(0.8+Math.random()*0.6);}
+  }
+  guestTables.forEach(function(t){
+    var g=t.guest;if(!g)return;
+    /* 走進來 */
+    if(Math.hypot(g.x-t.x,g.y-(t.y-6))>4&&!g.leaving){
+      var dx=t.x-g.x,dy=(t.y-6)-g.y,L=Math.hypot(dx,dy);
+      g.x+=dx/L*190*dt;g.y+=dy/L*190*dt;
+    }
+    if(g.mood>0)g.mood-=dt;
+    if(g.eatT>0){g.eatT-=dt;
+      if(g.eatT<=0){
+        /* 吃完了：絕大多數乖乖付錢，偶爾隨機一隻吃霸王餐往門口跑 */
+        if(!G.dasher&&G.dashCooldown<=0&&Math.random()<0.16){
+          G.dasher={x:g.x,y:g.y,fur:g.fur,breed:g.breed,speed:112,pay:g.pendingPay};
+          G.dashCooldown=40;t.dirty=true;t.guest=null;
+          toast('😼 這隻客人吃完沒付錢，往門口跑了！快點牠抓住！');
+          beep(1500,.15,'square',.06);
+          return;
+        }
+        G.coins+=g.pendingPay;G.stars+=g.pendingStar;
+        floater(t.x,t.y-96,'+'+g.pendingPay+' 🪙 '+'⭐'.repeat(g.pendingStar),'#ffd166');
+        burst(t.x,t.y-60,'#ffd166',12);coinSnd();
+        g.leaving=true;
+      }}
+    else if(!g.leaving){
+      g.patience-=dt;
+      if(g.patience<=0){
+        g.leaving=true;g.happy=false;G.lost++;G.stars=Math.max(0,G.stars-1);
+        floater(t.x,t.y-96,'😾 等太久了…','#ff9e9e');toast('客人等太久生氣走了！');
+        if(g.gotFood||g.gotWater)t.dirty=true;
+        beep(320,.3,'sawtooth',.05);
+      }
+    }
+    if(g.leaving){
+      var dx2=DOOR.x-g.x,dy2=DOOR.y-g.y,L2=Math.hypot(dx2,dy2);
+      if(L2<16){if(g.happy)t.dirty=true;t.guest=null;}
+      else{g.x+=dx2/L2*230*dt;g.y+=dy2/L2*230*dt;}
+    }
+  });
+  /* 逃單小貓：只會從「點了餐、吃完」的客人裡隨機出現（見上面吃完的判定），
+     不會因為有盤子就冒出來。 */
+  if(G.dasher){
+    var d=G.dasher,dx=DOOR.x-d.x,dy=DOOR.y-d.y,L=Math.hypot(dx,dy);
+    d.x+=dx/L*d.speed*dt;d.y+=dy/L*d.speed*dt;
+    if(L<26){
+      var lostPay=d.pay||0;
+      G.dasher=null;G.escaped++;
+      toast('💨 小貓跑掉了！這餐 '+lostPay+' 🪙 沒付到');
+      floater(DOOR.x-70,DOOR.y-40,'逃單！少賺 '+lostPay+' 🪙','#ff9e9e');
+      G.chefs.forEach(function(c){c.chase=false;});
+    }
+  }
+  /* 洗碗小幫手 */
+  if(G.helper){
+    G.helper.t-=dt;G.helper.washT-=dt;
+    if(G.helper.washT<=0){
+      G.helper.washT=2.2;
+      if(G.dirtyWaiting>0){G.dirtyWaiting--;G.cleanPlates=Math.min(5,G.cleanPlates+1);floater(906,560,'🍽 洗好一個','#a8e6b0');}
+      else if(G.cleanPlates<5){G.cleanPlates++;floater(906,560,'🍽 洗好一個','#a8e6b0');}
+    }
+    if(G.helper.t<=0){G.helper=null;toast('小貓洗完碗，乖乖回家了');}
+  }
+  /* 工作台進度 */
+  stations.forEach(function(s){
+    if(s.kind==='stove'&&s.item){
+      if(s.prog<1){s.prog=Math.min(1,s.prog+dt/6);if(s.prog>=1){s.item.type='cooked';ding();floater(s.x+s.w/2,s.y-14,'煮好了！','#a8e6b0');}}
+      else if(s.burn<1){s.burn=Math.min(1,s.burn+dt/10);if(s.burn>=1){s.item.burnt=true;toast('🔥 糟糕，燒焦了！拿去垃圾桶丟掉');}}
+    }
+  });
+  /* 廚師 */
+  G.chefs.forEach(function(c){
+    c.moving=false;
+    if(c.chase&&G.dasher){
+      /* 追到櫃檯邊攔截（廚師在廚房區，跑到小貓正下方抓住） */
+      var tx=Math.max(50,Math.min(1230,G.dasher.x)),ty=292;
+      if(Math.hypot(c.x-tx,c.y-ty)>10){
+        if(!c.path.length||Math.hypot(c.path[c.path.length-1].x-tx,c.path[c.path.length-1].y-ty)>70)
+          c.path=findPath(c.x,c.y,tx,ty);
+      }else if(Math.abs(c.x-G.dasher.x)<78){
+        var caughtCat=G.dasher;
+        G.dasher=null;c.chase=false;G.caught++;
+        G.helper={t:22,washT:1,fur:caughtCat.fur,breed:caughtCat.breed};
+        burst(c.x,c.y-70,'#8fd8ff',16);meow();
+        toast('🎉 抓到了！小貓留下來洗碗抵債');floater(c.x,c.y-110,'洗碗抵債！','#8fd8ff');
+      }
+    }
+    if(c.path.length){
+      var p=c.path[0],dx=p.x-c.x,dy=p.y-c.y,L=Math.hypot(dx,dy),sp=265*dt;
+      if(L<sp+2){c.x=p.x;c.y=p.y;c.path.shift();
+        if(!c.path.length&&c.act)arrive(c);
+      }else{c.x+=dx/L*sp;c.y+=dy/L*sp;c.face=dx>=0?1:-1;c.moving=true;c.bob+=dt*14;}
+    }
+    /* 站著做的事：切菜 / 洗碗（點別處就中斷，進度保留） */
+    if(c.act&&c.act.kind==='chopping'){
+      var s=c.act.st;
+      c.chopT=(c.chopT||0)-dt;
+      if(c.chopT<=0){c.chopT=.27;beep(820+Math.random()*160,.045,'square',.025);}
+      if(s.item&&s.prog<1){s.prog=Math.min(1,s.prog+dt/3);
+        if(s.prog>=1){s.item.type='chopped';c.hands=s.item;s.item=null;s.prog=0;c.act=null;ding();toast('切好了！點灶台煮');updateHint();}}
+      else c.act=null;
+    }
+    if(c.act&&c.act.kind==='washing'){
+      c.act.t+=dt;
+      if(c.act.t>=2.4){
+        if(G.dirtyWaiting>0)G.dirtyWaiting--;
+        G.cleanPlates=Math.min(5,G.cleanPlates+1);
+        c.act=null;ding();floater(c.x,c.y-80,'🍽 盤子洗好了','#a8e6b0');updateHint();
+      }
+    }
+  });
+  /* 粒子與浮字 */
+  G.particles=G.particles.filter(function(p){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;return p.t<p.life;});
+  G.floaters=G.floaters.filter(function(f){f.t+=dt;f.y-=34*dt;return f.t<1.8;});
+  syncHud();
+}
+
+/* ================= 繪圖（背景預先畫好，每幀只畫動態） ================= */
+var bg=document.createElement('canvas');bg.width=W;bg.height=H;
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function drawBackground(){
+  var g=bg.getContext('2d');
+  /* 用餐區 */
+  g.fillStyle='#ffe3ec';g.fillRect(0,0,W,262);
+  g.fillStyle='#ffd3e2';
+  for(var x=0;x<W;x+=86)g.fillRect(x,0,42,262);
+  g.fillStyle='#c96f8e';g.font='800 21px "PingFang TC",sans-serif';g.textAlign='center';
+  g.fillText('🐾 客 人 用 餐 區 🐾',640,36);
+  /* 門 */
+  g.fillStyle='#8a5a3b';rr(g,1176,44,84,150,10);g.fill();
+  g.fillStyle='#bfe8ff';rr(g,1188,58,60,74,8);g.fill();
+  g.fillStyle='#ffd166';g.beginPath();g.arc(1194,150,6,0,7);g.fill();
+  g.fillStyle='#fff';g.font='800 16px sans-serif';g.fillText('門口',1218,36);
+  /* 櫃檯 */
+  g.fillStyle='#a9714b';g.fillRect(0,238,W,30);
+  g.fillStyle='#c98d5f';g.fillRect(0,238,W,10);
+  g.fillStyle='#fff3e0';g.font='800 15px "PingFang TC",sans-serif';
+  g.fillText('出 餐 櫃 檯（點客人就能送餐）',640,258);
+  /* 廚房地板 */
+  g.fillStyle='#f7e8c9';g.fillRect(0,268,W,H-268);
+  g.fillStyle='#efdcae';
+  for(var i=0;i<W/64;i++)for(var j=0;j<8;j++)if((i+j)%2===0)g.fillRect(i*64,268+j*64,64,64);
+  g.fillStyle='#b08954';g.font='800 17px "PingFang TC",sans-serif';
+  g.fillText('切菜區',262,622);g.fillText('煮飯區',615,622);g.fillText('洗碗 · 盤子 · 水',1010,622);
+  g.fillText('食材區',51,290);g.fillText('調味區',1229,290);
+  /* 備餐桌（3 張空桌） */
+  stageTables.forEach(function(tb,i){
+    g.fillStyle='rgba(0,0,0,.10)';rr(g,tb.x+4,tb.y+8,tb.w,tb.h,12);g.fill();
+    g.fillStyle='#fffdf6';rr(g,tb.x,tb.y,tb.w,tb.h,12);g.fill();
+    g.strokeStyle='#d9b98a';g.lineWidth=3;rr(g,tb.x,tb.y,tb.w,tb.h,12);g.stroke();
+    g.strokeStyle='#f0dfC0';g.lineWidth=2;rr(g,tb.x+9,tb.y+9,tb.w-18,tb.h-18,9);g.stroke();
+    g.fillStyle='#a9834f';g.font='800 15px "PingFang TC",sans-serif';
+    g.fillText('備餐桌 '+(i+1),tb.x+tb.w/2,tb.y+tb.h+20);
+  });
+  /* 客人桌 */
+  guestTables.forEach(function(t){
+    g.fillStyle='rgba(0,0,0,.10)';g.beginPath();g.ellipse(t.x,t.y+52,74,16,0,0,7);g.fill();
+    g.fillStyle='#fff';g.beginPath();g.ellipse(t.x,t.y+34,72,30,0,0,7);g.fill();
+    g.strokeStyle='#e8b4c8';g.lineWidth=3;g.beginPath();g.ellipse(t.x,t.y+34,72,30,0,0,7);g.stroke();
+  });
+  /* 連續廚房檯面：左食材櫃、右調味櫃、下方一整排工作檯，中間留大片走道 */
+  g.fillStyle='#b98a5e';
+  rr(g,6,282,90,312,12);g.fill();          /* 左櫃 */
+  rr(g,1184,282,90,312,12);g.fill();       /* 右櫃 */
+  rr(g,150,620,1120,82,12);g.fill();       /* 下方工作檯 */
+  g.fillStyle='#d3a878';
+  rr(g,6,282,90,16,8);g.fill();rr(g,1184,282,90,16,8);g.fill();rr(g,150,620,1120,16,8);g.fill();
+  g.strokeStyle='rgba(90,60,30,.35)';g.lineWidth=2;
+  rr(g,6,282,90,312,12);g.stroke();rr(g,1184,282,90,312,12);g.stroke();rr(g,150,620,1120,82,12);g.stroke();
+  /* 中央地墊，標出走動空間 */
+  g.fillStyle='rgba(255,143,171,.13)';rr(g,430,500,420,86,40);g.fill();
+  g.strokeStyle='rgba(229,107,140,.35)';g.setLineDash([10,8]);rr(g,430,500,420,86,40);g.stroke();g.setLineDash([]);
+  /* 工作台底座（小小台面） */
+  stations.forEach(function(s){
+    g.fillStyle='rgba(0,0,0,.12)';rr(g,s.x+3,s.y+6,s.w,s.h,10);g.fill();
+    g.fillStyle= s.kind==='ing'?'#ffe9d6': s.kind==='sea'?'#e6f4e3': s.kind==='stove'?'#5b5b66':
+                 s.kind==='board'?'#e8c188': s.kind==='sink'?'#bfe3f2': s.kind==='trash'?'#c9ced6':'#fff4e0';
+    rr(g,s.x,s.y,s.w,s.h,10);g.fill();
+    g.strokeStyle='rgba(90,60,30,.35)';g.lineWidth=2;rr(g,s.x,s.y,s.w,s.h,10);g.stroke();
+    g.fillStyle='#5b4632';g.font='800 15px "PingFang TC",sans-serif';
+    var ly=(s.y>600)?s.y+s.h+19:s.y+s.h+19;
+    g.fillText(s.label,s.x+s.w/2,ly);
+  });
+}
+function drawFood(g,x,y,it,scale){
+  var s=scale||1;g.save();g.translate(x,y);g.scale(s,s);
+  if(it.type==='water'){
+    g.fillStyle='rgba(170,220,255,.85)';rr(g,-11,-16,22,30,4);g.fill();
+    g.strokeStyle='#6db8e8';g.lineWidth=2;rr(g,-11,-16,22,30,4);g.stroke();
+    g.fillStyle='#4aa3df';g.fillRect(-11,-6,22,4);
+  }else if(it.type==='plate'||it.type==='dirty'){
+    g.fillStyle=it.type==='dirty'?'#cfc4ae':'#ffffff';
+    g.beginPath();g.ellipse(0,4,24,10,0,0,7);g.fill();
+    g.strokeStyle='#c9b896';g.lineWidth=2;g.beginPath();g.ellipse(0,4,24,10,0,0,7);g.stroke();
+    if(it.type==='dirty'){g.fillStyle='#a08b62';g.beginPath();g.arc(-6,2,4,0,7);g.arc(7,5,3,0,7);g.fill();}
+  }else{
+    if(it.type==='plated'){
+      g.fillStyle='#fff';g.beginPath();g.ellipse(0,10,27,11,0,0,7);g.fill();
+      g.strokeStyle='#c9b896';g.lineWidth=2;g.beginPath();g.ellipse(0,10,27,11,0,0,7);g.stroke();
+    }
+    var col=it.burnt?'#4a4038':ING[it.ing].col,dark=it.burnt?'#2e2823':ING[it.ing].dark;
+    if(it.type==='raw'){
+      g.fillStyle=col;g.beginPath();g.ellipse(0,0,20,14,-.4,0,7);g.fill();
+      g.strokeStyle=dark;g.lineWidth=2.5;g.beginPath();g.ellipse(0,0,20,14,-.4,0,7);g.stroke();
+      if(it.ing==='chicken'){g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.moveTo(12,8);g.lineTo(24,18);g.stroke();
+        g.fillStyle='#fff';g.beginPath();g.arc(26,20,5,0,7);g.arc(21,23,5,0,7);g.fill();}
+      if(it.ing==='shrimp'){g.strokeStyle=dark;g.lineWidth=3;g.beginPath();g.arc(0,0,11,.4,4.6);g.stroke();}
+      if(it.ing==='salmon'){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(-12,-6);g.lineTo(-4,8);g.moveTo(0,-9);g.lineTo(8,6);g.stroke();}
+    }else{
+      /* 切絲／煮好：一堆絲 */
+      g.strokeStyle=col;g.lineWidth=5;g.lineCap='round';
+      var nStrips=(it.n!=null)?it.n:6;
+      for(var i=0;i<nStrips;i++){var yy=-9+i*4.4;g.beginPath();g.moveTo(-17,yy);
+        g.quadraticCurveTo(0,yy-6+(i%2)*9,17,yy);g.stroke();}
+      g.strokeStyle=dark;g.lineWidth=2;
+      for(var j=0;j<3;j++){g.beginPath();g.moveTo(-14,-6+j*8);g.quadraticCurveTo(0,-12+j*8,14,-6+j*8);g.stroke();}
+      if(it.sea){g.fillStyle=SEA[it.sea].col;
+        for(var k=0;k<8;k++){g.beginPath();g.arc(-13+((k*37)%27),-10+((k*23)%18),2.6,0,7);g.fill();}}
+    }
+  }
+  g.restore();
+}
+function drawCat(g,x,y,fur,opts){
+  opts=opts||{};var bob=opts.bob||0,face=opts.face||1,s=opts.scale||1;
+  var pat=opts.breed||'plain',darkCol='#5b4632';
+  g.save();g.translate(x,y+bob);g.scale(s*face,s);
+  /* 尾巴（暹羅貓尾巴深色） */
+  g.strokeStyle=(pat==='siamese')?darkCol:fur;g.lineWidth=9;g.lineCap='round';
+  var wag=Math.sin(performance.now()/280+(opts.phase||0))*8;
+  g.beginPath();g.moveTo(-20,16);g.quadraticCurveTo(-42,8,-38,-14+wag);g.stroke();
+  /* 身體 */
+  g.fillStyle=fur;g.beginPath();g.ellipse(0,14,25,21,0,0,7);g.fill();
+  /* 身體花紋（圍裙會蓋住大半，客人貓看得最清楚） */
+  if(pat==='tabby'){g.strokeStyle='rgba(90,50,20,.38)';g.lineWidth=4;g.lineCap='round';
+    [-14,-5,4,13].forEach(function(sx){g.beginPath();g.moveTo(sx,0);g.quadraticCurveTo(sx+3,12,sx,26);g.stroke();});}
+  else if(pat==='calico'){g.fillStyle='#f5a65b';g.beginPath();g.ellipse(-13,8,11,9,.5,0,7);g.fill();
+    g.fillStyle=darkCol;g.beginPath();g.ellipse(14,20,10,8,-.4,0,7);g.fill();}
+  else if(pat==='cow'){g.fillStyle='#3a3430';g.beginPath();g.ellipse(-12,16,11,9,.4,0,7);g.fill();
+    g.beginPath();g.ellipse(15,6,8,7,-.5,0,7);g.fill();}
+  else if(pat==='plain'||pat==='fold'){g.fillStyle='rgba(255,255,255,.45)';
+    g.beginPath();g.ellipse(0,20,13,12,0,0,7);g.fill();}
+  if(opts.apron){g.fillStyle=opts.apron;rr(g,-16,2,32,30,9);g.fill();
+    g.fillStyle='rgba(255,255,255,.85)';rr(g,-9,18,18,11,4);g.fill();}
+  /* 腳（暹羅貓腳深色） */
+  g.fillStyle=(pat==='siamese')?darkCol:fur;
+  g.beginPath();g.ellipse(-12,34,10,6,0,0,7);g.ellipse(12,34,10,6,0,0,7);g.fill();
+  /* 耳朵（摺耳貓耳朵往下摺；暹羅／奶牛耳朵深色） */
+  var earCol=(pat==='siamese'||pat==='cow')?darkCol:fur;
+  g.fillStyle=earCol;
+  if(pat==='fold'){
+    g.beginPath();g.ellipse(-19,-33,11,7,-.7,0,7);g.fill();
+    g.beginPath();g.ellipse(19,-33,11,7,.7,0,7);g.fill();
+    g.fillStyle='#ffb7c9';
+    g.beginPath();g.ellipse(-18,-31,6,3.5,-.7,0,7);g.fill();
+    g.beginPath();g.ellipse(18,-31,6,3.5,.7,0,7);g.fill();
+  }else{
+    g.beginPath();g.moveTo(-24,-24);g.lineTo(-27,-46);g.lineTo(-6,-34);g.closePath();g.fill();
+    g.beginPath();g.moveTo(24,-24);g.lineTo(27,-46);g.lineTo(6,-34);g.closePath();g.fill();
+    g.fillStyle='#ffb7c9';
+    g.beginPath();g.moveTo(-21,-29);g.lineTo(-23,-41);g.lineTo(-11,-33);g.closePath();g.fill();
+    g.beginPath();g.moveTo(21,-29);g.lineTo(23,-41);g.lineTo(11,-33);g.closePath();g.fill();
+  }
+  /* 頭 */
+  g.fillStyle=fur;g.beginPath();g.arc(0,-14,27,0,7);g.fill();
+  /* 頭上花紋 */
+  if(pat==='tabby'){g.strokeStyle='rgba(90,50,20,.42)';g.lineWidth=3.5;g.lineCap='round';
+    [-11,0,11].forEach(function(sx){g.beginPath();g.moveTo(sx,-39);g.lineTo(sx,-29);g.stroke();});
+    g.beginPath();g.moveTo(-25,-20);g.lineTo(-17,-18);g.moveTo(25,-20);g.lineTo(17,-18);g.stroke();}
+  else if(pat==='calico'){g.fillStyle='#f5a65b';g.beginPath();g.ellipse(-16,-27,12,10,.6,0,7);g.fill();
+    g.fillStyle=darkCol;g.beginPath();g.ellipse(17,-24,10,9,-.5,0,7);g.fill();}
+  else if(pat==='cow'){g.fillStyle='#3a3430';g.beginPath();g.ellipse(-15,-26,12,10,.5,0,7);g.fill();}
+  else if(pat==='siamese'){g.fillStyle='rgba(91,70,50,.88)';
+    g.beginPath();g.ellipse(0,-11,16,14,0,0,7);g.fill();}
+  /* 廚師帽 */
+  if(opts.hat){g.fillStyle='#fff';
+    g.beginPath();g.arc(-13,-40,12,0,7);g.arc(0,-47,15,0,7);g.arc(13,-40,12,0,7);g.fill();
+    rr(g,-17,-42,34,13,5);g.fill();g.strokeStyle='#e3d5c0';g.lineWidth=2;rr(g,-17,-42,34,13,5);g.stroke();}
+  /* 臉（暹羅貓深色臉配藍眼睛） */
+  var faceCol=(pat==='siamese')?'#bfe8ff':'#3a2c22';
+  g.fillStyle=faceCol;
+  if(opts.happy){g.strokeStyle=faceCol;g.lineWidth=3;g.lineCap='round';
+    g.beginPath();g.arc(-10,-16,5,Math.PI*1.08,Math.PI*1.92);g.stroke();
+    g.beginPath();g.arc(10,-16,5,Math.PI*1.08,Math.PI*1.92);g.stroke();}
+  else{g.beginPath();g.arc(-10,-16,3.4,0,7);g.arc(10,-16,3.4,0,7);g.fill();}
+  g.fillStyle='#ff8fab';g.beginPath();g.moveTo(-3.5,-8);g.lineTo(3.5,-8);g.lineTo(0,-4);g.closePath();g.fill();
+  g.strokeStyle=(pat==='siamese')?'#e8d5c0':'#3a2c22';g.lineWidth=2;g.lineCap='round';
+  g.beginPath();g.arc(-3.5,-3,3.5,.15,Math.PI*.75);g.stroke();
+  g.beginPath();g.arc(3.5,-3,3.5,Math.PI*.25,Math.PI*.85);g.stroke();
+  g.fillStyle='rgba(255,150,170,.55)';
+  g.beginPath();g.ellipse(-18,-7,6,4,0,0,7);g.ellipse(18,-7,6,4,0,0,7);g.fill();
+  g.restore();
+}
+function progressBar(g,x,y,w,frac,col){
+  g.fillStyle='rgba(40,30,20,.55)';rr(g,x-w/2,y,w,10,5);g.fill();
+  g.fillStyle=col;if(frac>0){rr(g,x-w/2+1.5,y+1.5,(w-3)*Math.min(1,frac),7,4);g.fill();}
+}
+function draw(){
+  ctx.drawImage(bg,0,0);
+  var g=ctx,now=performance.now();
+  /* 工作台上的東西 */
+  stations.forEach(function(s){
+    var cx=s.x+s.w/2,cy=s.y+s.h/2-2;
+    if(s.kind==='ing')drawFood(g,cx,cy,{type:'raw',ing:s.ing},.92);
+    else if(s.kind==='sea'){
+      g.fillStyle=SEA[s.sea].col;rr(g,cx-11,cy-18,22,36,6);g.fill();
+      g.fillStyle='#8a5a3b';g.fillRect(cx-6,cy-26,12,9);
+      g.fillStyle='rgba(255,255,255,.9)';rr(g,cx-9,cy-6,18,15,3);g.fill();
+      g.fillStyle='#5b4632';g.font='800 11px sans-serif';g.textAlign='center';
+      g.fillText(s.sea==='oil'?'油':s.sea==='catnip'?'草':'起',cx,cy+6);
+    }
+    else if(s.kind==='board'){
+      g.strokeStyle='rgba(120,80,40,.5)';g.lineWidth=2;
+      g.beginPath();g.moveTo(s.x+10,cy-12);g.lineTo(s.x+s.w-10,cy-12);g.moveTo(s.x+10,cy+12);g.lineTo(s.x+s.w-10,cy+12);g.stroke();
+      if(s.item){
+        if(s.prog>=1)drawFood(g,cx,cy,s.item,.95);
+        else{ /* 切到一半：整塊慢慢變小、絲一條條出現 */
+          drawFood(g,cx-8,cy,{type:'raw',ing:s.item.ing},.95*(1-s.prog*.55));
+          drawFood(g,cx+14,cy+2,{type:'chopped',ing:s.item.ing,n:Math.max(1,Math.round(s.prog*6))},.8);
+          progressBar(g,cx,s.y-16,66,s.prog,'#7bc47f');
+        }
+      }
+    }
+    else if(s.kind==='stove'){
+      g.fillStyle='#33333b';g.beginPath();g.ellipse(cx,cy+8,30,13,0,0,7);g.fill();
+      g.fillStyle='#45454f';rr(g,cx-32,cy-8,64,17,7);g.fill();
+      g.strokeStyle='#22222a';g.lineWidth=3;g.beginPath();g.moveTo(cx-32,cy);g.lineTo(cx-44,cy-3);g.stroke();
+      if(s.item){
+        drawFood(g,cx,cy-12,s.item,.9);
+        if(s.prog<1){progressBar(g,cx,s.y-16,66,s.prog,'#ffb347');
+          g.fillStyle='rgba(255,255,255,.75)';
+          for(var i=0;i<3;i++){var ph=((now/700)+i/3)%1;
+            g.beginPath();g.arc(cx-14+i*14,cy-30-ph*22,4+ph*4,0,7);g.fill();}}
+        else if(s.burn<1)progressBar(g,cx,s.y-16,66,1-s.burn,'#ff7b6b');
+        else{g.font='800 17px sans-serif';g.textAlign='center';g.fillText('🔥',cx,s.y-8);}
+      }else{
+        g.fillStyle='rgba(255,140,60,.8)';
+        for(var j=0;j<3;j++){g.beginPath();g.ellipse(cx-16+j*16,cy+6,6,3.5,0,0,7);g.fill();}
+      }
+    }
+    else if(s.kind==='sink'){
+      g.fillStyle='#8fcbe8';rr(g,s.x+10,s.y+10,s.w-20,s.h-18,8);g.fill();
+      g.strokeStyle='#5b9ec4';g.lineWidth=4;g.beginPath();
+      g.moveTo(cx,s.y+8);g.lineTo(cx,s.y-6);g.quadraticCurveTo(cx,s.y-14,cx+13,s.y-12);g.stroke();
+      if(G&&G.helper)drawCat(g,cx+52,s.y-16,G.helper.fur||'#f5a65b',
+        {scale:.62,phase:2,breed:G.helper.breed,bob:Math.sin(now/160)*2});
+    }
+    else if(s.kind==='plates'){
+      var n=G?G.cleanPlates:5;
+      for(var p=0;p<Math.min(n,5);p++)drawFood(g,cx,cy+8-p*6,{type:'plate'},.95);
+      if(n===0){g.fillStyle='#c0392b';g.font='800 15px "PingFang TC",sans-serif';g.textAlign='center';g.fillText('沒盤子了',cx,cy+5);}
+    }
+    else if(s.kind==='water'){
+      g.fillStyle='#8fd8ff';rr(g,cx-16,cy-22,32,42,7);g.fill();
+      g.fillStyle='#4aa3df';g.fillRect(cx-16,cy-4,32,5);
+      g.fillStyle='#fff';g.font='800 17px sans-serif';g.textAlign='center';g.fillText('💧',cx,cy+14);
+    }
+    else if(s.kind==='trash'){
+      g.fillStyle='#9aa3ad';rr(g,cx-16,cy-14,32,34,5);g.fill();
+      g.fillStyle='#7c858f';rr(g,cx-19,cy-20,38,9,4);g.fill();
+    }
+  });
+  /* 備餐桌上的菜 */
+  stageTables.forEach(function(tb){
+    if(tb.item){drawFood(g,tb.x+tb.w/2,tb.y+tb.h/2-2,tb.item,1.05);
+      g.fillStyle='#7a5c33';g.font='800 13px "PingFang TC",sans-serif';g.textAlign='center';
+      g.fillText(itemName(tb.item),tb.x+tb.w/2,tb.y+tb.h+36);}
+    else{g.fillStyle='#cbb489';g.font='800 14px "PingFang TC",sans-serif';g.textAlign='center';
+      g.fillText('（空桌）',tb.x+tb.w/2,tb.y+tb.h/2+5);}
+  });
+  if(!G)return;
+  /* 客人 */
+  guestTables.forEach(function(t){
+    if(t.dirty&&!t.guest)drawFood(g,t.x,t.y+30,{type:'dirty'},1.1);
+    var gu=t.guest;if(!gu)return;
+    drawCat(g,gu.x,gu.y,gu.fur,{happy:gu.happy&&gu.eatT>0,breed:gu.breed,phase:t.id*1.7,bob:gu.leaving?Math.abs(Math.sin(now/110))*3:0});
+    if(gu.eatT>0)drawFood(g,t.x,t.y+28,{type:'plated',ing:gu.ing,sea:gu.sea},1);
+    else if(!gu.leaving&&Math.hypot(gu.x-t.x,gu.y-t.y)<60){
+      /* 訂單泡泡 */
+      var bx=t.x,by=t.y-104;
+      g.fillStyle='rgba(255,255,255,.96)';rr(g,bx-72,by-30,144,58,14);g.fill();
+      g.strokeStyle='#e8b4c8';g.lineWidth=2.5;rr(g,bx-72,by-30,144,58,14);g.stroke();
+      g.beginPath();g.moveTo(bx-8,by+28);g.lineTo(bx+8,by+28);g.lineTo(bx,by+40);g.closePath();
+      g.fillStyle='rgba(255,255,255,.96)';g.fill();
+      drawFood(g,bx-40,by-4,{type:'plated',ing:gu.ing,sea:gu.sea},.78);
+      g.fillStyle=gu.gotFood?'#7bc47f':'#5b4632';g.font='800 14px "PingFang TC",sans-serif';g.textAlign='center';
+      g.fillText((gu.gotFood?'✓ ':'')+ING[gu.ing].name+'＋'+SEA[gu.sea].name,bx+16,by-6);
+      g.fillStyle=gu.gotWater?'#7bc47f':'#4aa3df';g.font='800 14px "PingFang TC",sans-serif';
+      g.fillText(gu.gotWater?'✓ 水送到了':'💧 還要一杯水',bx+16,by+16);
+      var frac=Math.max(0,gu.patience/gu.maxPat);
+      progressBar(g,bx,by+44,120,frac,frac>.5?'#7bc47f':frac>.25?'#ffb347':'#ff7b6b');
+      if(gu.mood>0){g.font='22px sans-serif';g.fillText('❓',bx+62,by-22);}
+    }
+  });
+  /* 逃單小貓 */
+  if(G.dasher){
+    var d=G.dasher;
+    drawCat(g,d.x,d.y,d.fur||'#5b4a3f',{scale:.72,face:1,breed:d.breed,bob:Math.abs(Math.sin(now/90))*4,phase:5});
+    g.font='800 24px sans-serif';g.textAlign='center';
+    g.fillText('💨',d.x-42,d.y-16);
+    g.fillStyle='#c0392b';g.font='900 17px "PingFang TC",sans-serif';
+    g.fillText('不付錢！點我抓',d.x,d.y-58);
+    g.strokeStyle='rgba(192,57,43,.65)';g.lineWidth=3;
+    g.beginPath();g.arc(d.x,d.y-8,44+Math.sin(now/150)*5,0,7);g.stroke();
+  }
+  /* 廚師（依 y 排序畫） */
+  var sorted=G.chefs.slice().sort(function(a,b){return a.y-b.y;});
+  sorted.forEach(function(c){
+    var idx=G.chefs.indexOf(c);
+    if(idx===G.sel){g.strokeStyle='#ff8fab';g.lineWidth=3.5;
+      g.beginPath();g.ellipse(c.x,c.y+36,34,12,0,0,7);g.stroke();
+      g.fillStyle='#e56b8c';g.beginPath();
+      var ay=c.y-96+Math.sin(now/220)*4;
+      g.moveTo(c.x-9,ay);g.lineTo(c.x+9,ay);g.lineTo(c.x,ay+12);g.closePath();g.fill();}
+    g.fillStyle='rgba(0,0,0,.13)';g.beginPath();g.ellipse(c.x,c.y+38,28,9,0,0,7);g.fill();
+    drawCat(g,c.x,c.y,c.fur||'#fff6ea',{hat:true,apron:c.col,breed:c.breed,face:c.face,phase:idx*2.3,
+      bob:c.moving?Math.abs(Math.sin(c.bob))*4:0});
+    /* 切菜動作：刀子上下 */
+    if(c.act&&c.act.kind==='chopping'){
+      var ky=c.y-6+Math.abs(Math.sin(now/110))*16;
+      g.save();g.translate(c.x+30*c.face,ky);g.rotate(.6*c.face);
+      g.fillStyle='#d7dde3';rr(g,-4,-26,10,30,3);g.fill();
+      g.fillStyle='#8a5a3b';rr(g,-3,3,7,15,3);g.fill();g.restore();
+    }
+    if(c.act&&c.act.kind==='washing'){
+      g.fillStyle='rgba(180,225,255,.9)';
+      for(var i=0;i<4;i++){g.beginPath();g.arc(c.x-18+i*12,c.y-24-Math.abs(Math.sin(now/180+i))*10,4.5,0,7);g.fill();}
+    }
+    if(c.hands)drawFood(g,c.x+26*c.face,c.y-2,c.hands,.95);
+  });
+  /* 粒子 / 浮字 */
+  G.particles.forEach(function(p){g.globalAlpha=1-p.t/p.life;g.fillStyle=p.col;
+    g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();});
+  g.globalAlpha=1;
+  G.floaters.forEach(function(f){g.globalAlpha=Math.min(1,2-f.t);
+    g.font='900 21px "PingFang TC",sans-serif';g.textAlign='center';
+    g.strokeStyle='rgba(60,40,20,.8)';g.lineWidth=4;g.strokeText(f.txt,f.x,f.y);
+    g.fillStyle=f.col;g.fillText(f.txt,f.x,f.y);});
+  g.globalAlpha=1;
+  if(G.paused){g.fillStyle='rgba(20,40,38,.45)';g.fillRect(0,0,W,H);
+    g.fillStyle='#fff';g.font='900 44px "PingFang TC",sans-serif';g.textAlign='center';
+    g.fillText('⏸ 休息一下',W/2,H/2);}
+}
+
+/* ================= P2 補間：快照之間也連續移動 ================= */
+function makeTarget(prev,x,y,now){
+  var vx=0,vy=0;
+  if(prev&&lastSnapAt){
+    var dt=Math.max(.02,Math.min(.5,(now-lastSnapAt)/1000));
+    vx=(x-prev.x)/dt;vy=(y-prev.y)/dt;
+    var sp=Math.hypot(vx,vy);
+    if(sp>340){vx*=340/sp;vy*=340/sp;}
+    if(Math.hypot(x-prev.x,y-prev.y)>220){vx=0;vy=0;} /* 跳位不是速度 */
+  }
+  return{x:x,y:y,vx:vx,vy:vy,at:now};
+}
+function smoothEntity(obj,tgt,dt,rate){
+  if(!obj||!tgt)return false;
+  /* 用最近速度往前推一點（最多 120ms），抵銷傳輸延遲；停下時下一包會修正 */
+  var age=Math.min(.12,Math.max(0,(performance.now()-tgt.at)/1000));
+  var tx=tgt.x+tgt.vx*age,ty=tgt.y+tgt.vy*age;
+  var dx=tx-obj.x,dy=ty-obj.y,d=Math.hypot(dx,dy);
+  if(d>200){obj.x=tx;obj.y=ty;return false;}
+  var k=1-Math.exp(-rate*dt);
+  obj.x+=dx*k;obj.y+=dy*k;
+  return d>4;
+}
+function guestFrame(dt){
+  if(!G)return;
+  G.particles=G.particles.filter(function(p){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;return p.t<p.life;});
+  G.floaters=G.floaters.filter(function(f){f.t+=dt;f.y-=34*dt;return f.t<1.8;});
+  if(!G.running||G.paused||G.over)return;
+  /* 計時與進度條在快照之間先本地推進，下一包快照再校正，不會一格一格跳 */
+  G.time=Math.max(0,G.time-dt);
+  if(G.prepT>0)G.prepT=Math.max(0,G.prepT-dt);
+  stations.forEach(function(s){
+    if(s.kind==='stove'&&s.item){
+      if(s.prog<1)s.prog=Math.min(.999,s.prog+dt/6);
+      else if(s.burn<1)s.burn=Math.min(.999,s.burn+dt/10);
+    }
+    if(s.kind==='board'&&s.item&&s.prog<1&&
+       G.chefs.some(function(c){return c.act&&c.act.kind==='chopping'&&c.act.st===s;}))
+      s.prog=Math.min(.999,s.prog+dt/3);
+  });
+  guestTables.forEach(function(t){
+    var g=t.guest;if(!g)return;
+    if(g.mood>0)g.mood-=dt;
+    if(g.eatT>0)g.eatT=Math.max(.01,g.eatT-dt);
+    else if(!g.leaving)g.patience=Math.max(0,g.patience-dt);
+  });
+  var tg=snapTargets;
+  G.chefs.forEach(function(c,i){
+    var isMe=(i===myChefIdx);
+    if(isMe&&(c.path.length||c.chase)){
+      /* 自己那隻：照預測路徑以和房主相同的速度走 */
+      if(c.chase){
+        if(!G.dasher){c.chase=false;c.path=[];}
+        else{
+          var tx=Math.max(50,Math.min(1230,G.dasher.x)),ty=292;
+          if(Math.hypot(c.x-tx,c.y-ty)>10&&
+             (!c.path.length||Math.hypot(c.path[c.path.length-1].x-tx,c.path[c.path.length-1].y-ty)>70))
+            c.path=findPath(c.x,c.y,tx,ty);
+        }
+      }
+      c.moving=false;
+      if(c.path.length){
+        var p=c.path[0],dx=p.x-c.x,dy=p.y-c.y,L=Math.hypot(dx,dy),sp=265*dt;
+        if(L<sp+2){c.x=p.x;c.y=p.y;c.path.shift();
+          if(!c.path.length){
+            if(c.act&&c.act.kind!=='chopping'&&c.act.kind!=='washing')c.act=null;
+            predHoldUntil=performance.now()+700; /* 先站好等房主跟上，不要被拉回去 */
+          }
+        }else{c.x+=dx/L*sp;c.y+=dy/L*sp;c.face=dx>=0?1:-1;c.moving=true;}
+      }
+    }else if(tg&&tg.chefs[i]){
+      if(isMe&&performance.now()<predHoldUntil&&
+         Math.hypot(c.x-tg.chefs[i].x,c.y-tg.chefs[i].y)>36){
+        c.moving=false; /* 預測已到達、房主還在路上：站著等，不橡皮筋 */
+      }else{
+        c.moving=smoothEntity(c,tg.chefs[i],dt,16);
+      }
+    }
+    if(c.moving)c.bob+=dt*14;
+  });
+  guestTables.forEach(function(t,i){
+    if(t.guest&&tg&&tg.guests[i])smoothEntity(t.guest,tg.guests[i],dt,14);
+  });
+  if(G.dasher&&tg&&tg.dasher)smoothEntity(G.dasher,tg.dasher,dt,16);
+  syncHud();
+}
+
+/* ================= 主迴圈（固定步長上限，防卡頓跳幀） ================= */
+var lastTs=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  var dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;
+  if(G&&onlineRole==='guest'){
+    /* 朋友端不自己判定勝負／出餐，只把房主快照補間成連續畫面＋預測自己走路 */
+    guestFrame(dt);
+  }else if(G){
+    update(dt);
+    if(onlineRole==='host'&&conn&&conn.open&&G.running){
+      snapT-=dt;
+      if(snapT<=0){snapT=(peerVer>=2?.05:.066);sendSnapshot();}
+    }
+  }
+  draw();
+  if(!document.getElementById('coverOv').hidden)drawCover();
+}
+document.addEventListener('visibilitychange',function(){lastTs=performance.now();});
+
+/* ================= HUD / 控制 ================= */
+function fmtTime(s){s=Math.ceil(s);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+function syncHud(){
+  if(!G)return;
+  /* 每幀／每包快照都呼叫：值沒變就不碰 DOM，低階手機少一點卡頓 */
+  var phase=G.prepT>0?('🥣 備料 '+fmtTime(G.prepT)):'🐱 營業中';
+  var key=G.coins+'|'+G.stars+'|'+fmtTime(G.time)+'|'+G.cleanPlates+'|'+phase;
+  if(key===lastHudKey)return;lastHudKey=key;
+  document.getElementById('coins').textContent=G.coins;
+  document.getElementById('stars').textContent=G.stars;
+  document.getElementById('clock').textContent=fmtTime(G.time);
+  document.getElementById('plates').textContent=G.cleanPlates;
+  var ph=document.getElementById('phasePill');
+  ph.textContent=phase;
+  ph.classList.toggle('open',G.prepT<=0);
+}
+function syncChefBtn(){
+  var label='🐱 我的貓咪';
+  if(G&&G.chefs.length){
+    var me=G.chefs[onlineRole?myChefIdx:0];
+    label='🐱 '+(onlineRole?('P'+(myChefIdx+1)+' · '):'')+pickLabel(me);
+  }
+  if(label!==lastChefBtn){lastChefBtn=label;document.getElementById('chefBtn').textContent=label;}
+}
+function endGame(){
+  G.over=true;
+  showEnd();
+  if(onlineRole==='host')sendSnapshot(true);
+}
+function showEnd(){
+  var title=G.coins>=700?'🏆 超級貓咪餐廳！':G.coins>=420?'🎉 生意很好！':G.coins>=200?'🐱 不錯的一天':'🌙 打烊囉';
+  document.getElementById('endTitle').textContent=title;
+  document.getElementById('endText').innerHTML=
+    '營業額 <b>'+G.coins+' 🪙</b>　好評 <b>'+G.stars+' ⭐</b><br>'+
+    '服務了 '+G.served+' 位客人貓咪'+(G.lost?'，'+G.lost+' 位等太久走了':'')+'<br>'+
+    (G.caught?'抓到 '+G.caught+' 隻逃單小貓洗碗抵債！':'')+
+    (G.escaped?' 有 '+G.escaped+' 隻逃單小貓跑掉了。':'');
+  document.getElementById('endOv').hidden=false;
+  hint('打烊囉！按「再開一家店」繼續玩');
+  coinSnd();
+}
+/* ================= 遊戲介面流程：封面 → 模式 → 選貓 → 倒數 → 開店 ================= */
+var selDiff='easy',selMode='solo';
+var myPick={breed:'tabby',fur:'#f5a65b'},peerPick=null,myReady=false,peerReady=false;
+var countdownTimer=null,countdownHideTimer=null;
+function showScreen(id){
+  ['coverOv','modeOv','onlineOv','selectOv'].forEach(function(x){
+    document.getElementById(x).hidden=(x!==id);
+  });
+}
+function myApron(){return (onlineRole==='guest')?'#5fb878':'#ff8fab';}
+function drawPickCanvas(cvEl,pick,apron,scale,hat){
+  var g=cvEl.getContext('2d');
+  g.clearRect(0,0,cvEl.width,cvEl.height);
+  if(!pick)return;
+  drawCat(g,cvEl.width/2,cvEl.height/2+14*scale,pick.fur,
+    {breed:pick.breed,apron:apron||null,hat:!!hat,scale:scale,phase:1});
+}
+/* 貓種按鈕（每顆都畫一隻小貓預覽，換顏色時跟著換） */
+var breedBtnEls={},colorBtnEls={};
+(function buildPickRows(){
+  var br=document.getElementById('breedRow'),cr=document.getElementById('colorRow');
+  BREEDS.forEach(function(b){
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='breedBtn';btn.dataset.breed=b.id;
+    btn.innerHTML='<canvas width="56" height="56"></canvas><div class="bn">'+b.name+'</div>';
+    btn.addEventListener('click',function(){
+      if(myReady)return;
+      myPick.breed=b.id;beep(760,.07);onPickChange();
+    });
+    br.appendChild(btn);breedBtnEls[b.id]=btn;
+  });
+  COLORS.forEach(function(c){
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='swatch';btn.dataset.fur=c.fur;
+    btn.style.background=c.fur;btn.title=c.name;btn.setAttribute('aria-label',c.name);
+    btn.addEventListener('click',function(){
+      if(myReady)return;
+      myPick.fur=c.fur;beep(760,.07);onPickChange();
+    });
+    cr.appendChild(btn);colorBtnEls[c.fur]=btn;
+  });
+})();
+function renderPickUI(){
+  BREEDS.forEach(function(b){
+    var btn=breedBtnEls[b.id];
+    btn.classList.toggle('sel',myPick.breed===b.id);
+    drawPickCanvas(btn.querySelector('canvas'),{breed:b.id,fur:myPick.fur},null,.6,false);
+  });
+  COLORS.forEach(function(c){
+    colorBtnEls[c.fur].classList.toggle('sel',myPick.fur===c.fur);
+  });
+  drawPickCanvas(document.getElementById('previewCv'),myPick,myApron(),1.5,true);
+  document.getElementById('previewName').textContent=pickLabel(myPick);
+  renderPeerBar();
+}
+function renderPeerBar(){
+  if(selMode!=='online')return;
+  var p1=(onlineRole==='host')?myPick:peerPick;
+  var p2=(onlineRole==='host')?peerPick:myPick;
+  var r1=(onlineRole==='host')?myReady:peerReady;
+  var r2=(onlineRole==='host')?peerReady:myReady;
+  drawPickCanvas(document.getElementById('p1Cv'),p1,'#ff8fab',.72,true);
+  drawPickCanvas(document.getElementById('p2Cv'),p2,'#5fb878',.72,true);
+  document.getElementById('p1Desc').textContent=p1?pickLabel(p1):'等朋友加入…';
+  document.getElementById('p2Desc').textContent=p2?pickLabel(p2):'等朋友加入…';
+  document.getElementById('p1Ready').textContent=r1?'✓ 準備好了':'';
+  document.getElementById('p2Ready').textContent=r2?'✓ 準備好了':'';
+  document.getElementById('p1Slot').classList.toggle('me',onlineRole==='host');
+  document.getElementById('p2Slot').classList.toggle('me',onlineRole==='guest');
+}
+function onPickChange(){
+  renderPickUI();
+  if(selMode==='online')sendPick('pick');
+}
+function sendPick(type){
+  if(conn&&conn.open)conn.send({type:type,ver:2,fur:myPick.fur,breed:myPick.breed,
+    diff:(onlineRole==='host')?selDiff:undefined});
+}
+function setDiffUI(){
+  document.querySelectorAll('#diffRow .opt').forEach(function(o){
+    o.classList.toggle('sel',o.dataset.diff===selDiff);
+  });
+}
+function wireOpts(rowId,attr,cb){
+  var row=document.getElementById(rowId);
+  row.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    row.querySelectorAll('.opt').forEach(function(o){o.classList.remove('sel');});
+    b.classList.add('sel');cb(b.dataset[attr]);
+  });
+}
+wireOpts('diffRow','diff',function(v){
+  if(myReady){setDiffUI();return;}
+  selDiff=v;
+  if(selMode==='online'&&onlineRole==='host')sendPick('pick');
+});
+function openSelect(){
+  myReady=false;peerReady=false;
+  document.getElementById('selectTitle').textContent=
+    selMode==='online'?'選你的貓咪廚師（P'+(myChefIdx+1)+'）':'選你的貓咪廚師';
+  document.getElementById('peerBar').hidden=(selMode!=='online');
+  document.getElementById('diffLbl').textContent=
+    (selMode==='online'&&onlineRole==='guest')?'客人耐心（房主選）':'客人耐心';
+  document.getElementById('diffRow').classList.toggle('disabled',
+    selMode==='online'&&onlineRole==='guest');
+  var cb=document.getElementById('continueBtn');
+  cb.disabled=false;cb.textContent='繼續 ▶';
+  document.getElementById('selectStatus').textContent='';
+  setDiffUI();renderPickUI();
+  showScreen('selectOv');
+  hint(selMode==='online'?'選好貓種和顏色，按右下角「繼續」準備好':'上面選貓種和顏色，下面選難度，右下角按「繼續」');
+}
+function checkBothReady(){
+  if(onlineRole!=='host'||!myReady||!peerReady||!peerPick)return;
+  if(conn&&conn.open)conn.send({type:'start',diff:selDiff,
+    p1:{breed:myPick.breed,fur:myPick.fur},p2:{breed:peerPick.breed,fur:peerPick.fur}});
+  startGame([{breed:myPick.breed,fur:myPick.fur},{breed:peerPick.breed,fur:peerPick.fur}]);
+}
+document.getElementById('continueBtn').addEventListener('click',function(){
+  beep(880,.1);
+  if(selMode==='solo'){
+    startGame([{breed:myPick.breed,fur:myPick.fur}]);
+    return;
+  }
+  myReady=true;
+  this.disabled=true;this.textContent='已準備好 ✓';
+  document.getElementById('selectStatus').textContent=
+    peerReady?'兩個人都準備好了，開店！':'等朋友選好貓咪…';
+  sendPick('ready');
+  renderPeerBar();
+  checkBothReady();
+});
+/* 封面／模式導覽 */
+document.getElementById('playBtn').addEventListener('click',function(){meow();showScreen('modeOv');});
+document.getElementById('backToCover').addEventListener('click',function(){showScreen('coverOv');});
+document.getElementById('soloBtn').addEventListener('click',function(){
+  selMode='solo';leaveOnline();beep(880,.08);openSelect();
+});
+document.getElementById('onlineBtn').addEventListener('click',function(){
+  selMode='online';beep(880,.08);showScreen('onlineOv');
+  hint('建立房間把房號給朋友，或輸入朋友的房號加入');
+});
+document.getElementById('backFromOnline').addEventListener('click',function(){
+  leaveOnline();showScreen('modeOv');
+});
+document.getElementById('backFromSelect').addEventListener('click',function(){
+  if(selMode==='online')leaveOnline();
+  showScreen('modeOv');
+});
+document.getElementById('againBtn').addEventListener('click',function(){
+  if(onlineRole==='guest'){toast('等房主再開一局喔');return;}
+  document.getElementById('endOv').hidden=true;
+  if(onlineRole==='host'&&conn&&conn.open)conn.send({type:'again'});
+  openSelect();
+});
+document.getElementById('homeBtn').addEventListener('click',function(){
+  cancelCountdown();leaveOnline();
+  document.getElementById('endOv').hidden=true;
+  showScreen('coverOv');
+  hint('點「開始遊玩」開店囉');
+});
+/* 開店：先倒數 3 秒，再開始（前 1 分鐘備料、沒有客人） */
+function startGame(picks){
+  stations.forEach(function(s){if('item' in s)s.item=null;if('prog' in s)s.prog=0;if('burn' in s)s.burn=0;});
+  stageTables.forEach(function(t){t.item=null;});
+  guestTables.forEach(function(t){t.guest=null;t.dirty=false;});
+  G=newGame(selDiff,picks);
+  if(onlineRole)G.sel=myChefIdx;
+  snapTargets=null;predHoldUntil=0;lastSnapAt=0;
+  showScreen(null);
+  document.getElementById('endOv').hidden=true;
+  document.getElementById('pauseBtn').textContent='⏸ 暫停';
+  syncHud();syncChefBtn();
+  hint('準備開店…');
+  beginCountdown();
+}
+function cancelCountdown(){
+  if(countdownTimer)clearInterval(countdownTimer);
+  if(countdownHideTimer)clearTimeout(countdownHideTimer);
+  countdownTimer=null;countdownHideTimer=null;
+  document.getElementById('countOv').hidden=true;
+}
+function beginCountdown(){
+  cancelCountdown();
+  var ov=document.getElementById('countOv'),num=document.getElementById('countNum'),n=3;
+  ov.hidden=false;
+  function show(txt,big){
+    num.textContent=txt;
+    num.style.fontSize=big?'':'84px';
+    num.classList.remove('pop');void num.offsetWidth;num.classList.add('pop');
+  }
+  show('3',true);beep(660,.15,'triangle',.09);
+  countdownTimer=setInterval(function(){
+    n--;
+    if(n>=1){show(String(n),true);beep(660,.15,'triangle',.09);return;}
+    clearInterval(countdownTimer);countdownTimer=null;
+    show('開店！',false);ding();meow();
+    countdownHideTimer=setTimeout(function(){
+      ov.hidden=true;countdownHideTimer=null;
+      if(G&&!G.over){G.running=true;syncHud();updateHint();}
+    },600);
+  },1000);
+}
+/* 封面上的貓咪廚師們 */
+function drawCover(){
+  var cvEl=document.getElementById('coverCv'),g=cvEl.getContext('2d'),now=performance.now();
+  g.clearRect(0,0,cvEl.width,cvEl.height);
+  var cats=[
+    {x:150,fur:'#f5a65b',breed:'tabby',apron:'#ff8fab'},
+    {x:280,fur:'#f2e3c9',breed:'calico',apron:'#5fb878'},
+    {x:410,fur:'#9aa7b8',breed:'siamese',apron:'#6db8e8'}
+  ];
+  cats.forEach(function(c,i){
+    drawCat(g,c.x,104+Math.abs(Math.sin(now/420+i*1.3))*5,c.fur,
+      {breed:c.breed,apron:c.apron,hat:true,scale:1.35,phase:i*2,happy:i===1});
+  });
+  drawFood(g,215,158,{type:'plated',ing:'salmon',sea:'oil'},1.1);
+  drawFood(g,345,158,{type:'water'},1.1);
+}
+document.getElementById('pauseBtn').addEventListener('click',function(){
+  if(!G||G.over||!G.running)return;
+  if(onlineRole==='guest'){toast('只有房主可以暫停喔');return;}
+  G.paused=!G.paused;
+  this.textContent=G.paused?'▶ 繼續':'⏸ 暫停';
+  if(onlineRole==='host')sendSnapshot(true);
+});
+document.getElementById('chefBtn').addEventListener('click',function(){
+  if(!G||!G.chefs.length)return;
+  if(onlineRole)hint('👉 你是 P'+(myChefIdx+1)+'（'+pickLabel(G.chefs[myChefIdx])+'），朋友是 P'+(2-myChefIdx)+'（'+pickLabel(G.chefs[1-myChefIdx])+'）');
+  else hint('👉 你的貓咪廚師是'+pickLabel(G.chefs[0])+'，點哪裡牠就走到哪裡');
+});
+document.getElementById('soundBtn').addEventListener('click',function(){
+  soundOn=!soundOn;this.textContent=soundOn?'🔊':'🔇';
+});
+/* 預設橫屏：不再呼叫全螢幕／方向鎖定（那正是之前按了會卡住的原因）。
+   直向手機由 CSS 把版面轉成橫屏，橫向／電腦則直接滿版顯示。 */
+
+/* ================= 線上雙人（房號連線，房主同步畫面） ================= */
+function onlineStatus(msg){document.getElementById('onlineStatus').textContent=msg;}
+function makeRoomCode(){
+  var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789',s='';
+  for(var i=0;i<5;i++)s+=chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+function peerIdFor(code){return 'maomi-cat-kitchen-'+code.toLowerCase();}
+function leaveOnline(){
+  if(snapConn){try{snapConn.close();}catch(e){}snapConn=null;}
+  if(conn){try{conn.close();}catch(e){}conn=null;}
+  if(peer){try{peer.destroy();}catch(e){}peer=null;}
+  onlineRole=null;myChefIdx=0;roomCodeStr='';
+  peerPick=null;myReady=false;peerReady=false;
+  peerVer=1;snapSeq=0;lastSnapSeq=-1;lastSnapAt=0;snapTargets=null;predHoldUntil=0;seenToastSeq=0;
+  document.getElementById('roomCode').hidden=true;
+  document.getElementById('roomHint').hidden=true;
+  onlineStatus('');
+  /* 離開房間就把網址裡的房號拿掉，避免舊連結誤導朋友 */
+  try{if(/#room=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+}
+/* 快照專用通道：不等順序（reliable:false），舊包晚到直接丟，不擋新畫面 */
+function bindSnapConn(c){
+  snapConn=c;
+  c.on('data',function(msg){
+    if(onlineRole==='guest'&&msg&&msg.type==='snap')applySnapshot(msg);
+  });
+  c.on('close',function(){if(snapConn===c)snapConn=null;});
+  c.on('error',function(){});
+}
+function bindConn(c){
+  conn=c;
+  c.on('data',function(msg){
+    if(!msg||!msg.type)return;
+    if(msg.ver)peerVer=Math.max(peerVer,msg.ver);
+    if(msg.type==='hello')return;
+    if(onlineRole==='host'&&msg.type==='tap')tapAt(msg.x,msg.y,1);
+    else if(msg.type==='pick'||msg.type==='ready'){
+      /* 對方選的貓即時顯示在 P1／P2 格子裡 */
+      peerPick={breed:msg.breed||'tabby',fur:msg.fur||'#f5a65b'};
+      if(onlineRole==='guest'&&msg.diff){selDiff=msg.diff;setDiffUI();}
+      if(msg.type==='ready'){
+        peerReady=true;
+        if(myReady)document.getElementById('selectStatus').textContent='兩個人都準備好了，開店！';
+        else document.getElementById('selectStatus').textContent='朋友準備好了，選好貓按「繼續」';
+      }
+      renderPeerBar();
+      checkBothReady();
+    }
+    else if(onlineRole==='guest'&&msg.type==='start'){
+      selDiff=msg.diff||'easy';
+      startGame([msg.p1,msg.p2]);
+      onlineStatus('');
+    }
+    else if(onlineRole==='guest'&&msg.type==='again'){
+      document.getElementById('endOv').hidden=true;
+      openSelect();
+    }
+    else if(onlineRole==='guest'&&msg.type==='snap')applySnapshot(msg);
+  });
+  c.on('close',function(){
+    if(conn!==c||!onlineRole)return;
+    var wasGuest=onlineRole==='guest';
+    var inGame=G&&G.running&&!G.over;
+    if(snapConn){try{snapConn.close();}catch(e){}snapConn=null;}
+    conn=null;onlineRole=null;myChefIdx=0;
+    peerPick=null;myReady=false;peerReady=false;
+    peerVer=1;snapTargets=null;predHoldUntil=0;
+    if(wasGuest){
+      toast('跟房主斷線了，回到選單');
+      cancelCountdown();
+      document.getElementById('endOv').hidden=true;
+      if(G)G.running=false;
+      selMode='online';showScreen('onlineOv');
+      onlineStatus('跟房主斷線了，可以重新加入房間');
+    }else if(inGame){
+      toast('朋友離線了，你可以繼續自己煮完這一局');
+      G.sel=0;syncChefBtn();updateHint();
+    }else{
+      toast('朋友離線了');
+      cancelCountdown();
+      document.getElementById('endOv').hidden=true;
+      selMode='online';showScreen('onlineOv');
+      onlineStatus('朋友離線了，可以重新建立房間');
+    }
+  });
+  c.on('error',function(){onlineStatus('連線出了一點問題，請再試一次');});
+}
+function hostRoom(retries){
+  if(typeof Peer==='undefined'){onlineStatus('線上連線載入失敗，請檢查網路後重新整理再試');return;}
+  leaveOnline();
+  onlineRole='host';myChefIdx=0;
+  roomCodeStr=makeRoomCode();
+  onlineStatus('正在建立房間…');
+  peer=new Peer(peerIdFor(roomCodeStr));
+  peer.on('open',function(){
+    var rc=document.getElementById('roomCode');
+    rc.textContent=roomCodeStr;rc.hidden=false;
+    document.getElementById('roomHint').hidden=false;
+    /* 網站版：把房號寫進網址，複製連結傳給朋友，朋友點開自動加入 */
+    try{history.replaceState(null,'','#room='+roomCodeStr);}catch(e){}
+    onlineStatus('房間建好了！等朋友輸入房號加入…');
+  });
+  peer.on('connection',function(c){
+    if(c.label==='maomi-snap'||(c.metadata&&c.metadata.snap)){
+      if(snapConn&&snapConn.open){try{snapConn.close();}catch(e){}}
+      bindSnapConn(c);return;
+    }
+    if(conn&&conn.open){try{c.close();}catch(e){}return;}
+    bindConn(c);
+    c.on('open',function(){
+      onlineStatus('朋友加入了！一起選貓咪 🎉');
+      selMode='online';
+      openSelect();
+      if(conn&&conn.open)conn.send({type:'hello',ver:2});
+      sendPick('pick');
+    });
+  });
+  peer.on('error',function(err){
+    if(err&&err.type==='unavailable-id'&&(retries||0)<4){hostRoom((retries||0)+1);return;}
+    onlineStatus('建立房間失敗，請檢查網路後再按一次「建立房間」');
+  });
+}
+function joinRoom(){
+  if(typeof Peer==='undefined'){onlineStatus('線上連線載入失敗，請檢查網路後重新整理再試');return;}
+  var code=document.getElementById('joinCode').value.trim().toUpperCase();
+  if(code.length<4){onlineStatus('請輸入朋友給你的房號喔');return;}
+  leaveOnline();
+  onlineRole='guest';myChefIdx=1;
+  onlineStatus('正在加入房間 '+code+' …');
+  peer=new Peer();
+  peer.on('open',function(){
+    /* 控制通道可靠有序（點按不能掉）；快照通道不等順序（舊畫面不擋新畫面）。
+       房主若是舊版，快照通道會被關掉，改走控制通道的舊格式，照樣能玩。 */
+    var c=peer.connect(peerIdFor(code),{reliable:true,label:'maomi-ctl'});
+    bindConn(c);
+    c.on('open',function(){
+      onlineStatus('加入成功！你是 P2，一起選貓咪');
+      selMode='online';
+      openSelect();
+      if(conn&&conn.open)conn.send({type:'hello',ver:2});
+      sendPick('pick');
+      /* 控制通道通了才開快照通道：舊版房主會把第二條關掉，不影響加入 */
+      if(peer&&onlineRole==='guest')
+        bindSnapConn(peer.connect(peerIdFor(code),
+          {reliable:false,label:'maomi-snap',metadata:{snap:true}}));
+    });
+  });
+  peer.on('error',function(err){
+    if(err&&err.type==='peer-unavailable')onlineStatus('找不到這個房號，請確認朋友已經建立房間、房號沒打錯');
+    else onlineStatus('加入失敗，請檢查網路後再試一次');
+    onlineRole=null;myChefIdx=0;
+  });
+}
+document.getElementById('hostBtn').addEventListener('click',function(){hostRoom(0);});
+document.getElementById('joinBtn').addEventListener('click',joinRoom);
+document.getElementById('joinCode').addEventListener('keydown',function(e){if(e.key==='Enter')joinRoom();});
+/* 房主同步畫面給 P2：新版只傳必要欄位的小包（不再整包 JSON 拷貝），
+   20 次/秒走快照通道；通道塞車就跳過這一包，下一包就是最新畫面，
+   絕不排隊傳舊畫面。朋友是舊版時自動退回舊格式，照樣能連。 */
+function snapBuffered(ch){
+  try{var dc=ch.dataChannel||ch._dc;return dc?dc.bufferedAmount:0;}catch(e){return 0;}
+}
+function actCode(c){
+  if(!c.act)return'';
+  var idx=c.act.st?stations.indexOf(c.act.st):-1;
+  return c.act.kind+(idx>=0?':'+idx:'');
+}
+function parseAct(code){
+  if(!code)return null;
+  var p=String(code).split(':');
+  return{kind:p[0],st:(p[1]!=null?stations[+p[1]]:null),t:0};
+}
+function sendSnapshot(force){
+  if(!G)return;
+  try{
+    if(peerVer>=2){
+      var ch=(snapConn&&snapConn.open)?snapConn:conn;
+      if(!ch||!ch.open)return;
+      if(!force&&snapBuffered(ch)>16384)return; /* 塞車丟舊包，不排隊 */
+      ch.send({type:'snap',v:2,seq:++snapSeq,
+        g:[G.running?1:0,G.paused?1:0,G.over?1:0,
+           Math.round(G.time*10)/10,Math.round(G.prepT*10)/10,
+           G.coins,G.stars,G.served,G.lost,G.caught,G.escaped,
+           G.cleanPlates,G.dirtyWaiting],
+        chefs:G.chefs.map(function(c){return[Math.round(c.x),Math.round(c.y),c.face,
+          c.moving?1:0,c.hands,actCode(c),c.chase?1:0,c.fur,c.breed,c.col,c.name];}),
+        dasher:G.dasher?[Math.round(G.dasher.x),Math.round(G.dasher.y),G.dasher.fur,G.dasher.breed]:null,
+        helper:G.helper?[G.helper.fur,G.helper.breed]:null,
+        stations:stations.map(function(s){return[s.item||null,
+          Math.round((s.prog||0)*1000)/1000,Math.round((s.burn||0)*1000)/1000];}),
+        stage:stageTables.map(function(t){return t.item;}),
+        guests:guestTables.map(function(t){var g=t.guest;
+          return[t.dirty?1:0,g?[Math.round(g.x),Math.round(g.y),g.fur,g.breed,g.ing,g.sea,
+            Math.round(g.patience*10)/10,g.maxPat,g.gotWater?1:0,g.gotFood?1:0,
+            Math.round(g.eatT*100)/100,Math.round(g.mood*100)/100,
+            g.leaving?1:0,g.happy?1:0]:null];}),
+        floaters:G.floaters.map(function(f){return[Math.round(f.x),Math.round(f.y),f.txt,f.col,
+          Math.round(f.t*100)/100];}),
+        toastSeq:toastSeq,toastMsg:lastToast});
+    }else{
+      if(!conn||!conn.open)return;
+      if(!force&&snapBuffered(conn)>32768)return;
+      conn.send({type:'snap',
+        G:JSON.parse(JSON.stringify(G)),
+        stations:stations.map(function(s){return{item:s.item||null,prog:s.prog||0,burn:s.burn||0};}),
+        stage:stageTables.map(function(t){return t.item;}),
+        guests:guestTables.map(function(t){return{guest:t.guest,dirty:t.dirty};}),
+        toastSeq:toastSeq,toastMsg:lastToast});
+    }
+  }catch(e){}
+}
+function snapApplied(msg,wasOver){
+  if(msg.toastSeq>seenToastSeq){seenToastSeq=msg.toastSeq;if(msg.toastMsg)toast(msg.toastMsg);}
+  var pb=document.getElementById('pauseBtn'),pt=G.paused?'▶ 繼續':'⏸ 暫停';
+  if(pb.textContent!==pt)pb.textContent=pt;
+  if(G.running&&countdownTimer)cancelCountdown(); /* 房主已開店，跟上進度 */
+  syncHud();syncChefBtn();
+  if(G.running&&!G.over)updateHint();
+  if(G.over&&!wasOver)showEnd();
+}
+function applySnapshot(msg){
+  if(msg.v>=2)applyCompactSnapshot(msg);
+  else applyLegacySnapshot(msg);
+}
+function applyCompactSnapshot(msg){
+  if(msg.seq!=null&&msg.seq<=lastSnapSeq)return; /* 不等順序通道：舊包晚到直接丟 */
+  var now=performance.now(),wasOver=G&&G.over;
+  if(!G||!G.chefs||G.chefs.length!==msg.chefs.length)
+    G=newGame(selDiff,msg.chefs.map(function(c){return{fur:c[7],breed:c[8]};}));
+  var prev=snapTargets||{chefs:[],guests:[],dasher:null};
+  var tg={chefs:[],guests:[],dasher:null};
+  var g=msg.g;
+  G.running=!!g[0];G.paused=!!g[1];G.over=!!g[2];G.time=g[3];G.prepT=g[4];
+  G.coins=g[5];G.stars=g[6];G.served=g[7];G.lost=g[8];G.caught=g[9];
+  G.escaped=g[10];G.cleanPlates=g[11];G.dirtyWaiting=g[12];G.sel=myChefIdx;
+  msg.chefs.forEach(function(a,i){
+    var c=G.chefs[i];
+    tg.chefs[i]=makeTarget(prev.chefs[i],a[0],a[1],now);
+    /* 位置不直接跳過去，留給 guestFrame 補間；其餘狀態立刻更新 */
+    c.face=a[2];c.hands=a[4];c.fur=a[7];c.breed=a[8];c.col=a[9];c.name=a[10];
+    var act=parseAct(a[5]),snapChase=!!a[6];
+    if(i===myChefIdx){
+      if(act&&(act.kind==='chopping'||act.kind==='washing')){
+        c.path=[];c.act=act;c.chase=false; /* 房主那邊已經在切／洗了，跟上 */
+      }else if(c.path.length||c.chase){
+        /* 預測走路中：保留本地路徑，房主還沒跟上不要打斷；
+           只有「追逃單小貓」在小貓消失（被抓／跑掉）時才停下 */
+        var wasChase=c.chase;
+        c.chase=snapChase||(c.chase&&!!msg.dasher);
+        if(wasChase&&!c.chase&&!msg.dasher)c.path=[];
+      }else{c.act=act;c.chase=snapChase;}
+    }else{c.act=act;c.chase=snapChase;}
+  });
+  msg.guests.forEach(function(a,i){
+    var t=guestTables[i];t.dirty=!!a[0];
+    if(!a[1]){t.guest=null;tg.guests[i]=null;return;}
+    var b=a[1];
+    tg.guests[i]=makeTarget(t.guest?prev.guests[i]:null,b[0],b[1],now);
+    if(!t.guest)t.guest={x:b[0],y:b[1]}; /* 新客人從門口出現，不滑過來 */
+    var gu=t.guest;
+    gu.fur=b[2];gu.breed=b[3];gu.ing=b[4];gu.sea=b[5];gu.patience=b[6];
+    gu.maxPat=b[7];gu.gotWater=!!b[8];gu.gotFood=!!b[9];gu.eatT=b[10];
+    gu.mood=b[11];gu.leaving=!!b[12];gu.happy=!!b[13];
+  });
+  if(msg.dasher){
+    tg.dasher=makeTarget(G.dasher?prev.dasher:null,msg.dasher[0],msg.dasher[1],now);
+    if(!G.dasher)G.dasher={x:msg.dasher[0],y:msg.dasher[1],speed:112};
+    G.dasher.fur=msg.dasher[2];G.dasher.breed=msg.dasher[3];
+  }else G.dasher=null;
+  G.helper=msg.helper?{fur:msg.helper[0],breed:msg.helper[1],t:0,washT:0}:null;
+  msg.stations.forEach(function(s,i){
+    if('item' in stations[i])stations[i].item=s[0];
+    if('prog' in stations[i])stations[i].prog=s[1];
+    if('burn' in stations[i])stations[i].burn=s[2];
+  });
+  msg.stage.forEach(function(it,i){stageTables[i].item=it;});
+  G.floaters=(msg.floaters||[]).map(function(f){
+    return{x:f[0],y:f[1],txt:f[2],col:f[3],t:f[4]};});
+  snapTargets=tg;lastSnapSeq=msg.seq;lastSnapAt=now;
+  snapApplied(msg,wasOver);
+}
+/* 舊版房主的整包快照：也套上補間，P2 不再一格一格跳 */
+function applyLegacySnapshot(msg){
+  if(!msg.G)return;
+  var now=performance.now(),wasOver=G&&G.over;
+  var disp={chefs:G?G.chefs.map(function(c){return{x:c.x,y:c.y,path:c.path,bob:c.bob};}):[],
+    guests:guestTables.map(function(t){return t.guest?{x:t.guest.x,y:t.guest.y}:null;}),
+    dasher:G&&G.dasher?{x:G.dasher.x,y:G.dasher.y}:null,
+    particles:G?G.particles:[]};
+  var prev=snapTargets||{chefs:[],guests:[],dasher:null};
+  var tg={chefs:[],guests:[],dasher:null};
+  G=msg.G;
+  G.sel=myChefIdx;
+  G.particles=disp.particles;
+  G.chefs.forEach(function(c,i){
+    tg.chefs[i]=makeTarget(prev.chefs[i],c.x,c.y,now);
+    if(disp.chefs[i]){c.x=disp.chefs[i].x;c.y=disp.chefs[i].y;c.bob=disp.chefs[i].bob;}
+    if(i===myChefIdx&&disp.chefs[i]&&disp.chefs[i].path.length)c.path=disp.chefs[i].path;
+    if(c.act&&c.act.st&&c.act.st.id)
+      c.act.st=stations.filter(function(s){return s.id===c.act.st.id;})[0]||null;
+  });
+  msg.stations.forEach(function(s,i){
+    if('item' in stations[i])stations[i].item=s.item;
+    if('prog' in stations[i])stations[i].prog=s.prog;
+    if('burn' in stations[i])stations[i].burn=s.burn;
+  });
+  msg.stage.forEach(function(it,i){stageTables[i].item=it;});
+  msg.guests.forEach(function(t,i){
+    guestTables[i].dirty=t.dirty;
+    if(!t.guest){guestTables[i].guest=null;tg.guests[i]=null;return;}
+    tg.guests[i]=makeTarget(disp.guests[i]?prev.guests[i]:null,t.guest.x,t.guest.y,now);
+    if(disp.guests[i]){t.guest.x=disp.guests[i].x;t.guest.y=disp.guests[i].y;}
+    guestTables[i].guest=t.guest;
+  });
+  if(G.dasher){
+    tg.dasher=makeTarget(disp.dasher?prev.dasher:null,G.dasher.x,G.dasher.y,now);
+    if(disp.dasher){G.dasher.x=disp.dasher.x;G.dasher.y=disp.dasher.y;}
+  }
+  snapTargets=tg;lastSnapAt=now;
+  snapApplied(msg,wasOver);
+}
+
+/* 畫布自動塞滿橫屏版面（寬高都算，不捲動、不溢出） */
+var wrapEl=document.getElementById('wrap'),fitQueued=false;
+function fitCanvas(){
+  var aw=wrapEl.clientWidth,ah=wrapEl.clientHeight;
+  if(!aw||!ah)return;
+  var s=Math.min(aw/W,ah/H);
+  cv.style.width=Math.floor(W*s)+'px';
+  cv.style.height=Math.floor(H*s)+'px';
+}
+function queueFit(){
+  if(fitQueued)return;fitQueued=true;
+  requestAnimationFrame(function(){fitQueued=false;fitCanvas();});
+}
+window.addEventListener('resize',queueFit);
+window.addEventListener('orientationchange',queueFit);
+if(window.ResizeObserver)new ResizeObserver(queueFit).observe(wrapEl);
+fitCanvas();
+
+drawBackground();
+/* 封面後面的餐廳預覽 */
+G=newGame('easy',[{breed:'tabby',fur:'#f5a65b'}]);G.running=false;syncHud();syncChefBtn();
+renderPickUI();drawCover();
+/* 網站版邀請連結：網址帶著房號（?room=ABC12 或 #room=ABC12）時，
+   朋友點開連結就直接進線上畫面、自動填好房號並加入，不用再打字。 */
+(function(){
+  var m=/[?&#]room=([A-Za-z0-9]{4,6})/.exec(location.search+'#'+location.hash);
+  if(!m)return;
+  var code=m[1].toUpperCase();
+  document.getElementById('joinCode').value=code;
+  selMode='online';showScreen('onlineOv');
+  hint('朋友邀請你一起煮！正在加入房間 '+code+' …');
+  onlineStatus('已帶入房號 '+code+'，正在加入…');
+  setTimeout(joinRoom,350);
+})();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
