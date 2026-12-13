@@ -42,6 +42,11 @@
   #hud .sp{flex:1}
   .hbtn{background:#0f2f2b;color:#fff7ea;border:1px solid #2b6a61;border-radius:999px;padding:4px 13px;font-size:16px;font-weight:700;cursor:pointer;min-height:32px}
   .hbtn:active{background:#2b6a61}
+  .hbtn.confirm{background:#e56b8c;border-color:#ffd3e2;color:#fff}
+  /* 回遊戲介面：浮在遊戲畫面左上角，不擠上方工具列（手機橫屏工具列才不會變兩排壓小畫面） */
+  #menuBtn{position:absolute;left:max(8px,env(safe-area-inset-left,0px));top:8px;z-index:6;
+    background:rgba(15,47,43,.88)}
+  #menuBtn.confirm{background:#e56b8c}
   /* ---- stage ---- */
   #wrap{position:relative;width:min(1440px,100%);flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
   canvas{display:block;max-width:100%;max-height:100%;aspect-ratio:16/9;background:#f3e2c2;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -204,6 +209,7 @@
 </div>
 <div id="wrap">
   <canvas id="game" width="1280" height="720" aria-label="貓咪餐廳遊戲畫面"></canvas>
+  <button class="hbtn" id="menuBtn" type="button">🏠 回遊戲介面</button>
   <div id="toast"></div>
 
   <!-- ① 遊戲封面 -->
@@ -396,12 +402,9 @@ function applyMap(mapId){
   BLOCKED=null;
   drawBackground();
 }
-/* 3 張備餐空桌：煮好的菜先放這裡，等客人要再調味上菜 */
-var stageTables=[
-  {id:'stage1',x:378,y:408,w:118,h:62,item:null},
-  {id:'stage2',x:581,y:408,w:118,h:62,item:null},
-  {id:'stage3',x:784,y:408,w:118,h:62,item:null}
-];
+/* 5 張備餐空桌：煮好的菜先放這裡，等客人要再調味上菜（左右對稱排一排） */
+var stageTables=[231,406,581,756,931].map(function(x,i){
+  return{id:'stage'+(i+1),x:x,y:408,w:118,h:62,item:null};});
 var guestTables=[170,430,690,950].map(function(x,i){return{id:i,x:x,y:152,guest:null,dirty:false};});
 var DOOR={x:1218,y:96};
 
@@ -746,7 +749,7 @@ function updateHint(){
   else if(h.type==='dirty')msg='拿著髒盤子：點洗碗槽';
   else if(h.type==='plate')msg='拿著空盤子：點放著煮好菜的備餐桌就能裝盤';
   else if(h.type==='coil')msg='拿著蚊香：點客人桌，放在客人附近趕蚊子（1 分鐘）';
-  else if(h.type==='ext')msg=fireSt?'拿著滅火器：點著火的灶台滅火！':'拿著滅火器：灶台燒焦太久著火時用，點滅火器位置可放回';
+  else if(h.type==='ext')msg=fireSt?'拿著滅火器：點著火的灶台滅火，滅完滅火器就用完了':'拿著滅火器：灶台著火時用（滅完就用完，要再去拿新的），點滅火器位置可放回';
   else if(h.type==='mop')msg=G.puddles.length?'拿著拖把：點地板上的湯汁拖乾淨':'拿著拖把：有湯汁漏在地上時點它拖地';
   else if(h.type==='plated'&&h.burnt)msg='這盤燒焦了！點垃圾桶丟掉，給客人吃會拉肚子叫救護車';
   hint('👉 '+c.name+'：'+msg);
@@ -1087,8 +1090,10 @@ function update(dt){
       if(c.act.t>=1.6){
         if(fs){fs.fire=false;fs.fireT=0;}
         G.fires++;c.act=null;ding();
-        floater(c.x,c.y-92,'🧯 火滅了！燒焦的菜拿去丟掉','#a8e6b0');
-        toast('🧯 火滅了！燒焦的菜記得拿去垃圾桶');updateHint();
+        /* 滅火器滅完火就直接用完：手上不再有，要用再去滅火器位置拿新的 */
+        if(c.hands&&c.hands.type==='ext')c.hands=null;
+        floater(c.x,c.y-92,'🧯 火滅了！滅火器用完了','#a8e6b0');
+        toast('🧯 火滅了！滅火器用完了，要用再去拿新的；燒焦的菜記得丟垃圾桶');updateHint();
       }
     }
     if(c.act&&c.act.kind==='mopping'){
@@ -1178,7 +1183,7 @@ function drawBackground(){
   g.fillText('切菜區',262,614);g.fillText('煮飯區',615,614);g.fillText('洗碗 · 盤子 · 水',1010,614);
   g.fillStyle='#ffe9bd';g.font='900 18px "PingFang TC",sans-serif';
   g.fillText('食材區',51,259);g.fillText('調味區',1229,259);
-  /* 備餐桌（3 張空桌） */
+  /* 備餐桌（5 張空桌） */
   stageTables.forEach(function(tb,i){
     g.fillStyle='rgba(0,0,0,.10)';rr(g,tb.x+4,tb.y+8,tb.w,tb.h,12);g.fill();
     g.fillStyle='#fffdf6';rr(g,tb.x,tb.y,tb.w,tb.h,12);g.fill();
@@ -2091,7 +2096,7 @@ function onPickChange(){
   if(selMode==='online')sendPick('pick');
 }
 function sendPick(type){
-  if(conn&&conn.open)conn.send({type:type,ver:3,fur:myPick.fur,breed:myPick.breed,
+  if(conn&&conn.open)conn.send({type:type,ver:4,fur:myPick.fur,breed:myPick.breed,
     diff:(onlineRole==='host')?selDiff:undefined,
     map:(onlineRole==='host')?selMap:undefined});
 }
@@ -2196,6 +2201,7 @@ document.getElementById('homeBtn').addEventListener('click',function(){
 });
 /* 開店：先倒數 3 秒，再開始（前 1 分鐘備料、沒有客人） */
 function startGame(picks,mapId){
+  disarmMenuBtn();
   applyMap(mapId||selMap);
   stageTables.forEach(function(t){t.item=null;});
   guestTables.forEach(function(t){t.guest=null;t.dirty=false;});
@@ -2252,6 +2258,42 @@ function drawCover(){
   drawFood(g,215,158,{type:'plated',ing:'shrimp',sea:'oil'},1.3);
   drawFood(g,345,158,{type:'water'},1.3);
 }
+/* 遊玩中回遊戲介面換地圖：不用等時間結束。按兩次確認，避免誤觸結束整局；
+   線上時不管 P1／P2 按，兩邊一起回選貓／選地圖畫面，房間不用重開。 */
+var menuArmTimer=null;
+function disarmMenuBtn(){
+  if(menuArmTimer)clearTimeout(menuArmTimer);
+  menuArmTimer=null;
+  var b=document.getElementById('menuBtn');
+  b.textContent='🏠 回遊戲介面';b.classList.remove('confirm');
+}
+function returnToMenu(msg){
+  disarmMenuBtn();cancelCountdown();
+  if(G){G.running=false;G.paused=false;}
+  document.getElementById('endOv').hidden=true;
+  document.getElementById('pauseBtn').textContent='⏸ 暫停';
+  openSelect();
+  if(msg)hint(msg);
+}
+document.getElementById('menuBtn').addEventListener('click',function(){
+  if(!G||(!G.running&&!countdownTimer&&!countdownHideTimer))return;
+  if(!menuArmTimer){
+    this.textContent='確定回去？';this.classList.add('confirm');beep(700,.08);
+    hint('👉 再按一次「確定回去？」就回遊戲介面換地圖，這一局會結束');
+    menuArmTimer=setTimeout(disarmMenuBtn,3000);
+    return;
+  }
+  disarmMenuBtn();
+  if(onlineRole==='guest'){
+    if(peerVer>=4&&conn&&conn.open){
+      conn.send({type:'homeReq',ver:4});
+      hint('👉 已通知房主，兩個人一起回遊戲介面換地圖…');
+    }else toast('房主是舊版，請房主按「回遊戲介面」，或兩邊都重新整理更新');
+    return;
+  }
+  if(onlineRole==='host'&&conn&&conn.open)conn.send({type:'again'});
+  returnToMenu();
+});
 document.getElementById('pauseBtn').addEventListener('click',function(){
   if(!G||G.over||!G.running)return;
   if(onlineRole==='guest'){toast('只有房主可以暫停喔');return;}
@@ -2326,9 +2368,13 @@ function bindConn(c){
       startGame([msg.p1,msg.p2],selMap);
       onlineStatus('');
     }
+    else if(onlineRole==='host'&&msg.type==='homeReq'){
+      /* P2 按了回遊戲介面：兩邊一起回選單換地圖 */
+      if(conn&&conn.open)conn.send({type:'again'});
+      returnToMenu('👉 朋友想換地圖，已回遊戲介面，選好地圖按「繼續」');
+    }
     else if(onlineRole==='guest'&&msg.type==='again'){
-      document.getElementById('endOv').hidden=true;
-      openSelect();
+      returnToMenu();
     }
     else if(onlineRole==='guest'&&msg.type==='snap')applySnapshot(msg);
   });
@@ -2408,7 +2454,7 @@ function hostRoom(retries){
       onlineStatus('朋友加入了！一起選貓咪 🎉');
       selMode='online';
       openSelect();
-      if(conn&&conn.open)conn.send({type:'hello',ver:3});
+      if(conn&&conn.open)conn.send({type:'hello',ver:4});
       sendPick('pick');
     });
   });
@@ -2436,7 +2482,7 @@ function joinRoom(){
       onlineStatus('加入成功！你是 P2，一起選貓咪');
       selMode='online';
       openSelect();
-      if(conn&&conn.open)conn.send({type:'hello',ver:3});
+      if(conn&&conn.open)conn.send({type:'hello',ver:4});
       sendPick('pick');
       /* 控制通道通了才開快照通道：舊版房主會把第二條關掉，不影響加入 */
       if(peer&&onlineRole==='guest')
@@ -2595,7 +2641,7 @@ function applyCompactSnapshot(msg){
   G.coils=(msg.coils||[]).map(function(co){return{x:co[0],y:co[1],t:co[2]};});
   G.puddles=(msg.puddles||[]).map(function(pd){return{x:pd[0],y:pd[1],r:pd[2],by:-1,age:9};});
   G.amb=msg.amb?{x:msg.amb[0],y:msg.amb[1],table:msg.amb[2],phase:'in',t:0}:null;
-  msg.stage.forEach(function(it,i){stageTables[i].item=it;});
+  msg.stage.forEach(function(it,i){if(stageTables[i])stageTables[i].item=it;});
   G.floaters=(msg.floaters||[]).map(function(f){
     return{x:f[0],y:f[1],txt:f[2],col:f[3],t:f[4]};});
   snapTargets=tg;lastSnapSeq=msg.seq;lastSnapAt=now;
@@ -2628,7 +2674,7 @@ function applyLegacySnapshot(msg){
     if('prog' in stations[i])stations[i].prog=s.prog;
     if('burn' in stations[i])stations[i].burn=s.burn;
   });
-  msg.stage.forEach(function(it,i){stageTables[i].item=it;});
+  msg.stage.forEach(function(it,i){if(stageTables[i])stageTables[i].item=it;});
   msg.guests.forEach(function(t,i){
     guestTables[i].dirty=t.dirty;
     if(!t.guest){guestTables[i].guest=null;tg.guests[i]=null;return;}
