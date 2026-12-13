@@ -35,17 +35,17 @@
   }
   /* ---- compact HUD ---- */
   #hud{width:min(1440px,100%);display:flex;align-items:center;gap:6px;padding:5px 8px;flex-wrap:wrap}
-  .pill{background:#0f2f2b;border:1px solid #2b6a61;border-radius:999px;padding:3px 11px;font-size:15.5px;font-weight:700;line-height:1.5;white-space:nowrap}
+  .pill{background:#0f2f2b;border:1px solid #2b6a61;border-radius:999px;padding:3px 12px;font-size:17.5px;font-weight:700;line-height:1.5;white-space:nowrap}
   #phasePill{background:#7a4a21;border-color:#c98d5f}
   #phasePill.open{background:#0f2f2b;border-color:#2b6a61}
   .pill b{color:#ffd166}
   #hud .sp{flex:1}
-  .hbtn{background:#0f2f2b;color:#fff7ea;border:1px solid #2b6a61;border-radius:999px;padding:4px 12px;font-size:14.5px;font-weight:700;cursor:pointer;min-height:32px}
+  .hbtn{background:#0f2f2b;color:#fff7ea;border:1px solid #2b6a61;border-radius:999px;padding:4px 13px;font-size:16px;font-weight:700;cursor:pointer;min-height:32px}
   .hbtn:active{background:#2b6a61}
   /* ---- stage ---- */
   #wrap{position:relative;width:min(1440px,100%);flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
   canvas{display:block;max-width:100%;max-height:100%;aspect-ratio:16/9;background:#f3e2c2;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-  #hint{width:min(1440px,100%);padding:3px 12px;font-size:14.5px;font-weight:600;text-align:center;color:#ffe9bd;min-height:26px}
+  #hint{width:min(1440px,100%);padding:3px 12px;font-size:16.5px;font-weight:600;text-align:center;color:#ffe9bd;min-height:26px}
   /* ---- 線上房號 ---- */
   .codeInput{font-size:22px;font-weight:900;letter-spacing:4px;text-align:center;text-transform:uppercase;width:170px;
     padding:8px 6px;border:2px solid #b9d8c2;border-radius:12px;color:#2f5d3a;background:#fff}
@@ -53,7 +53,7 @@
   #onlineStatus{font-weight:800;color:#2f7d4f;min-height:24px;font-size:16px}
   /* 提醒改小小一顆在最上面，不擋遊戲畫面；例行提示根本不跳框（見 toast()） */
   #toast{position:absolute;left:50%;top:5px;transform:translateX(-50%);background:rgba(20,40,38,.88);border:1px solid rgba(255,209,102,.7);color:#fff7ea;
-    padding:4px 13px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .15s;white-space:nowrap;max-width:92%;z-index:5}
+    padding:5px 14px;border-radius:999px;font-size:15.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .15s;white-space:nowrap;max-width:92%;z-index:5}
   #toast.show{opacity:1}
   /* ---- overlays ---- */
   .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(13,38,35,.72);z-index:20;padding:10px}
@@ -61,11 +61,11 @@
   .card{background:#fff8ec;color:#4a3421;border-radius:20px;padding:18px 22px;max-width:560px;width:100%;max-height:96%;overflow:auto;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.35)}
   .card h1{margin:2px 0 4px;font-size:30px;letter-spacing:1px}
   .card h2{margin:2px 0 8px;font-size:26px}
-  .card p{margin:6px 0;font-size:16px;line-height:1.65}
+  .card p{margin:6px 0;font-size:17px;line-height:1.65}
   .steps{text-align:left;margin:10px auto;max-width:440px;font-size:16px;line-height:1.9;font-weight:600}
   .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
   .row .lbl{width:100%;font-size:14px;font-weight:800;color:#9a7b55;letter-spacing:2px}
-  .opt{background:#fff;border:2px solid #e4cf9f;color:#4a3421;border-radius:12px;padding:7px 16px;font-size:16px;font-weight:800;cursor:pointer;min-height:40px}
+  .opt{background:#fff;border:2px solid #e4cf9f;color:#4a3421;border-radius:12px;padding:7px 16px;font-size:17px;font-weight:800;cursor:pointer;min-height:40px}
   .opt.sel{background:#ff8fab;border-color:#e56b8c;color:#fff}
   .big{background:#ff8fab;border:none;color:#fff;font-size:20px;font-weight:900;border-radius:999px;padding:12px 44px;cursor:pointer;margin-top:14px;min-height:52px;box-shadow:0 5px 0 #d95d84}
   .big:active{transform:translateY(3px);box-shadow:0 2px 0 #d95d84}
@@ -106,7 +106,7 @@
   .modeBtn:active{transform:translateY(2px)}
   .modeBtn .ic{font-size:44px;line-height:1.15}
   .modeBtn .t{font-size:24px;font-weight:900;margin:4px 0 2px}
-  .modeBtn .d{font-size:15px;font-weight:700;color:#9a7b55;line-height:1.5}
+  .modeBtn .d{font-size:16px;font-weight:700;color:#9a7b55;line-height:1.5}
   .modeBtn:hover{border-color:#ff8fab}
   .backBtn{background:#fff;border:2px solid #e4cf9f;color:#8a5a3b;border-radius:999px;
     padding:8px 20px;font-size:16px;font-weight:800;cursor:pointer;min-height:42px;font-family:inherit}
@@ -118,19 +118,26 @@
   .previewBox{flex:0 0 176px;text-align:center;background:#ffe3ec;border:3px dashed #f2a9c0;
     border-radius:18px;padding:6px 4px 2px}
   #previewCv{display:block;margin:0 auto}
-  #previewName{font-size:17px;font-weight:900;color:#c94f78;padding-bottom:5px}
+  #previewName{font-size:18.5px;font-weight:900;color:#c94f78;padding-bottom:5px}
   .selRight{flex:1;min-width:0}
-  .selLbl{font-size:14px;font-weight:900;color:#9a7b55;letter-spacing:2px;margin:4px 0 5px}
+  .selLbl{font-size:15.5px;font-weight:900;color:#9a7b55;letter-spacing:2px;margin:4px 0 5px}
   .breedRow{display:flex;gap:7px;flex-wrap:wrap}
   .breedBtn{background:#fff;border:2.5px solid #e4cf9f;border-radius:14px;padding:3px 4px 4px;
     cursor:pointer;color:#4a3421;font-family:inherit;width:76px}
   .breedBtn canvas{display:block;margin:0 auto}
-  .breedBtn .bn{font-size:14.5px;font-weight:900;line-height:1.25}
+  .breedBtn .bn{font-size:15.5px;font-weight:900;line-height:1.25}
   .breedBtn.sel{border-color:#e56b8c;background:#ffe3ec}
   .colorRow{display:flex;gap:8px;flex-wrap:wrap}
   .swatch{width:40px;height:40px;border-radius:50%;border:3px solid #e4cf9f;cursor:pointer;padding:0}
   .swatch.sel{border-color:#e56b8c;box-shadow:0 0 0 3px #ffd3e2}
   #diffRow{justify-content:flex-start}
+  #mapRow{justify-content:flex-start}
+  #mapRow.disabled{opacity:.55;pointer-events:none}
+  .mapBtn{background:#fff;border:2.5px solid #e4cf9f;color:#4a3421;border-radius:14px;
+    padding:5px 12px 4px;cursor:pointer;font-family:inherit;text-align:center;line-height:1.3}
+  .mapBtn .mt{font-size:17px;font-weight:900}
+  .mapBtn .md{font-size:12.5px;font-weight:700;color:#9a7b55}
+  .mapBtn.sel{background:#ffe3ec;border-color:#e56b8c}
   #diffRow.disabled{opacity:.55;pointer-events:none}
   /* 線上 P1 / P2 兩格 */
   #peerBar{display:flex;gap:12px;justify-content:center;margin:2px 0 8px}
@@ -168,6 +175,10 @@
     .breedBtn .bn{font-size:13px}
     .swatch{width:32px;height:32px}
     .selLbl{margin:2px 0 3px}
+    .mapBtn{padding:3px 9px 2px}.mapBtn .mt{font-size:15px}.mapBtn .md{font-size:11.5px}
+    .previewBox{flex-basis:112px}#previewCv{width:96px;height:96px}
+    .breedBtn{width:60px}.breedBtn canvas{width:40px;height:40px}
+    .swatch{width:28px;height:28px}
     .peerSlot{min-width:170px;padding:1px 10px 1px 4px}
     .peerSlot canvas{width:44px;height:44px}
     #peerBar{margin-bottom:4px}
@@ -185,7 +196,7 @@
   <span class="pill">⭐ <b id="stars">0</b></span>
   <span class="pill">⏰ <b id="clock">4:00</b></span>
   <span class="pill" id="phasePill">🥣 備料時間</span>
-  <span class="pill">🍽 盤子 <b id="plates">5</b></span>
+  <span class="pill">🍽 可用盤子 <b id="plates">6</b> <span id="dirtyPlates" style="color:#ffb7c9"></span></span>
   <span class="sp"></span>
   <button class="hbtn" id="chefBtn" type="button">🐱 我的貓咪</button>
   <button class="hbtn" id="soundBtn" type="button">🔊</button>
@@ -276,6 +287,12 @@
         <button class="opt" data-diff="mid" type="button">🙂 輕鬆</button>
         <button class="opt" data-diff="hard" type="button">😼 正常</button>
       </div>
+      <div class="row" id="mapRow"><span class="lbl" id="mapLbl">選地圖</span>
+        <button class="mapBtn sel" data-map="classic" type="button"><div class="mt">🐱 經典餐廳</div><div class="md">小心逃單小貓</div></button>
+        <button class="mapBtn" data-map="school" type="button"><div class="mt">🏫 學校飯堂</div><div class="md">學生排隊・菜色多・不逃單</div></button>
+        <button class="mapBtn" data-map="outdoor" type="button"><div class="mt">🌳 戶外餐廳</div><div class="md">蚊子來了要用蚊香</div></button>
+        <button class="mapBtn" data-map="water" type="button"><div class="mt">⛵ 水上餐廳</div><div class="md">搖搖晃晃・漏湯汁要拖地</div></button>
+      </div>
       <div class="footRow">
         <button class="backBtn" id="backFromSelect" type="button">← 返回</button>
         <span class="sp"></span><span id="selectStatus" style="font-weight:800;color:#2f7d4f"></span>
@@ -317,8 +334,19 @@ var cv=document.getElementById('game'),ctx=cv.getContext('2d');
 /* 畫布實際像素跟著顯示大小走（fitCanvas 調整）：手機橫屏顯示約 600px 寬，
    就不用每幀畫 1920px 再縮小，填充量少一半以上；電腦大螢幕自動提高到 1920。 */
 
-var ING={chicken:{name:'雞肉',col:'#e8a558',dark:'#b97a3f',raw:'#f7b1a5'},salmon:{name:'鮭魚',col:'#f2762e',dark:'#c6531f',raw:'#ff8a5c'},shrimp:{name:'鮮蝦',col:'#ff6b4a',dark:'#d94f3d',raw:'#ff9aa5'}};
-var SEA={oil:{name:'魚油',col:'#f4c542'},catnip:{name:'貓草粉',col:'#7bc47f'},cheese:{name:'起司粉',col:'#ffd97a'}};
+var ING={chicken:{name:'雞肉',col:'#e8a558',dark:'#b97a3f',raw:'#f7b1a5'},salmon:{name:'鮭魚',col:'#f2762e',dark:'#c6531f',raw:'#ff8a5c'},shrimp:{name:'鮮蝦',col:'#ff6b4a',dark:'#d94f3d',raw:'#ff9aa5'},
+  beef:{name:'牛肉',col:'#b5654d',dark:'#7d3b2a',raw:'#d97b6c'},egg:{name:'雞蛋',col:'#f7c948',dark:'#c98f1b',raw:'#fff3d6'}};
+var SEA={oil:{name:'魚油',col:'#f4c542'},catnip:{name:'貓草粉',col:'#7bc47f'},cheese:{name:'起司粉',col:'#ffd97a'},pepper:{name:'胡椒粉',col:'#8a7a68'}};
+/* 四張地圖，各有特色 */
+var MAPS={
+  classic:{name:'經典貓咪餐廳',ings:['chicken','salmon','shrimp'],seas:['oil','catnip','cheese'],dasher:true},
+  school:{name:'學校飯堂',ings:['chicken','salmon','shrimp','beef','egg'],seas:['oil','catnip','cheese','pepper'],dasher:false,queue:true,uniform:true},
+  outdoor:{name:'戶外餐廳',ings:['chicken','salmon','shrimp'],seas:['oil','catnip','cheese'],dasher:true,bugs:true},
+  water:{name:'水上餐廳',ings:['chicken','salmon','shrimp'],seas:['oil','catnip','cheese'],dasher:true,water:true}
+};
+var selMap='classic',curMap='classic';
+function mapCfg(){return MAPS[curMap]||MAPS.classic;}
+var TOTAL_PLATES=6;
 var DIFF={easy:{patience:160,spawn:9,label:'超輕鬆'},mid:{patience:115,spawn:7,label:'輕鬆'},hard:{patience:80,spawn:5,label:'正常'}};
 var FURS=['#f5a65b','#9aa7b8','#f2e3c9','#7a6a5f','#f6c6d8','#a8d8c8','#e8b4b8','#c9b8e8'];
 /* 可選的貓種（花紋／耳朵）與毛色 */
@@ -337,22 +365,37 @@ function pickLabel(p){return colorName(p.fur)+breedName(p.breed);}
 
 /* ---- 工作台（小尺寸，靠邊排，中間留大走道） ---- */
 function st(id,kind,x,y,w,h,label,ix,iy,extra){var o={id:id,kind:kind,x:x,y:y,w:w,h:h,label:label,ix:ix,iy:iy};if(extra)for(var k in extra)o[k]=extra[k];return o;}
-var stations=[
-  st('ing_chicken','ing',18,300,66,58,'雞肉',118,330,{ing:'chicken'}),
-  st('ing_salmon','ing',18,408,66,58,'鮭魚',118,438,{ing:'salmon'}),
-  st('ing_shrimp','ing',18,516,66,58,'鮮蝦',118,546,{ing:'shrimp'}),
-  st('board1','board',168,632,88,54,'砧板',212,596,{item:null,prog:0}),
-  st('board2','board',286,632,88,54,'砧板',330,596,{item:null,prog:0}),
-  st('stove1','stove',512,632,88,54,'灶台',556,596,{item:null,prog:0,burn:0}),
-  st('stove2','stove',630,632,88,54,'灶台',674,596,{item:null,prog:0,burn:0}),
-  st('sea_oil','sea',1196,300,66,58,'魚油',1162,330,{sea:'oil'}),
-  st('sea_catnip','sea',1196,408,66,58,'貓草粉',1162,438,{sea:'catnip'}),
-  st('sea_cheese','sea',1196,516,66,58,'起司粉',1162,546,{sea:'cheese'}),
-  st('sink','sink',862,632,88,54,'洗碗槽',906,596,{prog:0}),
-  st('plates','plates',980,632,80,54,'盤子',1020,596,{}),
-  st('water','water',1090,632,80,54,'裝水',1130,596,{}),
-  st('trash','trash',1200,632,62,54,'垃圾桶',1212,596,{})
-];
+var stations=[];
+function buildStations(mapId){
+  var cfg=MAPS[mapId]||MAPS.classic,list=[];
+  var nI=cfg.ings.length,nS=cfg.seas.length,i;
+  for(i=0;i<nI;i++){
+    var yI=nI>3?284+i*60:300+i*108,hI=nI>3?52:58;
+    list.push(st('ing_'+cfg.ings[i],'ing',18,yI,66,hI,ING[cfg.ings[i]].name,118,yI+hI/2,{ing:cfg.ings[i],compact:nI>3}));
+  }
+  list.push(st('board1','board',168,632,88,54,'砧板',212,596,{item:null,prog:0}));
+  list.push(st('board2','board',286,632,88,54,'砧板',330,596,{item:null,prog:0}));
+  if(cfg.bugs)list.push(st('coil','coil',398,632,88,54,'蚊香',442,596,{}));
+  if(cfg.water)list.push(st('mop','mop',398,632,88,54,'拖把',442,596,{}));
+  list.push(st('stove1','stove',512,632,88,54,'灶台',556,596,{item:null,prog:0,burn:0,fire:false,fireT:0}));
+  list.push(st('stove2','stove',630,632,88,54,'灶台',674,596,{item:null,prog:0,burn:0,fire:false,fireT:0}));
+  list.push(st('ext','ext',744,632,92,54,'🧯滅火器',790,596,{}));
+  for(i=0;i<nS;i++){
+    var yS=nS>3?292+i*76:300+i*108,hS=nS>3?58:58;
+    list.push(st('sea_'+cfg.seas[i],'sea',1196,yS,66,hS,SEA[cfg.seas[i]].name,1162,yS+hS/2,{sea:cfg.seas[i],compact:nS>3}));
+  }
+  list.push(st('sink','sink',862,632,88,54,'洗碗槽',906,596,{prog:0}));
+  list.push(st('plates','plates',980,632,80,54,'盤子',1020,596,{}));
+  list.push(st('water','water',1090,632,80,54,'裝水',1130,596,{}));
+  list.push(st('trash','trash',1200,632,62,54,'垃圾桶',1212,596,{}));
+  return list;
+}
+function applyMap(mapId){
+  curMap=MAPS[mapId]?mapId:'classic';
+  stations=buildStations(curMap);
+  BLOCKED=null;
+  drawBackground();
+}
 /* 3 張備餐空桌：煮好的菜先放這裡，等客人要再調味上菜 */
 var stageTables=[
   {id:'stage1',x:378,y:408,w:118,h:62,item:null},
@@ -374,19 +417,20 @@ var G=null;
 var onlineRole=null,myChefIdx=0,peer=null,conn=null,snapConn=null,roomCodeStr='',seenToastSeq=0,snapT=0;
 var peerVer=1,snapSeq=0,lastSnapSeq=-1,lastSnapAt=0,snapTargets=null,predHoldUntil=0,lastHint='',lastHudKey='',lastChefBtn='',lastHintSync=0;
 /* 一局 4 分鐘：前 1 分鐘備料（沒有客人），之後客人才陸陸續續進來 */
-function newGame(diffKey,picks){
+function newGame(diffKey,picks,mapId){
   picks=picks&&picks.length?picks:[{breed:'tabby',fur:'#f5a65b'}];
   var aprons=['#ff8fab','#5fb878'],names=['P1 廚師','P2 廚師'],spots=[[520,520],[760,520]];
   return{
     running:false,paused:false,over:false,time:240,prepT:60,coins:0,stars:0,served:0,lost:0,caught:0,escaped:0,
-    diff:DIFF[diffKey],cleanPlates:5,dirtyWaiting:0,spawnT:1.2,dashCooldown:0,
+    diff:DIFF[diffKey],map:mapId||curMap,cleanPlates:TOTAL_PLATES,dirtyWaiting:0,spawnT:1.2,dashCooldown:0,
+    queue:[],bugs:[],coils:[],puddles:[],amb:null,bugT:6,sick:0,fires:0,slips:0,bugsGone:0,
     chefs:picks.map(function(p,i){return mkChef(spots[i][0],spots[i][1],aprons[i],
       picks.length>1?names[i]:'貓咪廚師',p.fur,p.breed);}),
     sel:0,dasher:null,helper:null,particles:[],floaters:[],shake:0
   };
 }
 function mkChef(x,y,col,name,fur,breed){return{x:x,y:y,col:col,name:name,fur:fur||'#fff6ea',breed:breed||'plain',
-  hands:null,path:[],target:null,act:null,face:1,bob:0,moving:false,chase:false};}
+  hands:null,path:[],target:null,act:null,face:1,bob:0,moving:false,chase:false,stunT:0,spillT:2,slipGrace:0};}
 function chef(){return G.chefs[G.sel];}
 
 /* ================= 路徑規劃（格子 A*，保證不卡住） ================= */
@@ -502,7 +546,7 @@ function coinSnd(){beep(1568,.1,'square',.04);setTimeout(function(){beep(2093,.1
 var toastEl=document.getElementById('toast'),toastT=null,toastSeq=0,lastToast='';
 /* 提醒不要擋畫面：切菜／煮飯／出餐這類例行提示不跳框，只寫在最下面一行小字；
    只有逃單、燒焦、客人走掉這種重要事件才跳上面那顆小提醒。 */
-var IMPORTANT_TOAST=/(逃單|不付錢|沒付錢|抓到了|跑掉了|燒焦|生氣走了|斷線|離線了|快追|備料結束|不穩)/;
+var IMPORTANT_TOAST=/(逃單|不付錢|沒付錢|抓到了|跑掉了|燒焦|著火|拉肚子|救護|滑倒|蚊子|生氣走了|斷線|離線了|快追|備料結束|不穩)/;
 function toast(msg){
   if(!IMPORTANT_TOAST.test(msg)){hint('👉 '+msg);return;}
   toastEl.textContent=msg;toastEl.classList.add('show');
@@ -514,17 +558,31 @@ function burst(x,y,col,n){for(var i=0;i<(n||10)&&G.particles.length<90;i++)
   G.particles.push({x:x,y:y,vx:(Math.random()-.5)*160,vy:-60-Math.random()*120,t:0,life:.7+Math.random()*.4,col:col,r:3+Math.random()*4});}
 
 /* ================= 客人 ================= */
-var ingKeys=Object.keys(ING),seaKeys=Object.keys(SEA);
 function spawnGuest(){
+  var cfg=mapCfg();
+  var g={fur:FURS[Math.floor(Math.random()*FURS.length)],
+    breed:BREEDS[Math.floor(Math.random()*BREEDS.length)].id,
+    ing:cfg.ings[Math.floor(Math.random()*cfg.ings.length)],
+    sea:cfg.seas[Math.floor(Math.random()*cfg.seas.length)],
+    patience:G.diff.patience,maxPat:G.diff.patience,gotWater:false,gotFood:false,eatT:0,mood:0,
+    x:DOOR.x,y:DOOR.y,leaving:false,happy:false,pendingPay:0,pendingStar:0,
+    uniform:!!cfg.uniform,sick:false,inAmb:false};
+  if(cfg.queue){
+    if(G.queue.length>=5)return;
+    g.x=DOOR.x;g.y=70;
+    G.queue.push(g);meow();updateHint();return;
+  }
   var free=guestTables.filter(function(t){return !t.guest&&!t.dirty;});
   if(!free.length)return;
   var t=free[Math.floor(Math.random()*free.length)];
-  t.guest={fur:FURS[Math.floor(Math.random()*FURS.length)],
-    breed:BREEDS[Math.floor(Math.random()*BREEDS.length)].id,
-    ing:ingKeys[Math.floor(Math.random()*3)],sea:seaKeys[Math.floor(Math.random()*3)],
-    patience:G.diff.patience,maxPat:G.diff.patience,gotWater:false,gotFood:false,eatT:0,mood:0,
-    x:DOOR.x,y:DOOR.y,leaving:false,happy:false,pendingPay:0,pendingStar:0};
-  meow();updateHint();
+  t.guest=g;meow();updateHint();
+}
+function dirtyPlateCount(){
+  var n=0;
+  guestTables.forEach(function(t){if(t.dirty)n++;});
+  if(G)G.chefs.forEach(function(c){if(c.hands&&c.hands.type==='dirty')n++;});
+  stageTables.forEach(function(t){if(t.item&&t.item.type==='dirty')n++;});
+  return n;
 }
 /* 主菜＋水都送到：客人先開吃，吃完才付錢（所以逃單只會發生在真的吃過的客人身上） */
 function guestDone(t){
@@ -544,6 +602,9 @@ function itemName(it){
   if(it.type==='water')return'一杯水';
   if(it.type==='plate')return'空盤子';
   if(it.type==='dirty')return'髒盤子';
+  if(it.type==='coil')return'蚊香';
+  if(it.type==='ext')return'滅火器';
+  if(it.type==='mop')return'拖把';
   var s=ING[it.ing].name;
   if(it.burnt)return'燒焦的'+s;
   if(it.type==='raw')return'生'+s;
@@ -567,20 +628,25 @@ function arrive(c){
     else toast('先去左邊拿食材，再點砧板');
   }
   else if(a.kind==='stove'){
-    if(h&&h.type==='chopped'&&!s.item){s.item=h;s.prog=0;s.burn=0;c.hands=null;toast('上灶台煮啦！你可以先去做別的事');beep(440,.15,'triangle');updateHint();}
-    else if(!h&&s.item&&s.prog>=1){c.hands=s.item;if(s.burn>=1)c.hands.burnt=true;s.item=null;s.prog=0;s.burn=0;beep(880,.12);updateHint();}
+    if(s.fire){
+      if(h&&h.type==='ext'){c.act={kind:'extinguishing',st:s,t:0};toast('🧯 噴滅火器滅火中…');beep(300,.3,'sawtooth',.04);}
+      else toast('🔥 著火了！先去拿滅火器（灶台右邊）再點灶台滅火');
+      return;
+    }
+    if(h&&h.type==='chopped'&&!s.item){s.item=h;s.prog=0;s.burn=0;s.fireT=0;c.hands=null;toast('上灶台煮啦！你可以先去做別的事');beep(440,.15,'triangle');updateHint();}
+    else if(!h&&s.item&&s.prog>=1){c.hands=s.item;if(s.burn>=1)c.hands.burnt=true;s.item=null;s.prog=0;s.burn=0;s.fireT=0;beep(880,.12);updateHint();}
     else if(h&&h.type==='raw')toast('要先切絲才能煮喔，點砧板');
     else if(s.item)toast('還在煮…等進度條滿了再來拿');
     else toast('先把切好的食材拿來點灶台');
   }
   else if(a.kind==='sea'){
-    if(h&&(h.type==='cooked'||h.type==='plated')&&!h.burnt){h.sea=s.sea;burst(c.x,c.y-40,SEA[s.sea].col,8);ding();toast('加了'+SEA[s.sea].name+'！');updateHint();}
+    if(h&&(h.type==='cooked'||h.type==='plated')){h.sea=s.sea;burst(c.x,c.y-40,SEA[s.sea].col,8);ding();toast(h.burnt?'燒焦的還加調味…客人吃了會拉肚子喔！':'加了'+SEA[s.sea].name+'！');updateHint();}
     else toast('煮好的菜才能調味喔');
   }
   else if(a.kind==='plates'){
-    if(h&&h.type==='cooked'&&!h.burnt){
+    if(h&&h.type==='cooked'){
       if(G.cleanPlates<=0){toast('沒有乾淨盤子了！去收髒盤子洗一洗');return;}
-      G.cleanPlates--;h.type='plated';ding();toast('裝盤完成！');updateHint();
+      G.cleanPlates--;h.type='plated';ding();toast(h.burnt?'燒焦的裝盤了…千萬別給客人吃，會拉肚子！':'裝盤完成！');updateHint();
     }else if(!h){
       if(G.cleanPlates<=0){toast('沒有乾淨盤子了！去收髒盤子洗一洗');return;}
       G.cleanPlates--;c.hands={type:'plate'};beep(700,.1);updateHint();
@@ -591,18 +657,35 @@ function arrive(c){
     c.hands={type:'water'};beep(980,.12,'sine',.05);updateHint();
   }
   else if(a.kind==='sink'){
-    if(h&&h.type==='dirty'){c.hands=null;c.act={kind:'washing',st:s,t:0};toast('洗碗中…');}
-    else if(G.dirtyWaiting>0){c.act={kind:'washing',st:s,t:0};toast('洗碗中…');}
+    /* 關鍵修復：以前一開始洗就把手上的髒盤子清掉，洗到一半點別處，
+       盤子就憑空消失、可用盤子永遠不會增加。現在洗完那一刻才交出盤子。 */
+    if(h&&h.type==='dirty'){c.act={kind:'washing',st:s,t:0};toast('🫧 洗盤子中…洗完可用盤子 +1');}
+    else if(dirtyPlateCount()>0)toast('先去客人桌收髒盤子，再回來點洗碗槽');
     else toast('目前沒有髒盤子要洗');
   }
+  else if(a.kind==='ext'||a.kind==='coil'||a.kind==='mop'){
+    var toolName=a.kind==='ext'?'滅火器':a.kind==='coil'?'蚊香':'拖把';
+    if(!h){c.hands={type:a.kind};beep(640,.1);updateHint();}
+    else if(h.type===a.kind){c.hands=null;toast('把'+toolName+'放回去了');updateHint();}
+    else toast(c.name+'手上拿著'+itemName(h)+'，先放下再拿'+toolName);
+  }
+  else if(a.kind==='placeCoil'){
+    if(h&&h.type==='coil'){c.hands=null;G.coils.push({x:a.x,y:a.y,t:60});
+      toast('🌀 蚊香點好了，1 分鐘內蚊子不敢靠近');ding();updateHint();}
+  }
+  else if(a.kind==='mopPuddle'){
+    if(h&&h.type==='mop'&&G.puddles.indexOf(a.puddle)>=0)c.act={kind:'mopping',st:null,t:0,puddle:a.puddle};
+  }
   else if(a.kind==='trash'){
-    if(h){toast('丟掉'+itemName(h));if(h.type==='plate'||h.type==='plated')G.cleanPlates=Math.min(5,G.cleanPlates+1);c.hands=null;beep(300,.15);updateHint();}
+    if(h&&h.type==='dirty')toast('髒盤子不能丟啦，點洗碗槽洗一洗就能再用');
+    else if(h&&(h.type==='ext'||h.type==='coil'||h.type==='mop'))toast(itemName(h)+'是工具，點它原來的位置放回去就好');
+    else if(h){toast('丟掉'+itemName(h));if(h.type==='plate'||h.type==='plated')G.cleanPlates++;c.hands=null;beep(300,.15);updateHint();}
   }
   else if(a.kind==='stage'){
     var tb=a.tb;
-    if(h&&h.type==='plate'&&tb.item&&tb.item.type==='cooked'&&!tb.item.burnt){
+    if(h&&h.type==='plate'&&tb.item&&tb.item.type==='cooked'){
       tb.item.type='plated';c.hands=null;ding();toast('在備餐桌上裝盤完成！點它拿起來出餐');updateHint();}
-    else if(h&&h.type==='cooked'&&!h.burnt&&tb.item&&tb.item.type==='plate'){
+    else if(h&&h.type==='cooked'&&tb.item&&tb.item.type==='plate'){
       h.type='plated';tb.item=h;c.hands=null;ding();toast('在備餐桌上裝盤完成！點它拿起來出餐');updateHint();}
     else if(h&&!tb.item){tb.item=h;c.hands=null;beep(600,.1);toast('先放備餐桌，等客人要再拿去調味上菜');updateHint();}
     else if(!h&&tb.item){c.hands=tb.item;tb.item=null;beep(660,.1);updateHint();}
@@ -616,12 +699,25 @@ function arrive(c){
       else toast('空手才能收髒盤子');
       return;
     }
+    if(h&&h.type==='coil'){
+      c.hands=null;G.coils.push({x:t.x,y:246,t:60});
+      toast('🌀 蚊香放在客人附近了，1 分鐘內蚊子不敢來');ding();updateHint();return;
+    }
     if(!g){toast('這桌還沒有客人');return;}
+    if(g.sick){toast('客人拉肚子了，救護人員馬上就來');return;}
     if(g.eatT>0){toast('客人正在吃，等等再收盤子');return;}
     if(h&&h.type==='water'){
       if(g.gotWater){toast('這位客人已經有水了');return;}
       g.gotWater=true;c.hands=null;floater(t.x,t.y-80,'💧 謝謝','#8fd8ff');beep(1040,.15);
       if(g.gotFood)guestDone(t);else toast('水送到了！再送主菜');updateHint();
+    }
+    else if(h&&h.type==='plated'&&h.burnt){
+      /* 燒焦的給客人吃：拉肚子，救護人員來接走 */
+      c.hands=null;g.sick=true;g.gotFood=true;G.sick++;G.lost++;
+      G.stars=Math.max(0,G.stars-1);
+      floater(t.x,t.y-96,'🤢 拉肚子了！','#a8e6b0');
+      toast('🤢 糟糕，客人吃了燒焦的拉肚子了！救護人員來接牠');
+      beep(240,.4,'sawtooth',.06);updateHint();
     }
     else if(h&&h.type==='plated'){
       if(h.ing!==g.ing){toast('客人想要'+ING[g.ing].name+'，這盤是'+ING[h.ing].name);g.mood=1;return;}
@@ -637,16 +733,22 @@ function arrive(c){
 function updateHint(){
   if(!G||!G.running)return;
   var c=chef(),h=c.hands,msg;
+  var fireSt=stations.filter(function(s){return s.fire;})[0];
+  if(fireSt&&!(h&&h.type==='ext')){hint('👉 🔥 灶台著火了！點滅火器拿起來，再點著火的灶台');return;}
   var waiting=guestTables.filter(function(t){return t.guest&&t.guest.eatT<=0;})[0];
   if(!h)msg=waiting?('客人想吃'+ING[waiting.guest.ing].name+'＋'+SEA[waiting.guest.sea].name+'：先點左邊拿'+ING[waiting.guest.ing].name)
     :(G.prepT>0?'備料時間：先切菜、煮菜，放中間備餐桌，客人來就能馬上出餐':'點左邊食材，先備一點菜放備餐桌吧');
   else if(h.type==='raw')msg='拿著生'+ING[h.ing].name+'：點砧板切絲';
   else if(h.type==='chopped')msg=ING[h.ing].name+'絲切好了：點灶台煮';
-  else if(h.type==='cooked')msg=h.burnt?'燒焦了！點垃圾桶丟掉重做':('煮好了！可以點備餐桌先放著，或點盤子裝盤'+(h.sea?'':'、點右邊調味'));
+  else if(h.type==='cooked')msg=h.burnt?'燒焦了！點垃圾桶丟掉重做，別給客人吃':('煮好了！可以點備餐桌先放著，或點盤子裝盤'+(h.sea?'':'、點右邊調味'));
   else if(h.type==='plated')msg=h.sea?'裝盤調味都好了：點客人出餐！':'已裝盤：點右邊加調味，再點客人出餐';
   else if(h.type==='water')msg='拿著水：點客人送水';
   else if(h.type==='dirty')msg='拿著髒盤子：點洗碗槽';
   else if(h.type==='plate')msg='拿著空盤子：點放著煮好菜的備餐桌就能裝盤';
+  else if(h.type==='coil')msg='拿著蚊香：點客人桌，放在客人附近趕蚊子（1 分鐘）';
+  else if(h.type==='ext')msg=fireSt?'拿著滅火器：點著火的灶台滅火！':'拿著滅火器：灶台燒焦太久著火時用，點滅火器位置可放回';
+  else if(h.type==='mop')msg=G.puddles.length?'拿著拖把：點地板上的湯汁拖乾淨':'拿著拖把：有湯汁漏在地上時點它拖地';
+  else if(h.type==='plated'&&h.burnt)msg='這盤燒焦了！點垃圾桶丟掉，給客人吃會拉肚子叫救護車';
   hint('👉 '+c.name+'：'+msg);
 }
 
@@ -655,6 +757,7 @@ function tapAt(mx,my,forceIdx){
   if(!G||!G.running||G.paused||G.over)return;
   var actorIdx=(forceIdx!=null)?forceIdx:(onlineRole?myChefIdx:G.sel);
   var c=G.chefs[actorIdx]||chef();
+  if(c.stunT>0){toast('💫 '+c.name+'滑倒暈眩中，等一下下');return;}
   /* 逃單小貓優先 */
   if(G.dasher&&Math.hypot(mx-G.dasher.x,my-G.dasher.y)<62){
     c.chase=true;c.act=null;c.path=[];
@@ -669,6 +772,15 @@ function tapAt(mx,my,forceIdx){
     }
   }
   /* 單機一位廚師、線上每人固定一位（同機雙人已拿掉），點廚師就是走過去 */
+  /* 水上餐廳：點地上的湯汁（拿拖把去拖） */
+  for(var pi=0;pi<G.puddles.length;pi++){
+    var pd=G.puddles[pi];
+    if(Math.hypot(mx-pd.x,my-pd.y)<56){
+      if(c.hands&&c.hands.type==='mop')sendChef(c,pd.x,pd.y+34,{kind:'mopPuddle',puddle:pd});
+      else{toast('💧 地上有湯汁！先去拿拖把（砧板右邊）再點它，踩到會滑倒');sendChef(c,pd.x,pd.y+52,null);}
+      return;
+    }
+  }
   /* 客人桌（隔著櫃檯出餐） */
   for(var j=0;j<guestTables.length;j++){
     var t=guestTables[j];
@@ -689,8 +801,11 @@ function tapAt(mx,my,forceIdx){
     if(mx>s.x-22&&mx<s.x+s.w+22&&my>s.y-24&&my<s.y+s.h+24&&d<bd){bd=d;best=s;}
   });
   if(best){sendChef(c,best.ix,best.iy,{kind:best.kind,st:best});return;}
-  /* 點地板就走過去（隨時改主意，不會卡住） */
-  if(my>262)sendChef(c,mx,my,null);
+  /* 點地板就走過去（隨時改主意，不會卡住）；拿著蚊香點地板就放在那裡 */
+  if(my>262){
+    if(c.hands&&c.hands.type==='coil')sendChef(c,mx,my,{kind:'placeCoil',x:mx,y:my});
+    else sendChef(c,mx,my,null);
+  }
 }
 /* P2 本地預測：點下去自己那隻貓立刻照同樣的路徑先走，不等房主回傳；
    真正的拿食材／切菜／出餐結果仍以房主快照為準（到達時不本地執行 arrive）。 */
@@ -749,7 +864,17 @@ function update(dt){
   }else{
     /* 之後客人陸陸續續進來 */
     G.spawnT-=dt;
-    if(G.spawnT<=0){spawnGuest();G.spawnT=G.diff.spawn*(0.8+Math.random()*0.6);}
+    if(G.spawnT<=0){spawnGuest();
+      G.spawnT=G.diff.spawn*(mapCfg().queue?0.5:1)*(0.8+Math.random()*0.6);}
+  }
+  /* 學校飯堂：學生穿制服排隊，有空桌才依序入座 */
+  if(G.queue.length){
+    var freeT=guestTables.filter(function(t){return !t.guest&&!t.dirty;})[0];
+    if(freeT&&G.prepT<=0){freeT.guest=G.queue.shift();updateHint();}
+    G.queue.forEach(function(g,i){
+      var qx=1112-i*88,qy=72,dx=qx-g.x,dy=qy-g.y,L=Math.hypot(dx,dy);
+      if(L>4){var sp=Math.min(L,200*dt);g.x+=dx/L*sp;g.y+=dy/L*sp;}
+    });
   }
   guestTables.forEach(function(t){
     var g=t.guest;if(!g)return;
@@ -759,10 +884,11 @@ function update(dt){
       g.x+=dx/L*190*dt;g.y+=dy/L*190*dt;
     }
     if(g.mood>0)g.mood-=dt;
-    if(g.eatT>0){g.eatT-=dt;
+    if(g.sick){ /* 拉肚子：等救護人員，不扣耐心 */ }
+    else if(g.eatT>0){g.eatT-=dt;
       if(g.eatT<=0){
         /* 吃完了：絕大多數乖乖付錢，偶爾隨機一隻吃霸王餐往門口跑 */
-        if(!G.dasher&&G.dashCooldown<=0&&Math.random()<0.16){
+        if(mapCfg().dasher&&!G.dasher&&G.dashCooldown<=0&&Math.random()<0.16){
           G.dasher={x:g.x,y:g.y,fur:g.fur,breed:g.breed,speed:112,pay:g.pendingPay};
           G.dashCooldown=40;t.dirty=true;t.guest=null;
           toast('😼 這隻客人吃完沒付錢，往門口跑了！快點牠抓住！');
@@ -775,11 +901,13 @@ function update(dt){
         g.leaving=true;
       }}
     else if(!g.leaving){
-      g.patience-=dt;
+      var bugNear=G.bugs.some(function(b){return Math.hypot(b.x-g.x,b.y-g.y)<78;});
+      g.patience-=dt*(bugNear?2.6:1);
+      if(bugNear&&Math.random()<dt*0.5){g.mood=1;floater(t.x,t.y-96,'🦟 好癢！','#ff9e9e');}
       if(g.patience<=0){
         g.leaving=true;g.happy=false;G.lost++;G.stars=Math.max(0,G.stars-1);
         floater(t.x,t.y-96,'😾 等太久了…','#ff9e9e');toast('客人等太久生氣走了！');
-        if(g.gotFood||g.gotWater)t.dirty=true;
+        if(g.gotFood)t.dirty=true; /* 只有真的送過主菜才留髒盤子，盤子數量才對得上 */
         beep(320,.3,'sawtooth',.05);
       }
     }
@@ -802,13 +930,69 @@ function update(dt){
       G.chefs.forEach(function(c){c.chase=false;});
     }
   }
+  /* 戶外餐廳：蚊子飛來叮客人，蚊香 1 分鐘內趕走牠們 */
+  if(mapCfg().bugs&&G.prepT<=0){
+    G.bugT-=dt;
+    if(G.bugT<=0){G.bugT=11+Math.random()*6;
+      if(G.bugs.length<3){
+        var seated=guestTables.filter(function(t){return t.guest&&!t.guest.leaving;});
+        var bt=seated.length?seated[Math.floor(Math.random()*seated.length)]
+                            :guestTables[Math.floor(Math.random()*guestTables.length)];
+        G.bugs.push({x:Math.random()<.5?-20:1300,y:70+Math.random()*110,table:bt.id,ph:Math.random()*7});
+        toast('🦟 蚊子來了！拿蚊香點客人桌，放在客人附近');
+        beep(1800,.2,'sawtooth',.025);
+      }
+    }
+  }
+  G.coils=G.coils.filter(function(co){
+    co.t-=dt;
+    if(co.t<=0){floater(co.x,co.y-30,'🌀 蚊香燒完了','#c9b896');return false;}
+    if(Math.random()<dt*3)G.particles.push({x:co.x,y:co.y-8,vx:(Math.random()-.5)*14,vy:-34,t:0,life:1.1,col:'rgba(190,190,190,.8)',r:3.5});
+    return true;
+  });
+  G.bugs=G.bugs.filter(function(b){
+    var bt2=guestTables[b.table],gx=bt2?bt2.x:640,gy=bt2?(bt2.guest?bt2.guest.y:bt2.y-6):150;
+    var repelled=G.coils.some(function(co){return Math.hypot(co.x-b.x,co.y-b.y)<250;});
+    if(repelled){
+      b.x+=(b.x<640?-1:1)*300*dt;b.y-=90*dt;
+      if(b.x<-40||b.x>1320){G.bugsGone++;floater(Math.max(70,Math.min(1210,b.x)),90,'🦟💨 蚊子被趕跑了','#a8e6b0');return false;}
+      return true;
+    }
+    b.ph+=dt*7;
+    var tx=gx+Math.sin(b.ph)*46,ty=gy-34+Math.cos(b.ph*1.3)*20;
+    var dx=tx-b.x,dy=ty-b.y,L=Math.hypot(dx,dy)||1,sp=Math.min(L,150*dt);
+    b.x+=dx/L*sp;b.y+=dy/L*sp;
+    return true;
+  });
+  /* 救護車：接走拉肚子的客人 */
+  if(!G.amb){
+    var sickT=guestTables.filter(function(t){return t.guest&&t.guest.sick&&!t.guest.inAmb;})[0];
+    if(sickT)G.amb={x:1340,y:202,table:sickT.id,phase:'in',t:0};
+  }
+  if(G.amb){
+    var amb=G.amb,at=guestTables[amb.table];
+    if(amb.phase==='in'){
+      amb.x-=330*dt;
+      if(amb.x<=at.x+86){amb.x=at.x+86;amb.phase='load';amb.t=1.7;
+        if(at.guest)at.guest.inAmb=true;
+        floater(at.x,at.y-96,'🚑 救護人員來了','#8fd8ff');beep(980,.15,'square',.04);}
+    }else if(amb.phase==='load'){
+      amb.t-=dt;if(amb.t<=0)amb.phase='out';
+    }else{
+      amb.x+=360*dt;
+      if(amb.x>1400){
+        if(at.guest&&at.guest.sick){at.guest=null;at.dirty=true;}
+        G.amb=null;updateHint();
+      }
+    }
+  }
   /* 洗碗小幫手 */
   if(G.helper){
     G.helper.t-=dt;G.helper.washT-=dt;
     if(G.helper.washT<=0){
       G.helper.washT=2.2;
-      if(G.dirtyWaiting>0){G.dirtyWaiting--;G.cleanPlates=Math.min(5,G.cleanPlates+1);floater(906,560,'🍽 洗好一個','#a8e6b0');}
-      else if(G.cleanPlates<5){G.cleanPlates++;floater(906,560,'🍽 洗好一個','#a8e6b0');}
+      var dtb=guestTables.filter(function(t){return t.dirty;})[0];
+      if(dtb){dtb.dirty=false;G.cleanPlates++;floater(906,560,'🍽 洗好一個，可用盤子 '+G.cleanPlates,'#a8e6b0');syncHud();}
     }
     if(G.helper.t<=0){G.helper=null;toast('小貓洗完碗，乖乖回家了');}
   }
@@ -816,12 +1000,19 @@ function update(dt){
   stations.forEach(function(s){
     if(s.kind==='stove'&&s.item){
       if(s.prog<1){s.prog=Math.min(1,s.prog+dt/6);if(s.prog>=1){s.item.type='cooked';ding();floater(s.x+s.w/2,s.y-14,'煮好了！','#a8e6b0');}}
-      else if(s.burn<1){s.burn=Math.min(1,s.burn+dt/10);if(s.burn>=1){s.item.burnt=true;toast('🔥 糟糕，燒焦了！拿去垃圾桶丟掉');}}
+      else if(s.burn<1){s.burn=Math.min(1,s.burn+dt/10);if(s.burn>=1){s.item.burnt=true;toast('🔥 糟糕，燒焦了！快拿起來，不然會著火');}}
+      else if(!s.fire){s.fireT=(s.fireT||0)+dt;
+        if(s.fireT>=4){s.fire=true;G.shake=6;
+          toast('🔥🔥 著火了！快拿滅火器點灶台滅火！');beep(1600,.3,'sawtooth',.06);updateHint();}}
+      else if(Math.random()<dt*8)
+        G.particles.push({x:s.x+s.w/2+(Math.random()-.5)*44,y:s.y+8,vx:(Math.random()-.5)*30,vy:-90-Math.random()*70,t:0,life:.6,col:Math.random()<.5?'#ff7b3f':'#ffb347',r:5+Math.random()*5});
     }
   });
   /* 廚師 */
-  G.chefs.forEach(function(c){
+  G.chefs.forEach(function(c,ci){
     c.moving=false;
+    if(c.slipGrace>0)c.slipGrace-=dt;
+    if(c.stunT>0){c.stunT-=dt;return;} /* 滑倒暈眩 2 秒，什麼都不能做 */
     if(c.chase&&G.dasher){
       /* 追到櫃檯邊攔截（廚師在廚房區，跑到小貓正下方抓住） */
       var tx=Math.max(50,Math.min(1230,G.dasher.x)),ty=292;
@@ -838,9 +1029,35 @@ function update(dt){
     }
     if(c.path.length){
       var p=c.path[0],dx=p.x-c.x,dy=p.y-c.y,L=Math.hypot(dx,dy),sp=265*dt;
+      /* 水上餐廳搖搖晃晃：端著菜走路偶爾漏湯汁在地上 */
+      if(mapCfg().water&&c.hands&&(c.hands.type==='plated'||c.hands.type==='cooked')){
+        c.spillT-=dt;
+        if(c.spillT<=0){c.spillT=1.3;
+          if(Math.random()<0.24&&G.puddles.length<7){
+            G.puddles.push({x:c.x-c.face*40,y:c.y+36,r:30,by:ci,age:0});
+            floater(c.x,c.y-84,'💧 漏湯汁了！','#8fd8ff');
+            toast('💧 湯汁漏在地上了，拿拖把拖乾淨，踩到會滑倒');
+          }}
+      }
       if(L<sp+2){c.x=p.x;c.y=p.y;c.path.shift();
         if(!c.path.length&&c.act)arrive(c);
       }else{c.x+=dx/L*sp;c.y+=dy/L*sp;c.face=dx>=0?1:-1;c.moving=true;c.bob+=dt*14;}
+    }
+    /* 踩到湯汁滑倒（拿拖把踩到會順手拖乾淨；剛漏的那隻 1.5 秒內不會滑） */
+    for(var pdi=G.puddles.length-1;pdi>=0;pdi--){
+      var pud=G.puddles[pdi];pud.age+=dt;
+      if(Math.hypot(c.x-pud.x,c.y+30-pud.y)<pud.r+8){
+        if(c.hands&&c.hands.type==='mop'){
+          G.puddles.splice(pdi,1);floater(pud.x,pud.y-26,'✨ 拖乾淨了','#a8e6b0');ding();
+        }else if(!(pud.by===ci&&pud.age<1.5)&&c.slipGrace<=0){
+          c.stunT=2;c.slipGrace=4.5; /* 醒來有幾秒走開，不會站在湯汁上連環滑倒 */
+          c.path=[];c.act=null;c.chase=false;G.slips++;
+          burst(c.x,c.y-30,'#8fd8ff',12);beep(500,.25,'sawtooth',.05);
+          floater(c.x,c.y-96,'💫 滑倒了！暈眩 2 秒','#ff9e9e');
+          toast('💫 '+c.name+'踩到湯汁滑倒了，暈眩 2 秒！');
+          break;
+        }
+      }
     }
     /* 站著做的事：切菜 / 洗碗（點別處就中斷，進度保留） */
     if(c.act&&c.act.kind==='chopping'){
@@ -853,10 +1070,33 @@ function update(dt){
     }
     if(c.act&&c.act.kind==='washing'){
       c.act.t+=dt;
+      if(Math.random()<dt*6)burst(c.x+(Math.random()-.5)*40,c.y-46,'#bfe8ff',2);
       if(c.act.t>=2.4){
-        if(G.dirtyWaiting>0)G.dirtyWaiting--;
-        G.cleanPlates=Math.min(5,G.cleanPlates+1);
-        c.act=null;ding();floater(c.x,c.y-80,'🍽 盤子洗好了','#a8e6b0');updateHint();
+        if(c.hands&&c.hands.type==='dirty')c.hands=null;
+        G.cleanPlates++; /* 洗完確實增加在可用盤子數量上（不再被上限吃掉） */
+        c.act=null;ding();
+        floater(c.x,c.y-92,'🍽 洗好了！可用盤子 '+G.cleanPlates,'#a8e6b0');
+        burst(c.x,c.y-50,'#a8e6b0',10);syncHud();updateHint();
+      }
+    }
+    if(c.act&&c.act.kind==='extinguishing'){
+      c.act.t+=dt;
+      var fs=c.act.st;
+      if(Math.random()<dt*20)G.particles.push({x:c.x+24*c.face,y:c.y-16,
+        vx:c.face*(120+Math.random()*90),vy:-30-Math.random()*40,t:0,life:.45,col:'#ffffff',r:4+Math.random()*4});
+      if(c.act.t>=1.6){
+        if(fs){fs.fire=false;fs.fireT=0;}
+        G.fires++;c.act=null;ding();
+        floater(c.x,c.y-92,'🧯 火滅了！燒焦的菜拿去丟掉','#a8e6b0');
+        toast('🧯 火滅了！燒焦的菜記得拿去垃圾桶');updateHint();
+      }
+    }
+    if(c.act&&c.act.kind==='mopping'){
+      c.act.t+=dt;
+      if(c.act.t>=1.2){
+        var mi=G.puddles.indexOf(c.act.puddle);
+        if(mi>=0)G.puddles.splice(mi,1);
+        c.act=null;ding();floater(c.x,c.y-84,'✨ 地板拖乾淨了','#a8e6b0');updateHint();
       }
     }
   });
@@ -868,68 +1108,126 @@ function update(dt){
 var bg=document.createElement('canvas');bg.width=W;bg.height=H;
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 function drawBackground(){
-  var g=bg.getContext('2d');
+  var g=bg.getContext('2d'),cfg=mapCfg(),map=curMap;
+  var dineCol=map==='school'?'#dff0ff':map==='outdoor'?'#bfe8ff':map==='water'?'#7ec8e8':'#ffe3ec';
+  var dineStripe=map==='school'?'#c4e2fa':map==='outdoor'?'#a5dcff':map==='water'?'#63b6dd':'#ffd3e2';
+  var titleCol=map==='school'?'#2f6da8':map==='outdoor'?'#2f7d4f':map==='water'?'#ffffff':'#c96f8e';
+  var title=map==='school'?'🏫 學 校 飯 堂（學生排隊中）':map==='outdoor'?'🌳 戶 外 餐 廳（小心蚊子）':
+            map==='water'?'⛵ 水 上 餐 廳（搖搖晃晃）':'🐾 客 人 用 餐 區 🐾';
   /* 用餐區 */
-  g.fillStyle='#ffe3ec';g.fillRect(0,0,W,262);
-  g.fillStyle='#ffd3e2';
+  g.fillStyle=dineCol;g.fillRect(0,0,W,262);
+  g.fillStyle=dineStripe;
   for(var x=0;x<W;x+=86)g.fillRect(x,0,42,262);
-  g.fillStyle='#c96f8e';g.font='800 23px "PingFang TC",sans-serif';g.textAlign='center';
-  g.fillText('🐾 客 人 用 餐 區 🐾',640,36);
+  if(map==='outdoor'){
+    /* 太陽、雲、樹、草地 */
+    g.fillStyle='#ffd93f';g.beginPath();g.arc(90,58,34,0,7);g.fill();
+    g.fillStyle='rgba(255,255,255,.92)';
+    [[300,52],[760,40],[1060,60]].forEach(function(c){
+      g.beginPath();g.ellipse(c[0],c[1],52,20,0,0,7);g.ellipse(c[0]+36,c[1]+6,38,16,0,0,7);g.fill();});
+    g.fillStyle='#7bc47f';g.fillRect(0,196,W,66);
+    g.fillStyle='#5da85f';
+    for(var gx=0;gx<W;gx+=46){g.beginPath();g.moveTo(gx,262);g.lineTo(gx+10,232);g.lineTo(gx+20,262);g.fill();}
+    [[52,150],[1236,150]].forEach(function(t){
+      g.fillStyle='#8a5a3b';g.fillRect(t[0]-7,t[1],14,58);
+      g.fillStyle='#4d9e57';g.beginPath();g.arc(t[0],t[1]-26,42,0,7);g.arc(t[0]-30,t[1]-4,30,0,7);g.arc(t[0]+30,t[1]-4,30,0,7);g.fill();});
+  }else if(map==='water'){
+    /* 海浪＋船身甲板 */
+    g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=4;g.lineCap='round';
+    for(var wy=34;wy<240;wy+=42)for(var wx=20;wx<W;wx+=120){
+      g.beginPath();g.arc(wx+(wy%84?40:0),wy,26,Math.PI*1.08,Math.PI*1.92);g.stroke();}
+    g.fillStyle='#a9714b';g.fillRect(0,204,W,58);
+    g.strokeStyle='rgba(90,60,30,.45)';g.lineWidth=3;
+    for(var px=0;px<W;px+=92){g.beginPath();g.moveTo(px,204);g.lineTo(px,262);g.stroke();}
+    g.fillStyle='#fff';g.beginPath();g.arc(120,66,26,0,7);g.fill();
+    g.fillStyle='#e56b8c';g.beginPath();g.arc(120,66,26,.4,1.5);g.arc(120,66,26,2.5,3.6);g.arc(120,66,26,4.6,5.7);g.fill();
+    g.fillStyle='#ffd166';g.beginPath();g.arc(120,66,9,0,7);g.fill();
+  }else if(map==='school'){
+    /* 黑板菜單＋窗戶 */
+    g.fillStyle='#2f5d4a';rr(g,36,26,300,104,10);g.fill();
+    g.strokeStyle='#a9714b';g.lineWidth=6;rr(g,36,26,300,104,10);g.stroke();
+    g.fillStyle='#eafff2';g.font='800 21px "PingFang TC",sans-serif';g.textAlign='center';
+    g.fillText('今日菜單',186,58);
+    g.font='700 18px "PingFang TC",sans-serif';
+    g.fillText('雞肉・鮭魚・鮮蝦',186,86);
+    g.fillText('牛肉・雞蛋 都有喔',186,112);
+    g.fillStyle='#bfe8ff';rr(g,950,22,250,74,10);g.fill();
+    g.strokeStyle='#8fb8d8';g.lineWidth=4;rr(g,950,22,250,74,10);g.stroke();
+    g.beginPath();g.moveTo(1075,22);g.lineTo(1075,96);g.moveTo(950,59);g.lineTo(1200,59);g.stroke();
+  }
+  g.fillStyle=titleCol;g.font='900 26px "PingFang TC",sans-serif';g.textAlign='center';
+  g.fillText(title,map==='school'?640:640,map==='school'?34:38);
   /* 門 */
   g.fillStyle='#8a5a3b';rr(g,1176,44,84,150,10);g.fill();
   g.fillStyle='#bfe8ff';rr(g,1188,58,60,74,8);g.fill();
   g.fillStyle='#ffd166';g.beginPath();g.arc(1194,150,6,0,7);g.fill();
-  g.fillStyle='#fff';g.font='800 17px sans-serif';g.fillText('門口',1218,36);
+  g.fillStyle=map==='water'?'#fff':'#8a5a3b';g.font='800 18px sans-serif';g.fillText('門口',1218,36);
   /* 櫃檯 */
   g.fillStyle='#a9714b';g.fillRect(0,238,W,30);
   g.fillStyle='#c98d5f';g.fillRect(0,238,W,10);
-  g.fillStyle='#fff3e0';g.font='800 17px "PingFang TC",sans-serif';
-  g.fillText('出 餐 櫃 檯（點客人就能送餐）',640,258);
+  g.fillStyle='#fff3e0';g.font='800 18px "PingFang TC",sans-serif';
+  g.fillText('出 餐 櫃 檯（點客人就能送餐）',640,259);
   /* 廚房地板 */
-  g.fillStyle='#f7e8c9';g.fillRect(0,268,W,H-268);
-  g.fillStyle='#efdcae';
+  var floorCol=map==='school'?'#e8f4e3':map==='outdoor'?'#f2dfae':map==='water'?'#e8d3ae':'#f7e8c9';
+  var floorAlt=map==='school'?'#d3ead0':map==='outdoor'?'#e6cf94':map==='water'?'#dcc096':'#efdcae';
+  g.fillStyle=floorCol;g.fillRect(0,268,W,H-268);
+  g.fillStyle=floorAlt;
   for(var i=0;i<W/64;i++)for(var j=0;j<8;j++)if((i+j)%2===0)g.fillRect(i*64,268+j*64,64,64);
-  g.fillStyle='#b08954';g.font='800 19px "PingFang TC",sans-serif';
+  if(map==='water'){g.strokeStyle='rgba(120,84,44,.5)';g.lineWidth=3;
+    for(var bx=0;bx<W;bx+=128){g.beginPath();g.moveTo(bx,268);g.lineTo(bx,H);g.stroke();}}
+  g.fillStyle='#8a6a3f';g.font='900 20px "PingFang TC",sans-serif';
   g.fillText('切菜區',262,614);g.fillText('煮飯區',615,614);g.fillText('洗碗 · 盤子 · 水',1010,614);
-  g.fillStyle='#ffe9bd';g.font='800 17px "PingFang TC",sans-serif';
+  g.fillStyle='#ffe9bd';g.font='900 18px "PingFang TC",sans-serif';
   g.fillText('食材區',51,259);g.fillText('調味區',1229,259);
   /* 備餐桌（3 張空桌） */
   stageTables.forEach(function(tb,i){
     g.fillStyle='rgba(0,0,0,.10)';rr(g,tb.x+4,tb.y+8,tb.w,tb.h,12);g.fill();
     g.fillStyle='#fffdf6';rr(g,tb.x,tb.y,tb.w,tb.h,12);g.fill();
     g.strokeStyle='#d9b98a';g.lineWidth=3;rr(g,tb.x,tb.y,tb.w,tb.h,12);g.stroke();
-    g.strokeStyle='#f0dfC0';g.lineWidth=2;rr(g,tb.x+9,tb.y+9,tb.w-18,tb.h-18,9);g.stroke();
-    g.fillStyle='#a9834f';g.font='800 17px "PingFang TC",sans-serif';
-    g.fillText('備餐桌 '+(i+1),tb.x+tb.w/2,tb.y+tb.h+20);
+    g.strokeStyle='#f0dfc0';g.lineWidth=2;rr(g,tb.x+9,tb.y+9,tb.w-18,tb.h-18,9);g.stroke();
+    g.fillStyle='#8a6a3f';g.font='900 18px "PingFang TC",sans-serif';
+    g.fillText('備餐桌 '+(i+1),tb.x+tb.w/2,tb.y+tb.h+21);
   });
   /* 客人桌 */
   guestTables.forEach(function(t){
     g.fillStyle='rgba(0,0,0,.10)';g.beginPath();g.ellipse(t.x,t.y+52,74,16,0,0,7);g.fill();
-    g.fillStyle='#fff';g.beginPath();g.ellipse(t.x,t.y+34,72,30,0,0,7);g.fill();
-    g.strokeStyle='#e8b4c8';g.lineWidth=3;g.beginPath();g.ellipse(t.x,t.y+34,72,30,0,0,7);g.stroke();
+    g.fillStyle=map==='outdoor'?'#fff3d6':'#ffffff';
+    g.beginPath();g.ellipse(t.x,t.y+34,72,30,0,0,7);g.fill();
+    g.strokeStyle=map==='school'?'#8fb8d8':map==='outdoor'?'#d9a441':map==='water'?'#4aa3c8':'#e8b4c8';
+    g.lineWidth=3;g.beginPath();g.ellipse(t.x,t.y+34,72,30,0,0,7);g.stroke();
+    if(map==='outdoor'){g.fillStyle='rgba(229,107,140,.5)';
+      g.beginPath();g.ellipse(t.x,t.y+34,44,17,0,0,7);g.fill();}
   });
-  /* 連續廚房檯面：左食材櫃、右調味櫃、下方一整排工作檯，中間留大片走道 */
-  g.fillStyle='#b98a5e';
-  rr(g,6,282,90,312,12);g.fill();          /* 左櫃 */
-  rr(g,1184,282,90,312,12);g.fill();       /* 右櫃 */
-  rr(g,150,620,1120,82,12);g.fill();       /* 下方工作檯 */
-  g.fillStyle='#d3a878';
+  /* 連續廚房檯面 */
+  var cabCol=map==='school'?'#7fae9b':map==='water'?'#8a6a4a':'#b98a5e';
+  var cabTop=map==='school'?'#a8cbb8':map==='water'?'#a8845e':'#d3a878';
+  g.fillStyle=cabCol;
+  rr(g,6,282,90,312,12);g.fill();
+  rr(g,1184,282,90,312,12);g.fill();
+  rr(g,150,620,1120,82,12);g.fill();
+  g.fillStyle=cabTop;
   rr(g,6,282,90,16,8);g.fill();rr(g,1184,282,90,16,8);g.fill();rr(g,150,620,1120,16,8);g.fill();
   g.strokeStyle='rgba(90,60,30,.35)';g.lineWidth=2;
   rr(g,6,282,90,312,12);g.stroke();rr(g,1184,282,90,312,12);g.stroke();rr(g,150,620,1120,82,12);g.stroke();
-  /* 中央地墊，標出走動空間 */
+  /* 中央地墊 */
   g.fillStyle='rgba(255,143,171,.13)';rr(g,430,500,420,86,40);g.fill();
   g.strokeStyle='rgba(229,107,140,.35)';g.setLineDash([10,8]);rr(g,430,500,420,86,40);g.stroke();g.setLineDash([]);
-  /* 工作台底座（小小台面） */
+  /* 工作台底座＋大字標籤 */
   stations.forEach(function(s){
     g.fillStyle='rgba(0,0,0,.12)';rr(g,s.x+3,s.y+6,s.w,s.h,10);g.fill();
     g.fillStyle= s.kind==='ing'?'#ffe9d6': s.kind==='sea'?'#e6f4e3': s.kind==='stove'?'#5b5b66':
-                 s.kind==='board'?'#e8c188': s.kind==='sink'?'#bfe3f2': s.kind==='trash'?'#c9ced6':'#fff4e0';
+                 s.kind==='board'?'#e8c188': s.kind==='sink'?'#bfe3f2': s.kind==='trash'?'#c9ced6':
+                 s.kind==='ext'?'#ffe0e0': s.kind==='coil'?'#dff0d8': s.kind==='mop'?'#e0ecff':'#fff4e0';
     rr(g,s.x,s.y,s.w,s.h,10);g.fill();
     g.strokeStyle='rgba(90,60,30,.35)';g.lineWidth=2;rr(g,s.x,s.y,s.w,s.h,10);g.stroke();
-    g.fillStyle='#5b4632';g.font='800 17px "PingFang TC",sans-serif';
-    var ly=(s.y>600)?s.y+s.h+19:s.y+s.h+17;
-    g.fillText(s.label,s.x+s.w/2,ly);
+    g.fillStyle='#4a3421';g.textAlign='center';
+    if(s.compact){
+      g.font='900 16px "PingFang TC",sans-serif';
+      g.fillText(s.label,s.x+s.w/2,s.y+s.h-5);
+    }else{
+      g.font='900 19px "PingFang TC",sans-serif';
+      var ly=(s.y>600)?s.y+s.h+20:s.y+s.h+19;
+      g.fillText(s.label,s.x+s.w/2,ly);
+    }
   });
 }
 function drawIngShape(g,ing,mode){
@@ -966,29 +1264,72 @@ function drawIngShape(g,ing,mode){
     /* 魚皮 */
     g.strokeStyle=burnt?'#2e2823':'#8a5a4a';g.lineWidth=4.5;
     g.beginPath();g.moveTo(-15,11);g.quadraticCurveTo(0,15,15,11);g.stroke();
-  }else{ /* shrimp：彎成 C 形的蝦 */
+  }else if(ing==='beef'){
+    /* 牛排：一大塊紅肉＋白色油花 */
+    g.fillStyle=burnt?'#4a4038':cooked?'#9c4a32':'#d97b6c';
+    g.beginPath();g.ellipse(0,0,23,15,-.15,0,7);g.fill();
+    g.strokeStyle=burnt?'#2e2823':'#7d3b2a';g.lineWidth=2.5;
+    g.beginPath();g.ellipse(0,0,23,15,-.15,0,7);g.stroke();
+    g.strokeStyle=burnt?'#6b5d4f':'rgba(255,240,225,.95)';g.lineWidth=3;g.lineCap='round';
+    g.beginPath();
+    g.moveTo(-16,-6);g.quadraticCurveTo(-6,2,-14,9);
+    g.moveTo(0,-11);g.quadraticCurveTo(8,-2,1,10);
+    g.moveTo(14,-8);g.quadraticCurveTo(19,0,13,8);
+    g.stroke();
+    g.fillStyle=burnt?'#6b5d4f':'rgba(255,240,225,.9)';
+    g.beginPath();g.ellipse(-6,-3,5,3.4,.4,0,7);g.fill();
+  }else if(ing==='egg'){
+    if(mode==='raw'){
+      /* 生雞蛋：一顆蛋殼 */
+      g.fillStyle='#fff6ea';g.beginPath();g.ellipse(0,1,14,18,0,0,7);g.fill();
+      g.strokeStyle='#d9b98a';g.lineWidth=2.5;g.beginPath();g.ellipse(0,1,14,18,0,0,7);g.stroke();
+      g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.ellipse(-5,-6,4.5,7,-.4,0,7);g.fill();
+    }else{
+      /* 荷包蛋：蛋白＋圓圓蛋黃 */
+      g.fillStyle=burnt?'#8a7d6d':'#ffffff';
+      g.beginPath();
+      g.moveTo(-20,4);g.quadraticCurveTo(-22,-10,-9,-12);g.quadraticCurveTo(-2,-19,9,-14);
+      g.quadraticCurveTo(22,-12,20,2);g.quadraticCurveTo(19,13,6,14);g.quadraticCurveTo(-12,16,-20,4);
+      g.closePath();g.fill();
+      g.strokeStyle=burnt?'#4a4038':'#e0cfa8';g.lineWidth=2;g.stroke();
+      g.fillStyle=burnt?'#4a4038':'#ffb020';
+      g.beginPath();g.arc(1,-1,9,0,7);g.fill();
+      g.fillStyle='rgba(255,255,255,.65)';g.beginPath();g.arc(-2,-4,3,0,7);g.fill();
+    }
+  }else{ /* shrimp：長條狀的蝦，身子拉長、一節一節 */
     var body=burnt?'#4a4038':cooked?'#ff6b4a':'#ff9aa5';
     var edge=burnt?'#2e2823':cooked?'#d94f3d':'#ef7d8c';
-    g.strokeStyle=body;g.lineWidth=12;g.lineCap='round';
-    g.beginPath();g.arc(0,1,13,-0.5,4.1);g.stroke();
+    g.save();g.rotate(-.08);
+    /* 長條身子（微微弓起） */
+    g.fillStyle=body;
+    g.beginPath();
+    g.moveTo(-24,-4);
+    g.quadraticCurveTo(-8,-13,12,-10);
+    g.quadraticCurveTo(26,-8,27,0);
+    g.quadraticCurveTo(26,8,12,9);
+    g.quadraticCurveTo(-8,10,-24,5);
+    g.quadraticCurveTo(-28,0,-24,-4);
+    g.closePath();g.fill();
+    g.strokeStyle=edge;g.lineWidth=2.2;g.stroke();
+    /* 一節一節的蝦殼 */
+    g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2.8;g.lineCap='round';
+    [-16,-7,2,11,19].forEach(function(sx){
+      g.beginPath();g.moveTo(sx,-9+Math.abs(sx)*.12);
+      g.quadraticCurveTo(sx+3,0,sx,8-Math.abs(sx)*.1);g.stroke();});
+    /* 小腳 */
     g.strokeStyle=edge;g.lineWidth=2;
-    g.beginPath();g.arc(0,1,19,-0.5,4.1);g.stroke();
-    g.beginPath();g.arc(0,1,7,-0.5,4.1);g.stroke();
-    /* 蝦殼一節一節 */
-    g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2.6;
-    [0.5,1.3,2.1,2.9,3.6].forEach(function(a){
-      g.beginPath();
-      g.moveTo(Math.cos(a)*7.5,1+Math.sin(a)*7.5);
-      g.lineTo(Math.cos(a)*18.5,1+Math.sin(a)*18.5);
-      g.stroke();});
-    /* 蝦尾 */
+    [-14,-4,6,15].forEach(function(sx){
+      g.beginPath();g.moveTo(sx,8);g.lineTo(sx-3,14);g.stroke();});
+    /* 蝦尾扇 */
     g.fillStyle=edge;
-    g.beginPath();g.moveTo(-7,-11);g.lineTo(-19,-19);g.lineTo(-15,-6);g.closePath();g.fill();
-    g.beginPath();g.moveTo(-7,-11);g.lineTo(-20,-9);g.lineTo(-11,-3);g.closePath();g.fill();
-    /* 蝦頭眼睛＋鬚鬚 */
-    g.fillStyle='#3a2c22';g.beginPath();g.arc(13,-6,2.6,0,7);g.fill();
+    g.beginPath();g.moveTo(-25,-3);g.lineTo(-36,-11);g.lineTo(-33,0);g.closePath();g.fill();
+    g.beginPath();g.moveTo(-25,3);g.lineTo(-36,10);g.lineTo(-32,0);g.closePath();g.fill();
+    /* 蝦頭眼睛＋長鬚 */
+    g.fillStyle='#3a2c22';g.beginPath();g.arc(23,-4,2.8,0,7);g.fill();
     g.strokeStyle=edge;g.lineWidth=2.2;
-    g.beginPath();g.moveTo(15,-9);g.quadraticCurveTo(24,-16,27,-12);g.stroke();
+    g.beginPath();g.moveTo(26,-7);g.quadraticCurveTo(36,-16,40,-13);g.stroke();
+    g.beginPath();g.moveTo(27,-3);g.quadraticCurveTo(38,-6,41,-2);g.stroke();
+    g.restore();
   }
 }
 function drawSeasoning(g,sea){
@@ -1004,6 +1345,10 @@ function drawSeasoning(g,sea){
       g.save();g.translate(p[0],p[1]);g.rotate(p[2]);
       g.beginPath();g.ellipse(0,0,4.5,8,0,0,7);g.fill();g.stroke();
       g.beginPath();g.moveTo(0,-7);g.lineTo(0,7);g.stroke();g.restore();});
+  }else if(sea==='pepper'){ /* 胡椒粉小黑點 */
+    g.fillStyle='#4a4038';
+    [[-15,-13],[0,-18],[15,-13],[-8,-8],[9,-9]].forEach(function(p){
+      g.beginPath();g.arc(p[0],p[1],2.6,0,7);g.fill();});
   }else if(sea==='cheese'){ /* 黃色起司絲 */
     g.strokeStyle='#ffd23f';g.lineWidth=3.4;g.lineCap='round';
     g.beginPath();
@@ -1018,6 +1363,9 @@ function shortFoodName(it){
   if(it.type==='water')return'一杯水';
   if(it.type==='plate')return'空盤子';
   if(it.type==='dirty')return'髒盤子';
+  if(it.type==='coil')return'蚊香';
+  if(it.type==='ext')return'滅火器';
+  if(it.type==='mop')return'拖把';
   var n=ING[it.ing].name;
   if(it.burnt)return'燒焦的'+n;
   if(it.type==='raw')return'生'+n;
@@ -1026,16 +1374,42 @@ function shortFoodName(it){
 }
 /* 食物名字小牌：白底大字，拿著/放著什麼一眼看清 */
 function foodLabel(g,x,y,txt,accent){
-  g.font='900 15px "PingFang TC",sans-serif';
-  var w=g.measureText(txt).width+18;
-  g.fillStyle='rgba(255,255,255,.95)';rr(g,x-w/2,y-12,w,24,12);g.fill();
-  g.strokeStyle=accent||'#d9b98a';g.lineWidth=2.5;rr(g,x-w/2,y-12,w,24,12);g.stroke();
+  g.font='900 17.5px "PingFang TC",sans-serif';
+  var w=g.measureText(txt).width+20;
+  g.fillStyle='rgba(255,255,255,.95)';rr(g,x-w/2,y-14,w,28,14);g.fill();
+  g.strokeStyle=accent||'#d9b98a';g.lineWidth=2.5;rr(g,x-w/2,y-14,w,28,14);g.stroke();
   g.fillStyle='#5b3a22';g.textAlign='center';g.textBaseline='middle';
   g.fillText(txt,x,y+1);g.textBaseline='alphabetic';
 }
 function drawFood(g,x,y,it,scale){
   var s=scale||1;g.save();g.translate(x,y);g.scale(s,s);
-  if(it.type==='water'){
+  if(it.type==='coil'){ /* 螺旋蚊香 */
+    g.strokeStyle='#4d9e57';g.lineWidth=5;g.lineCap='round';
+    g.beginPath();
+    for(var a=0;a<Math.PI*5;a+=.35){var r2=2+a*1.55;
+      var px=Math.cos(a)*r2,py=Math.sin(a)*r2*.72+4;
+      if(a===0)g.moveTo(px,py);else g.lineTo(px,py);}
+    g.stroke();
+    g.fillStyle='#ff7b3f';g.beginPath();g.arc(16,-8,4,0,7);g.fill();
+    g.strokeStyle='rgba(160,160,160,.85)';g.lineWidth=2.4;
+    g.beginPath();g.moveTo(16,-13);g.quadraticCurveTo(11,-21,16,-27);g.stroke();
+  }else if(it.type==='ext'){ /* 滅火器 */
+    g.fillStyle='#e23b3b';rr(g,-11,-14,22,32,7);g.fill();
+    g.strokeStyle='#a82323';g.lineWidth=2;rr(g,-11,-14,22,32,7);g.stroke();
+    g.fillStyle='#fff';rr(g,-7,-4,14,13,3);g.fill();
+    g.fillStyle='#e23b3b';g.font='900 11px sans-serif';g.textAlign='center';g.fillText('火',0,6);
+    g.strokeStyle='#333';g.lineWidth=3.4;g.lineCap='round';
+    g.beginPath();g.moveTo(0,-14);g.lineTo(0,-20);g.stroke();
+    g.beginPath();g.moveTo(0,-20);g.quadraticCurveTo(14,-22,15,-12);g.stroke();
+    g.fillStyle='#ffd166';g.fillRect(-8,-24,16,5);
+  }else if(it.type==='mop'){ /* 拖把 */
+    g.strokeStyle='#b98a5e';g.lineWidth=5;g.lineCap='round';
+    g.beginPath();g.moveTo(8,-26);g.lineTo(-4,6);g.stroke();
+    g.strokeStyle='#7ec8e8';g.lineWidth=4;
+    for(var mi=-2;mi<=2;mi++){g.beginPath();g.moveTo(-4+mi*3,6);
+      g.quadraticCurveTo(-7+mi*5,14,-5+mi*6,21);g.stroke();}
+    g.fillStyle='#4aa3df';rr(g,-13,2,18,8,3);g.fill();
+  }else if(it.type==='water'){
     g.fillStyle='rgba(170,220,255,.9)';rr(g,-13,-18,26,34,5);g.fill();
     g.strokeStyle='#4aa3df';g.lineWidth=2.5;rr(g,-13,-18,26,34,5);g.stroke();
     g.fillStyle='#4aa3df';g.fillRect(-13,-5,26,5);
@@ -1074,7 +1448,7 @@ function drawFood(g,x,y,it,scale){
 function drawCat(g,x,y,fur,opts){
   opts=opts||{};var bob=opts.bob||0,face=opts.face||1,s=opts.scale||1;
   var pat=opts.breed||'plain',darkCol='#5b4632';
-  g.save();g.translate(x,y+bob);g.scale(s*face,s);
+  g.save();g.translate(x,y+bob);if(opts.rot)g.rotate(opts.rot);g.scale(s*face,s);
   /* 尾巴（暹羅貓尾巴深色） */
   g.strokeStyle=(pat==='siamese')?darkCol:fur;g.lineWidth=9;g.lineCap='round';
   var wag=Math.sin(performance.now()/280+(opts.phase||0))*8;
@@ -1092,6 +1466,12 @@ function drawCat(g,x,y,fur,opts){
     g.beginPath();g.ellipse(0,20,13,12,0,0,7);g.fill();}
   if(opts.apron){g.fillStyle=opts.apron;rr(g,-16,2,32,30,9);g.fill();
     g.fillStyle='rgba(255,255,255,.85)';rr(g,-9,18,18,11,4);g.fill();}
+  if(opts.uniform){ /* 學校制服：深藍外套＋白襯衫＋紅領結 */
+    g.fillStyle='#2f4a7d';rr(g,-19,0,38,33,10);g.fill();
+    g.fillStyle='#ffffff';g.beginPath();g.moveTo(-8,1);g.lineTo(8,1);g.lineTo(0,20);g.closePath();g.fill();
+    g.fillStyle='#e23b3b';g.beginPath();g.moveTo(0,4);g.lineTo(-6,10);g.lineTo(0,15);g.lineTo(6,10);g.closePath();g.fill();
+    g.fillStyle='#ffd166';g.beginPath();g.arc(-13,12,2.4,0,7);g.arc(13,12,2.4,0,7);g.fill();
+  }
   /* 腳（暹羅貓腳深色） */
   g.fillStyle=(pat==='siamese')?darkCol:fur;
   g.beginPath();g.ellipse(-12,34,10,6,0,0,7);g.ellipse(12,34,10,6,0,0,7);g.fill();
@@ -1126,6 +1506,7 @@ function drawCat(g,x,y,fur,opts){
   if(opts.hat){g.fillStyle='#fff';
     g.beginPath();g.arc(-13,-40,12,0,7);g.arc(0,-47,15,0,7);g.arc(13,-40,12,0,7);g.fill();
     rr(g,-17,-42,34,13,5);g.fill();g.strokeStyle='#e3d5c0';g.lineWidth=2;rr(g,-17,-42,34,13,5);g.stroke();}
+  if(opts.sick){g.fillStyle='rgba(120,200,110,.45)';g.beginPath();g.arc(0,-14,27,0,7);g.fill();}
   /* 臉（暹羅貓深色臉配藍眼睛） */
   var faceCol=(pat==='siamese')?'#bfe8ff':'#3a2c22';
   g.fillStyle=faceCol;
@@ -1145,19 +1526,104 @@ function progressBar(g,x,y,w,frac,col){
   g.fillStyle='rgba(40,30,20,.55)';rr(g,x-w/2,y,w,10,5);g.fill();
   g.fillStyle=col;if(frac>0){rr(g,x-w/2+1.5,y+1.5,(w-3)*Math.min(1,frac),7,4);g.fill();}
 }
+function drawBug(g,b,now){
+  g.save();g.translate(b.x,b.y);
+  var flap=Math.sin(now/28+b.ph)*.7;
+  g.fillStyle='rgba(255,255,255,.8)';
+  g.save();g.rotate(-.6-flap);g.beginPath();g.ellipse(-4,-11,13,5,-.5,0,7);g.fill();g.restore();
+  g.save();g.rotate(.4+flap);g.beginPath();g.ellipse(7,-11,13,5,.5,0,7);g.fill();g.restore();
+  g.fillStyle='#4a4038';g.beginPath();g.ellipse(0,0,13,8,.3,0,7);g.fill();
+  g.beginPath();g.arc(12,-3,6,0,7);g.fill();
+  g.strokeStyle='#4a4038';g.lineWidth=2;g.lineCap='round';
+  g.beginPath();g.moveTo(16,-1);g.lineTo(26,3);g.stroke(); /* 吸管嘴巴 */
+  [-7,0,7].forEach(function(lx){g.beginPath();g.moveTo(lx,6);g.lineTo(lx-4,15);g.stroke();});
+  g.fillStyle='#e23b3b';g.beginPath();g.arc(14,-5,2.6,0,7);g.fill();
+  g.restore();
+  g.fillStyle='#8a2f2f';g.font='900 15px "PingFang TC",sans-serif';g.textAlign='center';
+  g.fillText('蚊子',b.x,b.y-24);
+}
+function drawCoilPlaced(g,co,now){
+  /* 蚊香保護圈 */
+  g.strokeStyle='rgba(77,158,87,.4)';g.lineWidth=3;g.setLineDash([9,8]);
+  g.beginPath();g.ellipse(co.x,co.y,120,52,0,0,7);g.stroke();g.setLineDash([]);
+  drawFood(g,co.x,co.y,{type:'coil'},1.15);
+  var frac=Math.max(0,co.t/60);
+  progressBar(g,co.x,co.y+22,74,frac,'#5da85f');
+  g.fillStyle='#2f7d4f';g.font='900 15px "PingFang TC",sans-serif';g.textAlign='center';
+  g.fillText('蚊香 '+Math.ceil(co.t)+' 秒',co.x,co.y+52);
+}
+function drawAmbulance(g,amb,now){
+  g.save();g.translate(amb.x,amb.y);
+  g.fillStyle='rgba(0,0,0,.15)';g.beginPath();g.ellipse(0,34,86,11,0,0,7);g.fill();
+  g.fillStyle='#ffffff';rr(g,-84,-42,140,72,12);g.fill();
+  g.strokeStyle='#c9ced6';g.lineWidth=3;rr(g,-84,-42,140,72,12);g.stroke();
+  g.fillStyle='#eaf4ff';rr(g,34,-34,20,30,6);g.fill(); /* 車頭窗 */
+  g.fillStyle='#e23b3b';g.fillRect(-84,2,140,9);
+  /* 紅十字 */
+  g.fillRect(-38,-30,13,36);g.fillRect(-49,-18,35,13);
+  g.fillStyle='#4a3421';g.font='900 17px "PingFang TC",sans-serif';g.textAlign='center';
+  g.fillText('救護車',-8,24);
+  /* 閃爍警示燈 */
+  var flash=Math.floor(now/220)%2===0;
+  g.fillStyle=flash?'#ff3b3b':'#ffb3b3';g.beginPath();g.arc(-30,-50,9,0,7);g.fill();
+  g.fillStyle=flash?'#b3d9ff':'#3b8bff';g.beginPath();g.arc(6,-50,9,0,7);g.fill();
+  g.fillStyle='#333';g.beginPath();g.arc(-52,32,13,0,7);g.arc(34,32,13,0,7);g.fill();
+  g.fillStyle='#c9ced6';g.beginPath();g.arc(-52,32,6,0,7);g.arc(34,32,6,0,7);g.fill();
+  g.restore();
+}
+/* 洗盤子畫面：洗的時候跳出大大的洗碗槽，洗完可用盤子 +1 看得清清楚楚 */
+function drawWashPanel(g,now){
+  if(!G)return;
+  var washer=null;
+  G.chefs.forEach(function(c){if(c.act&&c.act.kind==='washing')washer=c;});
+  if(!washer)return;
+  var frac=Math.min(1,(washer.act.t||0)/2.4);
+  var px=640,py=492,pw=470,ph=158;
+  g.fillStyle='rgba(20,40,38,.28)';rr(g,px-pw/2+5,py-ph/2+7,pw,ph,22);g.fill();
+  g.fillStyle='rgba(255,248,236,.97)';rr(g,px-pw/2,py-ph/2,pw,ph,22);g.fill();
+  g.strokeStyle='#5b9ec4';g.lineWidth=4;rr(g,px-pw/2,py-ph/2,pw,ph,22);g.stroke();
+  g.fillStyle='#2f6da8';g.font='900 25px "PingFang TC",sans-serif';g.textAlign='center';
+  g.fillText('🫧 洗 盤 子 中 🫧',px,py-ph/2+36);
+  /* 洗碗槽＋盤子＋泡泡 */
+  var sx=px-150,sy=py+22;
+  g.fillStyle='#8fcbe8';rr(g,sx-72,sy-30,144,66,14);g.fill();
+  g.strokeStyle='#5b9ec4';g.lineWidth=4;rr(g,sx-72,sy-30,144,66,14);g.stroke();
+  g.strokeStyle='#5b9ec4';g.lineWidth=6;g.lineCap='round';
+  g.beginPath();g.moveTo(sx+44,sy-30);g.lineTo(sx+44,sy-52);
+  g.quadraticCurveTo(sx+44,sy-64,sx+26,sy-62);g.stroke();
+  g.strokeStyle='rgba(120,200,255,.9)';g.lineWidth=4;
+  g.beginPath();g.moveTo(sx+26,sy-58);g.lineTo(sx+26,sy-34);g.stroke();
+  var bobY=Math.sin(now/170)*4;
+  drawFood(g,sx-14,sy-12+bobY,{type:'plate'},1.5);
+  g.fillStyle='rgba(255,255,255,.92)';
+  for(var i=0;i<9;i++){
+    var bx=sx-56+((i*29+Math.floor(now/90)*7)%112);
+    var by=sy-26+((i*17)%40)+Math.sin(now/200+i)*3;
+    g.beginPath();g.arc(bx,by,5+(i%3)*2.4,0,7);g.fill();
+    g.strokeStyle='rgba(91,158,196,.6)';g.lineWidth=1.6;g.stroke();
+  }
+  /* 右邊文字：可用盤子變化 */
+  g.fillStyle='#4a3421';g.font='900 21px "PingFang TC",sans-serif';g.textAlign='left';
+  g.fillText('可用盤子 '+G.cleanPlates+' → '+(G.cleanPlates+1),px-52,py-6);
+  g.font='700 16.5px "PingFang TC",sans-serif';g.fillStyle='#8a6a3f';
+  g.fillText('洗完就會 +1，髒盤子不會消失',px-52,py+22);
+  progressBar(g,px+58,py+36,220,frac,'#4aa3df');
+  g.fillStyle='#2f6da8';g.font='900 17px "PingFang TC",sans-serif';g.textAlign='center';
+  g.fillText(Math.round(frac*100)+'%',px+58,py+64);
+}
 function draw(){
   ctx.drawImage(bg,0,0);
   var g=ctx,now=performance.now();
   /* 工作台上的東西 */
   stations.forEach(function(s){
     var cx=s.x+s.w/2,cy=s.y+s.h/2-2;
-    if(s.kind==='ing')drawFood(g,cx,cy,{type:'raw',ing:s.ing},1.1);
+    if(s.kind==='ing')drawFood(g,cx,s.compact?cy-7:cy,{type:'raw',ing:s.ing},s.compact?.82:1.1);
     else if(s.kind==='sea'){
       g.fillStyle=SEA[s.sea].col;rr(g,cx-11,cy-18,22,36,6);g.fill();
       g.fillStyle='#8a5a3b';g.fillRect(cx-6,cy-26,12,9);
       g.fillStyle='rgba(255,255,255,.9)';rr(g,cx-9,cy-6,18,15,3);g.fill();
       g.fillStyle='#5b4632';g.font='900 13.5px sans-serif';g.textAlign='center';
-      g.fillText(s.sea==='oil'?'油':s.sea==='catnip'?'草':'起',cx,cy+7);
+      g.fillText(s.sea==='oil'?'油':s.sea==='catnip'?'草':s.sea==='pepper'?'胡':'起',cx,cy+7);
     }
     else if(s.kind==='board'){
       g.strokeStyle='rgba(120,80,40,.5)';g.lineWidth=2;
@@ -1184,7 +1650,17 @@ function draw(){
           for(var i=0;i<3;i++){var ph=((now/700)+i/3)%1;
             g.beginPath();g.arc(cx-14+i*14,cy-30-ph*22,4+ph*4,0,7);g.fill();}}
         else if(s.burn<1)progressBar(g,cx,s.y-16,66,1-s.burn,'#ff7b6b');
-        else{g.font='800 17px sans-serif';g.textAlign='center';g.fillText('🔥',cx,s.y-8);}
+        else if(!s.fire){g.font='800 19px sans-serif';g.textAlign='center';g.fillText('🔥快燒起來了',cx,s.y-8);}
+        if(s.fire){
+          for(var fi=0;fi<5;fi++){
+            var fx=cx-30+fi*15,fh=34+Math.sin(now/90+fi*1.7)*13;
+            g.fillStyle=fi%2?'#ffb347':'#ff6b35';
+            g.beginPath();g.moveTo(fx-11,cy+4);
+            g.quadraticCurveTo(fx,cy-fh,fx+11,cy+4);g.closePath();g.fill();
+          }
+          g.fillStyle='#c0392b';g.font='900 21px "PingFang TC",sans-serif';g.textAlign='center';
+          g.fillText('🔥 著火了！拿滅火器',cx,s.y-22);
+        }
       }else{
         g.fillStyle='rgba(255,140,60,.8)';
         for(var j=0;j<3;j++){g.beginPath();g.ellipse(cx-16+j*16,cy+6,6,3.5,0,0,7);g.fill();}
@@ -1196,16 +1672,27 @@ function draw(){
       g.moveTo(cx,s.y+8);g.lineTo(cx,s.y-6);g.quadraticCurveTo(cx,s.y-14,cx+13,s.y-12);g.stroke();
       if(G&&G.helper)drawCat(g,cx+52,s.y-16,G.helper.fur||'#f5a65b',
         {scale:.62,phase:2,breed:G.helper.breed,bob:Math.sin(now/160)*2});
+      var dn=dirtyPlateCount();
+      if(dn>0){drawFood(g,cx-24,cy+2,{type:'dirty'},.8);
+        g.fillStyle='rgba(255,255,255,.95)';rr(g,cx-8,s.y-26,86,24,12);g.fill();
+        g.fillStyle='#c0392b';g.font='900 17px "PingFang TC",sans-serif';g.textAlign='center';
+        g.fillText('髒盤子 ×'+dn,cx+35,s.y-9);}
     }
     else if(s.kind==='plates'){
-      var n=G?G.cleanPlates:5;
-      for(var p=0;p<Math.min(n,5);p++)drawFood(g,cx,cy+8-p*6,{type:'plate'},.95);
-      if(n===0){g.fillStyle='#c0392b';g.font='800 16px "PingFang TC",sans-serif';g.textAlign='center';g.fillText('沒盤子了',cx,cy+5);}
+      var n=G?G.cleanPlates:TOTAL_PLATES;
+      for(var p=0;p<Math.min(n,6);p++)drawFood(g,cx,cy+10-p*6,{type:'plate'},.95);
+      g.fillStyle='rgba(255,255,255,.95)';rr(g,cx-42,s.y-27,84,25,12);g.fill();
+      g.strokeStyle=n===0?'#c0392b':'#5da85f';g.lineWidth=2;rr(g,cx-42,s.y-27,84,25,12);g.stroke();
+      g.fillStyle=n===0?'#c0392b':'#2f7d4f';g.font='900 18px "PingFang TC",sans-serif';g.textAlign='center';
+      g.fillText(n===0?'沒盤子了！':'可用 ×'+n,cx,s.y-9);
     }
     else if(s.kind==='water'){
       g.fillStyle='#8fd8ff';rr(g,cx-16,cy-22,32,42,7);g.fill();
       g.fillStyle='#4aa3df';g.fillRect(cx-16,cy-4,32,5);
       g.fillStyle='#fff';g.font='800 17px sans-serif';g.textAlign='center';g.fillText('💧',cx,cy+14);
+    }
+    else if(s.kind==='ext'||s.kind==='coil'||s.kind==='mop'){
+      drawFood(g,cx,cy+2,{type:s.kind},1.05);
     }
     else if(s.kind==='trash'){
       g.fillStyle='#9aa3ad';rr(g,cx-16,cy-14,32,34,5);g.fill();
@@ -1217,40 +1704,73 @@ function draw(){
     if(tb.item){drawFood(g,tb.x+tb.w/2,tb.y+tb.h/2-2,tb.item,1.15);
       foodLabel(g,tb.x+tb.w/2,tb.y+tb.h+36,shortFoodName(tb.item),
         tb.item.ing?ING[tb.item.ing].dark:'#d9b98a');}
-    else{g.fillStyle='#cbb489';g.font='800 16px "PingFang TC",sans-serif';g.textAlign='center';
+    else{g.fillStyle='#cbb489';g.font='800 18px "PingFang TC",sans-serif';g.textAlign='center';
       g.fillText('（空桌）',tb.x+tb.w/2,tb.y+tb.h/2+5);}
   });
   if(!G)return;
   /* 客人 */
   guestTables.forEach(function(t){
     if(t.dirty&&!t.guest)drawFood(g,t.x,t.y+30,{type:'dirty'},1.1);
-    var gu=t.guest;if(!gu)return;
-    drawCat(g,gu.x,gu.y,gu.fur,{happy:gu.happy&&gu.eatT>0,breed:gu.breed,phase:t.id*1.7,bob:gu.leaving?Math.abs(Math.sin(now/110))*3:0});
+    var gu=t.guest;if(!gu||gu.inAmb)return;
+    drawCat(g,gu.x,gu.y,gu.fur,{happy:gu.happy&&gu.eatT>0,breed:gu.breed,phase:t.id*1.7,
+      uniform:gu.uniform,sick:gu.sick,
+      rot:curMap==='water'?Math.sin(now/650+t.id*2)*.05:0,
+      bob:gu.leaving?Math.abs(Math.sin(now/110))*3:(curMap==='water'?Math.sin(now/520+t.id*2)*3:0)});
+    if(gu.sick&&!gu.inAmb){g.font='30px sans-serif';g.textAlign='center';
+      g.fillText('🤢',gu.x+34,gu.y-52+Math.sin(now/200)*3);
+      g.fillStyle='#4d9e57';g.font='900 18px "PingFang TC",sans-serif';
+      g.fillText('拉肚子了…',gu.x,gu.y-78);}
     if(gu.eatT>0)drawFood(g,t.x,t.y+28,{type:'plated',ing:gu.ing,sea:gu.sea},1.15);
     else if(!gu.leaving&&Math.hypot(gu.x-t.x,gu.y-t.y)<60){
       /* 訂單泡泡 */
-      var bx=t.x,by=t.y-104;
-      g.fillStyle='rgba(255,255,255,.96)';rr(g,bx-86,by-32,172,62,14);g.fill();
-      g.strokeStyle='#e8b4c8';g.lineWidth=2.5;rr(g,bx-86,by-32,172,62,14);g.stroke();
-      g.beginPath();g.moveTo(bx-8,by+30);g.lineTo(bx+8,by+30);g.lineTo(bx,by+42);g.closePath();
+      var bx=t.x,by=t.y-108;
+      g.fillStyle='rgba(255,255,255,.96)';rr(g,bx-98,by-36,196,68,15);g.fill();
+      g.strokeStyle='#e8b4c8';g.lineWidth=2.5;rr(g,bx-98,by-36,196,68,15);g.stroke();
+      g.beginPath();g.moveTo(bx-8,by+32);g.lineTo(bx+8,by+32);g.lineTo(bx,by+44);g.closePath();
       g.fillStyle='rgba(255,255,255,.96)';g.fill();
-      drawFood(g,bx-54,by-4,{type:'plated',ing:gu.ing,sea:gu.sea},.95);
-      g.fillStyle=gu.gotFood?'#4d9e57':'#5b4632';g.font='900 16.5px "PingFang TC",sans-serif';g.textAlign='center';
-      g.fillText((gu.gotFood?'✓ ':'')+ING[gu.ing].name+'＋'+SEA[gu.sea].name,bx+20,by-6);
-      g.fillStyle=gu.gotWater?'#4d9e57':'#2f7fb8';g.font='900 16.5px "PingFang TC",sans-serif';
-      g.fillText(gu.gotWater?'✓ 水送到了':'💧 還要一杯水',bx+20,by+18);
+      drawFood(g,bx-62,by-4,{type:'plated',ing:gu.ing,sea:gu.sea},1.0);
+      g.fillStyle=gu.gotFood?'#4d9e57':'#5b4632';g.font='900 19px "PingFang TC",sans-serif';g.textAlign='center';
+      g.fillText((gu.gotFood?'✓ ':'')+ING[gu.ing].name+'＋'+SEA[gu.sea].name,bx+24,by-7);
+      g.fillStyle=gu.gotWater?'#4d9e57':'#2f7fb8';g.font='900 19px "PingFang TC",sans-serif';
+      g.fillText(gu.gotWater?'✓ 水送到了':'💧 還要一杯水',bx+24,by+20);
       var frac=Math.max(0,gu.patience/gu.maxPat);
-      progressBar(g,bx,by+46,136,frac,frac>.5?'#7bc47f':frac>.25?'#ffb347':'#ff7b6b');
-      if(gu.mood>0){g.font='24px sans-serif';g.fillText('❓',bx+76,by-24);}
+      progressBar(g,bx,by+48,150,frac,frac>.5?'#7bc47f':frac>.25?'#ffb347':'#ff7b6b');
+      if(gu.mood>0){g.font='26px sans-serif';g.fillText('❓',bx+86,by-26);}
     }
   });
+  /* 學校飯堂排隊的學生 */
+  if(G.queue.length){
+    g.fillStyle='rgba(255,255,255,.9)';rr(g,742,14,452,34,17);g.fill();
+    g.strokeStyle='#8fb8d8';g.lineWidth=2.5;rr(g,742,14,452,34,17);g.stroke();
+    g.fillStyle='#2f6da8';g.font='900 18px "PingFang TC",sans-serif';g.textAlign='center';
+    g.fillText('🎒 學生排隊等座位（不會逃單）',968,37);
+    G.queue.forEach(function(q,i){
+      drawCat(g,q.x,q.y,q.fur,{breed:q.breed,uniform:true,scale:.8,phase:i*1.9,
+        bob:Math.abs(Math.sin(now/300+i))*2});
+      if(i===0){g.fillStyle='#2f6da8';g.font='900 15px "PingFang TC",sans-serif';
+        g.fillText('下一個',q.x,q.y-58);}
+    });
+  }
+  /* 地上的湯汁 */
+  G.puddles.forEach(function(pd){
+    g.fillStyle='rgba(214,140,60,.55)';
+    g.beginPath();g.ellipse(pd.x,pd.y,pd.r,pd.r*.42,0,0,7);g.fill();
+    g.fillStyle='rgba(255,190,90,.6)';
+    g.beginPath();g.ellipse(pd.x-8,pd.y-3,pd.r*.45,pd.r*.2,0,0,7);g.fill();
+    g.font='19px sans-serif';g.textAlign='center';g.fillText('💧',pd.x,pd.y-12);
+  });
+  /* 蚊香與蚊子 */
+  G.coils.forEach(function(co){drawCoilPlaced(g,co,now);});
+  G.bugs.forEach(function(b){drawBug(g,b,now);});
+  /* 救護車 */
+  if(G.amb)drawAmbulance(g,G.amb,now);
   /* 逃單小貓 */
   if(G.dasher){
     var d=G.dasher;
     drawCat(g,d.x,d.y,d.fur||'#5b4a3f',{scale:.72,face:1,breed:d.breed,bob:Math.abs(Math.sin(now/90))*4,phase:5});
     g.font='800 24px sans-serif';g.textAlign='center';
     g.fillText('💨',d.x-42,d.y-16);
-    g.fillStyle='#c0392b';g.font='900 19px "PingFang TC",sans-serif';
+    g.fillStyle='#c0392b';g.font='900 21px "PingFang TC",sans-serif';
     g.fillText('不付錢！點我抓',d.x,d.y-58);
     g.strokeStyle='rgba(192,57,43,.65)';g.lineWidth=3;
     g.beginPath();g.arc(d.x,d.y-8,44+Math.sin(now/150)*5,0,7);g.stroke();
@@ -1266,7 +1786,17 @@ function draw(){
       g.moveTo(c.x-9,ay);g.lineTo(c.x+9,ay);g.lineTo(c.x,ay+12);g.closePath();g.fill();}
     g.fillStyle='rgba(0,0,0,.13)';g.beginPath();g.ellipse(c.x,c.y+38,28,9,0,0,7);g.fill();
     drawCat(g,c.x,c.y,c.fur||'#fff6ea',{hat:true,apron:c.col,breed:c.breed,face:c.face,phase:idx*2.3,
-      bob:c.moving?Math.abs(Math.sin(c.bob))*4:0});
+      rot:c.stunT>0?.85:(curMap==='water'?Math.sin(now/560+idx*2.4)*.07:0),
+      bob:c.moving?Math.abs(Math.sin(c.bob))*4:(curMap==='water'?Math.sin(now/480+idx*2)*3.5:0)});
+    if(c.stunT>0){
+      g.font='24px sans-serif';g.textAlign='center';
+      for(var si=0;si<3;si++){
+        var sa=now/240+si*2.1;
+        g.fillText('⭐',c.x+Math.cos(sa)*34,c.y-58+Math.sin(sa)*9);
+      }
+      g.fillStyle='#c0392b';g.font='900 18px "PingFang TC",sans-serif';
+      g.fillText('暈眩 '+Math.ceil(c.stunT)+' 秒',c.x,c.y-84);
+    }
     /* 切菜動作：刀子上下 */
     if(c.act&&c.act.kind==='chopping'){
       var ky=c.y-6+Math.abs(Math.sin(now/110))*16;
@@ -1278,6 +1808,15 @@ function draw(){
       g.fillStyle='rgba(180,225,255,.9)';
       for(var i=0;i<4;i++){g.beginPath();g.arc(c.x-18+i*12,c.y-24-Math.abs(Math.sin(now/180+i))*10,4.5,0,7);g.fill();}
     }
+    if(c.act&&c.act.kind==='mopping'){
+      g.save();g.translate(c.x+26*c.face,c.y+8);g.rotate(Math.sin(now/130)*.35*c.face);
+      drawFood(g,0,0,{type:'mop'},1.05);g.restore();
+    }
+    if(c.act&&c.act.kind==='extinguishing'){
+      g.fillStyle='rgba(255,255,255,.85)';
+      for(var ei=0;ei<5;ei++){g.beginPath();
+        g.arc(c.x+c.face*(34+ei*17),c.y-14+Math.sin(now/70+ei)*7,6+ei*2.4,0,7);g.fill();}
+    }
     if(c.hands){drawFood(g,c.x+27*c.face,c.y-2,c.hands,1.05);
       foodLabel(g,c.x+27*c.face,c.y-40,shortFoodName(c.hands),
         c.hands.ing?ING[c.hands.ing].dark:'#7db8d9');}
@@ -1287,10 +1826,11 @@ function draw(){
     g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();});
   g.globalAlpha=1;
   G.floaters.forEach(function(f){g.globalAlpha=Math.min(1,2-f.t);
-    g.font='900 23px "PingFang TC",sans-serif';g.textAlign='center';
+    g.font='900 25px "PingFang TC",sans-serif';g.textAlign='center';
     g.strokeStyle='rgba(60,40,20,.8)';g.lineWidth=4;g.strokeText(f.txt,f.x,f.y);
     g.fillStyle=f.col;g.fillText(f.txt,f.x,f.y);});
   g.globalAlpha=1;
+  drawWashPanel(g,now);
   if(G.paused){g.fillStyle='rgba(20,40,38,.45)';g.fillRect(0,0,W,H);
     g.fillStyle='#fff';g.font='900 44px "PingFang TC",sans-serif';g.textAlign='center';
     g.fillText('⏸ 休息一下',W/2,H/2);}
@@ -1352,8 +1892,13 @@ function guestFrame(dt){
     if(g.eatT>0)g.eatT=Math.max(.01,g.eatT-dt);
     else if(!g.leaving)g.patience=Math.max(0,g.patience-dt);
   });
+  G.coils.forEach(function(co){co.t=Math.max(0,co.t-dt);});
+  G.bugs.forEach(function(b){b.ph+=dt*7;});
   var tg=snapTargets;
   G.chefs.forEach(function(c,i){
+    if(c.stunT>0)c.stunT=Math.max(0,c.stunT-dt);
+    if(c.act&&(c.act.kind==='washing'||c.act.kind==='extinguishing'||c.act.kind==='mopping'))
+      c.act.t=(c.act.t||0)+dt;
     var isMe=(i===myChefIdx);
     if(isMe&&(c.path.length||c.chase)){
       /* 自己那隻：照預測路徑以和房主相同的速度走 */
@@ -1428,12 +1973,14 @@ function syncHud(){
   if(!G)return;
   /* 每幀／每包快照都呼叫：值沒變就不碰 DOM，低階手機少一點卡頓 */
   var phase=G.prepT>0?('🥣 備料 '+fmtTime(G.prepT)):'🐱 營業中';
-  var key=G.coins+'|'+G.stars+'|'+fmtTime(G.time)+'|'+G.cleanPlates+'|'+phase;
+  var dn=dirtyPlateCount();
+  var key=G.coins+'|'+G.stars+'|'+fmtTime(G.time)+'|'+G.cleanPlates+'|'+dn+'|'+phase;
   if(key===lastHudKey)return;lastHudKey=key;
   document.getElementById('coins').textContent=G.coins;
   document.getElementById('stars').textContent=G.stars;
   document.getElementById('clock').textContent=fmtTime(G.time);
   document.getElementById('plates').textContent=G.cleanPlates;
+  document.getElementById('dirtyPlates').textContent=dn>0?('（髒 '+dn+'）'):'';
   var ph=document.getElementById('phasePill');
   ph.textContent=phase;
   ph.classList.toggle('open',G.prepT<=0);
@@ -1458,7 +2005,13 @@ function showEnd(){
     '營業額 <b>'+G.coins+' 🪙</b>　好評 <b>'+G.stars+' ⭐</b><br>'+
     '服務了 '+G.served+' 位客人貓咪'+(G.lost?'，'+G.lost+' 位等太久走了':'')+'<br>'+
     (G.caught?'抓到 '+G.caught+' 隻逃單小貓洗碗抵債！':'')+
-    (G.escaped?' 有 '+G.escaped+' 隻逃單小貓跑掉了。':'');
+    (G.escaped?' 有 '+G.escaped+' 隻逃單小貓跑掉了。':'')+
+    ((G.fires||G.sick||G.slips||G.bugsGone)?'<br>'+
+      (G.fires?'🧯 滅了 '+G.fires+' 次火　':'')+
+      (G.sick?'🚑 '+G.sick+' 位客人拉肚子被救護車接走　':'')+
+      (G.bugsGone?'🦟 趕跑 '+G.bugsGone+' 隻蚊子　':'')+
+      (G.slips?'💫 滑倒 '+G.slips+' 次':''):'')+
+    '<br>地圖：'+(MAPS[G.map]?MAPS[G.map].name:'');
   document.getElementById('endOv').hidden=false;
   hint('打烊囉！按「再開一家店」繼續玩');
   coinSnd();
@@ -1538,9 +2091,21 @@ function onPickChange(){
   if(selMode==='online')sendPick('pick');
 }
 function sendPick(type){
-  if(conn&&conn.open)conn.send({type:type,ver:2,fur:myPick.fur,breed:myPick.breed,
-    diff:(onlineRole==='host')?selDiff:undefined});
+  if(conn&&conn.open)conn.send({type:type,ver:3,fur:myPick.fur,breed:myPick.breed,
+    diff:(onlineRole==='host')?selDiff:undefined,
+    map:(onlineRole==='host')?selMap:undefined});
 }
+function setMapUI(){
+  document.querySelectorAll('#mapRow .mapBtn').forEach(function(o){
+    o.classList.toggle('sel',o.dataset.map===selMap);
+  });
+}
+wireOpts('mapRow','map',function(v){
+  if(myReady){setMapUI();return;}
+  if(selMode==='online'&&onlineRole==='guest'){setMapUI();return;}
+  selMap=v;setMapUI();applyMap(selMap);beep(760,.07);
+  if(selMode==='online'&&onlineRole==='host')sendPick('pick');
+});
 function setDiffUI(){
   document.querySelectorAll('#diffRow .opt').forEach(function(o){
     o.classList.toggle('sel',o.dataset.diff===selDiff);
@@ -1568,23 +2133,28 @@ function openSelect(){
     (selMode==='online'&&onlineRole==='guest')?'客人耐心（房主選）':'客人耐心';
   document.getElementById('diffRow').classList.toggle('disabled',
     selMode==='online'&&onlineRole==='guest');
+  document.getElementById('mapLbl').textContent=
+    (selMode==='online'&&onlineRole==='guest')?'選地圖（房主選）':'選地圖';
+  document.getElementById('mapRow').classList.toggle('disabled',
+    selMode==='online'&&onlineRole==='guest');
+  setMapUI();applyMap(selMap);
   var cb=document.getElementById('continueBtn');
   cb.disabled=false;cb.textContent='繼續 ▶';
   document.getElementById('selectStatus').textContent='';
   setDiffUI();renderPickUI();
   showScreen('selectOv');
-  hint(selMode==='online'?'選好貓種和顏色，按右下角「繼續」準備好':'上面選貓種和顏色，下面選難度，右下角按「繼續」');
+  hint(selMode==='online'?'選好貓咪和地圖，按右下角「繼續」準備好':'選貓咪、難度與地圖，右下角按「繼續」');
 }
 function checkBothReady(){
   if(onlineRole!=='host'||!myReady||!peerReady||!peerPick)return;
-  if(conn&&conn.open)conn.send({type:'start',diff:selDiff,
+  if(conn&&conn.open)conn.send({type:'start',diff:selDiff,map:selMap,
     p1:{breed:myPick.breed,fur:myPick.fur},p2:{breed:peerPick.breed,fur:peerPick.fur}});
-  startGame([{breed:myPick.breed,fur:myPick.fur},{breed:peerPick.breed,fur:peerPick.fur}]);
+  startGame([{breed:myPick.breed,fur:myPick.fur},{breed:peerPick.breed,fur:peerPick.fur}],selMap);
 }
 document.getElementById('continueBtn').addEventListener('click',function(){
   beep(880,.1);
   if(selMode==='solo'){
-    startGame([{breed:myPick.breed,fur:myPick.fur}]);
+    startGame([{breed:myPick.breed,fur:myPick.fur}],selMap);
     return;
   }
   myReady=true;
@@ -1625,11 +2195,11 @@ document.getElementById('homeBtn').addEventListener('click',function(){
   hint('點「開始遊玩」開店囉');
 });
 /* 開店：先倒數 3 秒，再開始（前 1 分鐘備料、沒有客人） */
-function startGame(picks){
-  stations.forEach(function(s){if('item' in s)s.item=null;if('prog' in s)s.prog=0;if('burn' in s)s.burn=0;});
+function startGame(picks,mapId){
+  applyMap(mapId||selMap);
   stageTables.forEach(function(t){t.item=null;});
   guestTables.forEach(function(t){t.guest=null;t.dirty=false;});
-  G=newGame(selDiff,picks);
+  G=newGame(selDiff,picks,curMap);
   if(onlineRole)G.sel=myChefIdx;
   snapTargets=null;predHoldUntil=0;lastSnapAt=0;
   showScreen(null);
@@ -1679,7 +2249,7 @@ function drawCover(){
     drawCat(g,c.x,104+Math.abs(Math.sin(now/420+i*1.3))*5,c.fur,
       {breed:c.breed,apron:c.apron,hat:true,scale:1.35,phase:i*2,happy:i===1});
   });
-  drawFood(g,215,158,{type:'plated',ing:'salmon',sea:'oil'},1.3);
+  drawFood(g,215,158,{type:'plated',ing:'shrimp',sea:'oil'},1.3);
   drawFood(g,345,158,{type:'water'},1.3);
 }
 document.getElementById('pauseBtn').addEventListener('click',function(){
@@ -1741,6 +2311,7 @@ function bindConn(c){
       /* 對方選的貓即時顯示在 P1／P2 格子裡 */
       peerPick={breed:msg.breed||'tabby',fur:msg.fur||'#f5a65b'};
       if(onlineRole==='guest'&&msg.diff){selDiff=msg.diff;setDiffUI();}
+      if(onlineRole==='guest'&&msg.map&&MAPS[msg.map]){selMap=msg.map;setMapUI();applyMap(selMap);}
       if(msg.type==='ready'){
         peerReady=true;
         if(myReady)document.getElementById('selectStatus').textContent='兩個人都準備好了，開店！';
@@ -1751,7 +2322,8 @@ function bindConn(c){
     }
     else if(onlineRole==='guest'&&msg.type==='start'){
       selDiff=msg.diff||'easy';
-      startGame([msg.p1,msg.p2]);
+      if(msg.map&&MAPS[msg.map])selMap=msg.map;
+      startGame([msg.p1,msg.p2],selMap);
       onlineStatus('');
     }
     else if(onlineRole==='guest'&&msg.type==='again'){
@@ -1836,7 +2408,7 @@ function hostRoom(retries){
       onlineStatus('朋友加入了！一起選貓咪 🎉');
       selMode='online';
       openSelect();
-      if(conn&&conn.open)conn.send({type:'hello',ver:2});
+      if(conn&&conn.open)conn.send({type:'hello',ver:3});
       sendPick('pick');
     });
   });
@@ -1864,7 +2436,7 @@ function joinRoom(){
       onlineStatus('加入成功！你是 P2，一起選貓咪');
       selMode='online';
       openSelect();
-      if(conn&&conn.open)conn.send({type:'hello',ver:2});
+      if(conn&&conn.open)conn.send({type:'hello',ver:3});
       sendPick('pick');
       /* 控制通道通了才開快照通道：舊版房主會把第二條關掉，不影響加入 */
       if(peer&&onlineRole==='guest')
@@ -1906,23 +2478,30 @@ function sendSnapshot(force){
       var ch=(snapConn&&snapConn.open)?snapConn:conn;
       if(!ch||!ch.open)return;
       if(!force&&snapBuffered(ch)>16384)return; /* 塞車丟舊包，不排隊 */
-      ch.send({type:'snap',v:2,seq:++snapSeq,
+      ch.send({type:'snap',v:3,seq:++snapSeq,map:curMap,
         g:[G.running?1:0,G.paused?1:0,G.over?1:0,
            Math.round(G.time*10)/10,Math.round(G.prepT*10)/10,
            G.coins,G.stars,G.served,G.lost,G.caught,G.escaped,
-           G.cleanPlates,G.dirtyWaiting],
+           G.cleanPlates,G.dirtyWaiting,G.sick,G.fires,G.slips,G.bugsGone],
         chefs:G.chefs.map(function(c){return[Math.round(c.x),Math.round(c.y),c.face,
-          c.moving?1:0,c.hands,actCode(c),c.chase?1:0,c.fur,c.breed,c.col,c.name];}),
+          c.moving?1:0,c.hands,actCode(c),c.chase?1:0,c.fur,c.breed,c.col,c.name,
+          Math.round((c.stunT||0)*100)/100,
+          c.act?Math.round((c.act.t||0)*100)/100:0];}),
         dasher:G.dasher?[Math.round(G.dasher.x),Math.round(G.dasher.y),G.dasher.fur,G.dasher.breed]:null,
         helper:G.helper?[G.helper.fur,G.helper.breed]:null,
         stations:stations.map(function(s){return[s.item||null,
-          Math.round((s.prog||0)*1000)/1000,Math.round((s.burn||0)*1000)/1000];}),
+          Math.round((s.prog||0)*1000)/1000,Math.round((s.burn||0)*1000)/1000,s.fire?1:0];}),
         stage:stageTables.map(function(t){return t.item;}),
         guests:guestTables.map(function(t){var g=t.guest;
           return[t.dirty?1:0,g?[Math.round(g.x),Math.round(g.y),g.fur,g.breed,g.ing,g.sea,
             Math.round(g.patience*10)/10,g.maxPat,g.gotWater?1:0,g.gotFood?1:0,
             Math.round(g.eatT*100)/100,Math.round(g.mood*100)/100,
-            g.leaving?1:0,g.happy?1:0]:null];}),
+            g.leaving?1:0,g.happy?1:0,g.uniform?1:0,g.sick?1:0,g.inAmb?1:0]:null];}),
+        queue:G.queue.map(function(q){return[Math.round(q.x),Math.round(q.y),q.fur,q.breed,q.ing,q.sea];}),
+        bugs:G.bugs.map(function(b){return[Math.round(b.x),Math.round(b.y),b.table,Math.round(b.ph*100)/100];}),
+        coils:G.coils.map(function(co){return[Math.round(co.x),Math.round(co.y),Math.round(co.t*10)/10];}),
+        puddles:G.puddles.map(function(pd){return[Math.round(pd.x),Math.round(pd.y),pd.r];}),
+        amb:G.amb?[Math.round(G.amb.x),G.amb.y,G.amb.table]:null,
         floaters:G.floaters.map(function(f){return[Math.round(f.x),Math.round(f.y),f.txt,f.col,
           Math.round(f.t*100)/100];}),
         toastSeq:toastSeq,toastMsg:lastToast});
@@ -1955,20 +2534,25 @@ function applySnapshot(msg){
 function applyCompactSnapshot(msg){
   if(msg.seq!=null&&msg.seq<=lastSnapSeq)return; /* 不等順序通道：舊包晚到直接丟 */
   var now=performance.now(),wasOver=G&&G.over;
+  if(msg.map&&msg.map!==curMap)applyMap(msg.map);
   if(!G||!G.chefs||G.chefs.length!==msg.chefs.length)
-    G=newGame(selDiff,msg.chefs.map(function(c){return{fur:c[7],breed:c[8]};}));
+    G=newGame(selDiff,msg.chefs.map(function(c){return{fur:c[7],breed:c[8]};}),curMap);
+  G.map=curMap;
   var prev=snapTargets||{chefs:[],guests:[],dasher:null};
   var tg={chefs:[],guests:[],dasher:null};
   var g=msg.g;
   G.running=!!g[0];G.paused=!!g[1];G.over=!!g[2];G.time=g[3];G.prepT=g[4];
   G.coins=g[5];G.stars=g[6];G.served=g[7];G.lost=g[8];G.caught=g[9];
-  G.escaped=g[10];G.cleanPlates=g[11];G.dirtyWaiting=g[12];G.sel=myChefIdx;
+  G.escaped=g[10];G.cleanPlates=g[11];G.dirtyWaiting=g[12];
+  G.sick=g[13]||0;G.fires=g[14]||0;G.slips=g[15]||0;G.bugsGone=g[16]||0;G.sel=myChefIdx;
   msg.chefs.forEach(function(a,i){
     var c=G.chefs[i];
     tg.chefs[i]=makeTarget(prev.chefs[i],a[0],a[1],now);
     /* 位置不直接跳過去，留給 guestFrame 補間；其餘狀態立刻更新 */
     c.face=a[2];c.hands=a[4];c.fur=a[7];c.breed=a[8];c.col=a[9];c.name=a[10];
+    c.stunT=a[11]||0;
     var act=parseAct(a[5]),snapChase=!!a[6];
+    if(act)act.t=a[12]||0;
     if(i===myChefIdx){
       if(act&&(act.kind==='chopping'||act.kind==='washing')){
         c.path=[];c.act=act;c.chase=false; /* 房主那邊已經在切／洗了，跟上 */
@@ -1991,6 +2575,7 @@ function applyCompactSnapshot(msg){
     gu.fur=b[2];gu.breed=b[3];gu.ing=b[4];gu.sea=b[5];gu.patience=b[6];
     gu.maxPat=b[7];gu.gotWater=!!b[8];gu.gotFood=!!b[9];gu.eatT=b[10];
     gu.mood=b[11];gu.leaving=!!b[12];gu.happy=!!b[13];
+    gu.uniform=!!b[14];gu.sick=!!b[15];gu.inAmb=!!b[16];
   });
   if(msg.dasher){
     tg.dasher=makeTarget(G.dasher?prev.dasher:null,msg.dasher[0],msg.dasher[1],now);
@@ -1999,10 +2584,17 @@ function applyCompactSnapshot(msg){
   }else G.dasher=null;
   G.helper=msg.helper?{fur:msg.helper[0],breed:msg.helper[1],t:0,washT:0}:null;
   msg.stations.forEach(function(s,i){
+    if(!stations[i])return;
     if('item' in stations[i])stations[i].item=s[0];
     if('prog' in stations[i])stations[i].prog=s[1];
     if('burn' in stations[i])stations[i].burn=s[2];
+    if('fire' in stations[i])stations[i].fire=!!s[3];
   });
+  G.queue=(msg.queue||[]).map(function(q){return{x:q[0],y:q[1],fur:q[2],breed:q[3],ing:q[4],sea:q[5],uniform:true};});
+  G.bugs=(msg.bugs||[]).map(function(b){return{x:b[0],y:b[1],table:b[2],ph:b[3]||0};});
+  G.coils=(msg.coils||[]).map(function(co){return{x:co[0],y:co[1],t:co[2]};});
+  G.puddles=(msg.puddles||[]).map(function(pd){return{x:pd[0],y:pd[1],r:pd[2],by:-1,age:9};});
+  G.amb=msg.amb?{x:msg.amb[0],y:msg.amb[1],table:msg.amb[2],phase:'in',t:0}:null;
   msg.stage.forEach(function(it,i){stageTables[i].item=it;});
   G.floaters=(msg.floaters||[]).map(function(f){
     return{x:f[0],y:f[1],txt:f[2],col:f[3],t:f[4]};});
@@ -2020,6 +2612,8 @@ function applyLegacySnapshot(msg){
   var prev=snapTargets||{chefs:[],guests:[],dasher:null};
   var tg={chefs:[],guests:[],dasher:null};
   G=msg.G;
+  if(G.map&&G.map!==curMap)applyMap(G.map);
+  G.queue=G.queue||[];G.bugs=G.bugs||[];G.coils=G.coils||[];G.puddles=G.puddles||[];
   G.sel=myChefIdx;
   G.particles=disp.particles;
   G.chefs.forEach(function(c,i){
@@ -2072,9 +2666,9 @@ window.addEventListener('orientationchange',queueFit);
 if(window.ResizeObserver)new ResizeObserver(queueFit).observe(wrapEl);
 fitCanvas();
 
-drawBackground();
+applyMap('classic');
 /* 封面後面的餐廳預覽 */
-G=newGame('easy',[{breed:'tabby',fur:'#f5a65b'}]);G.running=false;syncHud();syncChefBtn();
+G=newGame('easy',[{breed:'tabby',fur:'#f5a65b'}],'classic');G.running=false;syncHud();syncChefBtn();
 renderPickUI();drawCover();
 /* 網站版邀請連結：網址帶著房號（?room=ABC12 或 #room=ABC12）時，
    朋友點開連結就直接進線上畫面、自動填好房號並加入，不用再打字。 */
