@@ -34,23 +34,22 @@
       transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
   }
   /* ---- compact HUD ---- */
-  #hud{width:min(1440px,100%);display:flex;align-items:center;gap:6px;padding:5px 8px;flex-wrap:wrap}
-  .pill{background:#0f2f2b;border:1px solid #2b6a61;border-radius:999px;padding:3px 12px;font-size:17.5px;font-weight:700;line-height:1.5;white-space:nowrap}
+  /* 資訊列只佔一排（不換行）：手機橫屏時才不會變兩排把遊戲畫面擠小 */
+  #hud{width:min(1440px,100%);display:flex;align-items:center;gap:5px;padding:4px 6px;flex-wrap:nowrap}
+  .pill{background:#0f2f2b;border:1px solid #2b6a61;border-radius:999px;padding:2px 10px;font-size:16.5px;font-weight:700;line-height:1.4;white-space:nowrap;flex:none}
   #phasePill{background:#7a4a21;border-color:#c98d5f}
   #phasePill.open{background:#0f2f2b;border-color:#2b6a61}
   .pill b{color:#ffd166}
-  #hud .sp{flex:1}
-  .hbtn{background:#0f2f2b;color:#fff7ea;border:1px solid #2b6a61;border-radius:999px;padding:4px 13px;font-size:16px;font-weight:700;cursor:pointer;min-height:32px}
+  #hud .sp{flex:1;min-width:0}
+  .hbtn{background:#0f2f2b;color:#fff7ea;border:1px solid #2b6a61;border-radius:999px;padding:3px 11px;font-size:15.5px;font-weight:700;cursor:pointer;min-height:30px;white-space:nowrap;flex:none;font-family:inherit}
   .hbtn:active{background:#2b6a61}
   .hbtn.confirm{background:#e56b8c;border-color:#ffd3e2;color:#fff}
-  /* 回遊戲介面：浮在遊戲畫面左上角，不擠上方工具列（手機橫屏工具列才不會變兩排壓小畫面） */
-  #menuBtn{position:absolute;left:max(8px,env(safe-area-inset-left,0px));top:8px;z-index:6;
-    background:rgba(15,47,43,.88)}
-  #menuBtn.confirm{background:#e56b8c}
+  /* 回遊戲介面放在資訊列最左邊，不再浮在遊戲畫面上擋客人 */
+  #chefBtn{max-width:196px;overflow:hidden;text-overflow:ellipsis}
   /* ---- stage ---- */
   #wrap{position:relative;width:min(1440px,100%);flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
   canvas{display:block;max-width:100%;max-height:100%;aspect-ratio:16/9;background:#f3e2c2;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-  #hint{width:min(1440px,100%);padding:3px 12px;font-size:16.5px;font-weight:600;text-align:center;color:#ffe9bd;min-height:26px}
+  #hint{width:min(1440px,100%);padding:2px 12px;font-size:16.5px;font-weight:600;text-align:center;color:#ffe9bd;min-height:25px}
   /* ---- 線上房號 ---- */
   .codeInput{font-size:22px;font-weight:900;letter-spacing:4px;text-align:center;text-transform:uppercase;width:170px;
     padding:8px 6px;border:2px solid #b9d8c2;border-radius:12px;color:#2f5d3a;background:#fff}
@@ -87,7 +86,11 @@
     .row .lbl{width:auto;letter-spacing:1px}
     .opt{min-height:34px;padding:4px 13px;font-size:14.5px}
     .big{font-size:17px;padding:8px 36px;min-height:42px;margin-top:8px}
-    #hint{min-height:28px;padding:3px 12px;font-size:14.5px}
+    #hint{min-height:24px;padding:2px 10px;font-size:14.5px}
+    #hud{gap:4px;padding:3px 5px}
+    .pill{font-size:14.5px;padding:1px 8px}
+    .hbtn{font-size:14px;padding:2px 9px;min-height:27px}
+    #chefBtn{max-width:138px}
     #roomCode{font-size:26px}
   }
   /* ================= 遊戲介面：封面 → 模式 → 選貓 → 倒數 ================= */
@@ -197,11 +200,12 @@
 <body>
 <div id="app">
 <div id="hud">
+  <button class="hbtn" id="menuBtn" type="button">🏠 回介面</button>
   <span class="pill">🪙 <b id="coins">0</b></span>
   <span class="pill">⭐ <b id="stars">0</b></span>
   <span class="pill">⏰ <b id="clock">4:00</b></span>
   <span class="pill" id="phasePill">🥣 備料時間</span>
-  <span class="pill">🍽 可用盤子 <b id="plates">6</b> <span id="dirtyPlates" style="color:#ffb7c9"></span></span>
+  <span class="pill">🍽 盤子 <b id="plates">6</b> <span id="dirtyPlates" style="color:#ffb7c9"></span></span>
   <span class="sp"></span>
   <button class="hbtn" id="chefBtn" type="button">🐱 我的貓咪</button>
   <button class="hbtn" id="soundBtn" type="button">🔊</button>
@@ -209,7 +213,6 @@
 </div>
 <div id="wrap">
   <canvas id="game" width="1280" height="720" aria-label="貓咪餐廳遊戲畫面"></canvas>
-  <button class="hbtn" id="menuBtn" type="button">🏠 回遊戲介面</button>
   <div id="toast"></div>
 
   <!-- ① 遊戲封面 -->
@@ -295,7 +298,7 @@
       </div>
       <div class="row" id="mapRow"><span class="lbl" id="mapLbl">選地圖</span>
         <button class="mapBtn sel" data-map="classic" type="button"><div class="mt">🐱 經典餐廳</div><div class="md">小心逃單小貓</div></button>
-        <button class="mapBtn" data-map="school" type="button"><div class="mt">🏫 學校飯堂</div><div class="md">學生排隊・菜色多・不逃單</div></button>
+        <button class="mapBtn" data-map="school" type="button"><div class="mt">🏫 學校飯堂</div><div class="md">學生制服・菜色多・不逃單</div></button>
         <button class="mapBtn" data-map="outdoor" type="button"><div class="mt">🌳 戶外餐廳</div><div class="md">蚊子來了要用蚊香</div></button>
         <button class="mapBtn" data-map="water" type="button"><div class="mt">⛵ 水上餐廳</div><div class="md">搖搖晃晃・漏湯汁要拖地</div></button>
       </div>
@@ -346,7 +349,7 @@ var SEA={oil:{name:'魚油',col:'#f4c542'},catnip:{name:'貓草粉',col:'#7bc47f
 /* 四張地圖，各有特色 */
 var MAPS={
   classic:{name:'經典貓咪餐廳',ings:['chicken','salmon','shrimp'],seas:['oil','catnip','cheese'],dasher:true},
-  school:{name:'學校飯堂',ings:['chicken','salmon','shrimp','beef','egg'],seas:['oil','catnip','cheese','pepper'],dasher:false,queue:true,uniform:true},
+  school:{name:'學校飯堂',ings:['chicken','salmon','shrimp','beef','egg'],seas:['oil','catnip','cheese','pepper'],dasher:false,uniform:true},
   outdoor:{name:'戶外餐廳',ings:['chicken','salmon','shrimp'],seas:['oil','catnip','cheese'],dasher:true,bugs:true},
   water:{name:'水上餐廳',ings:['chicken','salmon','shrimp'],seas:['oil','catnip','cheese'],dasher:true,water:true}
 };
@@ -570,11 +573,6 @@ function spawnGuest(){
     patience:G.diff.patience,maxPat:G.diff.patience,gotWater:false,gotFood:false,eatT:0,mood:0,
     x:DOOR.x,y:DOOR.y,leaving:false,happy:false,pendingPay:0,pendingStar:0,
     uniform:!!cfg.uniform,sick:false,inAmb:false};
-  if(cfg.queue){
-    if(G.queue.length>=5)return;
-    g.x=DOOR.x;g.y=70;
-    G.queue.push(g);meow();updateHint();return;
-  }
   var free=guestTables.filter(function(t){return !t.guest&&!t.dirty;});
   if(!free.length)return;
   var t=free[Math.floor(Math.random()*free.length)];
@@ -868,16 +866,8 @@ function update(dt){
     /* 之後客人陸陸續續進來 */
     G.spawnT-=dt;
     if(G.spawnT<=0){spawnGuest();
-      G.spawnT=G.diff.spawn*(mapCfg().queue?0.5:1)*(0.8+Math.random()*0.6);}
-  }
-  /* 學校飯堂：學生穿制服排隊，有空桌才依序入座 */
-  if(G.queue.length){
-    var freeT=guestTables.filter(function(t){return !t.guest&&!t.dirty;})[0];
-    if(freeT&&G.prepT<=0){freeT.guest=G.queue.shift();updateHint();}
-    G.queue.forEach(function(g,i){
-      var qx=1112-i*88,qy=72,dx=qx-g.x,dy=qy-g.y,L=Math.hypot(dx,dy);
-      if(L>4){var sp=Math.min(L,200*dt);g.x+=dx/L*sp;g.y+=dy/L*sp;}
-    });
+      /* 學校飯堂不再排隊擋住訂單：學生有空桌就直接入座，來客間隔短一點保持熱鬧 */
+      G.spawnT=G.diff.spawn*(curMap==='school'?0.45:1)*(0.8+Math.random()*0.6);}
   }
   guestTables.forEach(function(t){
     var g=t.guest;if(!g)return;
@@ -1117,7 +1107,7 @@ function drawBackground(){
   var dineCol=map==='school'?'#dff0ff':map==='outdoor'?'#bfe8ff':map==='water'?'#7ec8e8':'#ffe3ec';
   var dineStripe=map==='school'?'#c4e2fa':map==='outdoor'?'#a5dcff':map==='water'?'#63b6dd':'#ffd3e2';
   var titleCol=map==='school'?'#2f6da8':map==='outdoor'?'#2f7d4f':map==='water'?'#ffffff':'#c96f8e';
-  var title=map==='school'?'🏫 學 校 飯 堂（學生排隊中）':map==='outdoor'?'🌳 戶 外 餐 廳（小心蚊子）':
+  var title=map==='school'?'🏫 學 校 飯 堂':map==='outdoor'?'🌳 戶 外 餐 廳（小心蚊子）':
             map==='water'?'⛵ 水 上 餐 廳（搖搖晃晃）':'🐾 客 人 用 餐 區 🐾';
   /* 用餐區 */
   g.fillStyle=dineCol;g.fillRect(0,0,W,262);
@@ -1150,9 +1140,9 @@ function drawBackground(){
     /* 黑板菜單＋窗戶 */
     g.fillStyle='#2f5d4a';rr(g,36,26,300,104,10);g.fill();
     g.strokeStyle='#a9714b';g.lineWidth=6;rr(g,36,26,300,104,10);g.stroke();
-    g.fillStyle='#eafff2';g.font='800 21px "PingFang TC",sans-serif';g.textAlign='center';
+    g.fillStyle='#eafff2';g.font='800 23px "PingFang TC",sans-serif';g.textAlign='center';
     g.fillText('今日菜單',186,58);
-    g.font='700 18px "PingFang TC",sans-serif';
+    g.font='700 20px "PingFang TC",sans-serif';
     g.fillText('雞肉・鮭魚・鮮蝦',186,86);
     g.fillText('牛肉・雞蛋 都有喔',186,112);
     g.fillStyle='#bfe8ff';rr(g,950,22,250,74,10);g.fill();
@@ -1169,8 +1159,8 @@ function drawBackground(){
   /* 櫃檯 */
   g.fillStyle='#a9714b';g.fillRect(0,238,W,30);
   g.fillStyle='#c98d5f';g.fillRect(0,238,W,10);
-  g.fillStyle='#fff3e0';g.font='800 18px "PingFang TC",sans-serif';
-  g.fillText('出 餐 櫃 檯（點客人就能送餐）',640,259);
+  g.fillStyle='#fff3e0';g.font='800 20px "PingFang TC",sans-serif';
+  g.fillText('出 餐 櫃 檯（點客人就能送餐）',640,260);
   /* 廚房地板 */
   var floorCol=map==='school'?'#e8f4e3':map==='outdoor'?'#f2dfae':map==='water'?'#e8d3ae':'#f7e8c9';
   var floorAlt=map==='school'?'#d3ead0':map==='outdoor'?'#e6cf94':map==='water'?'#dcc096':'#efdcae';
@@ -1179,18 +1169,18 @@ function drawBackground(){
   for(var i=0;i<W/64;i++)for(var j=0;j<8;j++)if((i+j)%2===0)g.fillRect(i*64,268+j*64,64,64);
   if(map==='water'){g.strokeStyle='rgba(120,84,44,.5)';g.lineWidth=3;
     for(var bx=0;bx<W;bx+=128){g.beginPath();g.moveTo(bx,268);g.lineTo(bx,H);g.stroke();}}
-  g.fillStyle='#8a6a3f';g.font='900 20px "PingFang TC",sans-serif';
-  g.fillText('切菜區',262,614);g.fillText('煮飯區',615,614);g.fillText('洗碗 · 盤子 · 水',1010,614);
-  g.fillStyle='#ffe9bd';g.font='900 18px "PingFang TC",sans-serif';
-  g.fillText('食材區',51,259);g.fillText('調味區',1229,259);
+  g.fillStyle='#8a6a3f';g.font='900 24px "PingFang TC",sans-serif';
+  g.fillText('切菜區',262,616);g.fillText('煮飯區',615,616);g.fillText('洗碗 · 盤子 · 水',1010,616);
+  g.fillStyle='#ffe9bd';g.font='900 21px "PingFang TC",sans-serif';
+  g.fillText('食材區',51,260);g.fillText('調味區',1229,260);
   /* 備餐桌（5 張空桌） */
   stageTables.forEach(function(tb,i){
     g.fillStyle='rgba(0,0,0,.10)';rr(g,tb.x+4,tb.y+8,tb.w,tb.h,12);g.fill();
     g.fillStyle='#fffdf6';rr(g,tb.x,tb.y,tb.w,tb.h,12);g.fill();
     g.strokeStyle='#d9b98a';g.lineWidth=3;rr(g,tb.x,tb.y,tb.w,tb.h,12);g.stroke();
     g.strokeStyle='#f0dfc0';g.lineWidth=2;rr(g,tb.x+9,tb.y+9,tb.w-18,tb.h-18,9);g.stroke();
-    g.fillStyle='#8a6a3f';g.font='900 18px "PingFang TC",sans-serif';
-    g.fillText('備餐桌 '+(i+1),tb.x+tb.w/2,tb.y+tb.h+21);
+    g.fillStyle='#8a6a3f';g.font='900 21px "PingFang TC",sans-serif';
+    g.fillText('備餐桌 '+(i+1),tb.x+tb.w/2,tb.y+tb.h+23);
   });
   /* 客人桌 */
   guestTables.forEach(function(t){
@@ -1225,12 +1215,15 @@ function drawBackground(){
     rr(g,s.x,s.y,s.w,s.h,10);g.fill();
     g.strokeStyle='rgba(90,60,30,.35)';g.lineWidth=2;rr(g,s.x,s.y,s.w,s.h,10);g.stroke();
     g.fillStyle='#4a3421';g.textAlign='center';
+    g.strokeStyle='rgba(255,248,236,.92)';g.lineWidth=5;g.lineJoin='round';
     if(s.compact){
-      g.font='900 16px "PingFang TC",sans-serif';
-      g.fillText(s.label,s.x+s.w/2,s.y+s.h-5);
-    }else{
       g.font='900 19px "PingFang TC",sans-serif';
-      var ly=(s.y>600)?s.y+s.h+20:s.y+s.h+19;
+      g.strokeText(s.label,s.x+s.w/2,s.y+s.h-4);
+      g.fillText(s.label,s.x+s.w/2,s.y+s.h-4);
+    }else{
+      g.font='900 24px "PingFang TC",sans-serif';
+      var ly=(s.y>600)?s.y+s.h+22:s.y+s.h+21;
+      g.strokeText(s.label,s.x+s.w/2,ly);
       g.fillText(s.label,s.x+s.w/2,ly);
     }
   });
@@ -1379,10 +1372,10 @@ function shortFoodName(it){
 }
 /* 食物名字小牌：白底大字，拿著/放著什麼一眼看清 */
 function foodLabel(g,x,y,txt,accent){
-  g.font='900 17.5px "PingFang TC",sans-serif';
-  var w=g.measureText(txt).width+20;
-  g.fillStyle='rgba(255,255,255,.95)';rr(g,x-w/2,y-14,w,28,14);g.fill();
-  g.strokeStyle=accent||'#d9b98a';g.lineWidth=2.5;rr(g,x-w/2,y-14,w,28,14);g.stroke();
+  g.font='900 19.5px "PingFang TC",sans-serif';
+  var w=g.measureText(txt).width+22;
+  g.fillStyle='rgba(255,255,255,.95)';rr(g,x-w/2,y-16,w,32,16);g.fill();
+  g.strokeStyle=accent||'#d9b98a';g.lineWidth=2.5;rr(g,x-w/2,y-16,w,32,16);g.stroke();
   g.fillStyle='#5b3a22';g.textAlign='center';g.textBaseline='middle';
   g.fillText(txt,x,y+1);g.textBaseline='alphabetic';
 }
@@ -1709,7 +1702,7 @@ function draw(){
     if(tb.item){drawFood(g,tb.x+tb.w/2,tb.y+tb.h/2-2,tb.item,1.15);
       foodLabel(g,tb.x+tb.w/2,tb.y+tb.h+36,shortFoodName(tb.item),
         tb.item.ing?ING[tb.item.ing].dark:'#d9b98a');}
-    else{g.fillStyle='#cbb489';g.font='800 18px "PingFang TC",sans-serif';g.textAlign='center';
+    else{g.fillStyle='#cbb489';g.font='800 20px "PingFang TC",sans-serif';g.textAlign='center';
       g.fillText('（空桌）',tb.x+tb.w/2,tb.y+tb.h/2+5);}
   });
   if(!G)return;
@@ -1729,33 +1722,20 @@ function draw(){
     else if(!gu.leaving&&Math.hypot(gu.x-t.x,gu.y-t.y)<60){
       /* 訂單泡泡 */
       var bx=t.x,by=t.y-108;
-      g.fillStyle='rgba(255,255,255,.96)';rr(g,bx-98,by-36,196,68,15);g.fill();
-      g.strokeStyle='#e8b4c8';g.lineWidth=2.5;rr(g,bx-98,by-36,196,68,15);g.stroke();
-      g.beginPath();g.moveTo(bx-8,by+32);g.lineTo(bx+8,by+32);g.lineTo(bx,by+44);g.closePath();
+      g.fillStyle='rgba(255,255,255,.96)';rr(g,bx-106,by-38,212,72,16);g.fill();
+      g.strokeStyle='#e8b4c8';g.lineWidth=2.5;rr(g,bx-106,by-38,212,72,16);g.stroke();
+      g.beginPath();g.moveTo(bx-8,by+34);g.lineTo(bx+8,by+34);g.lineTo(bx,by+46);g.closePath();
       g.fillStyle='rgba(255,255,255,.96)';g.fill();
-      drawFood(g,bx-62,by-4,{type:'plated',ing:gu.ing,sea:gu.sea},1.0);
-      g.fillStyle=gu.gotFood?'#4d9e57':'#5b4632';g.font='900 19px "PingFang TC",sans-serif';g.textAlign='center';
-      g.fillText((gu.gotFood?'✓ ':'')+ING[gu.ing].name+'＋'+SEA[gu.sea].name,bx+24,by-7);
-      g.fillStyle=gu.gotWater?'#4d9e57':'#2f7fb8';g.font='900 19px "PingFang TC",sans-serif';
-      g.fillText(gu.gotWater?'✓ 水送到了':'💧 還要一杯水',bx+24,by+20);
+      drawFood(g,bx-66,by-4,{type:'plated',ing:gu.ing,sea:gu.sea},1.05);
+      g.fillStyle=gu.gotFood?'#4d9e57':'#5b4632';g.font='900 21px "PingFang TC",sans-serif';g.textAlign='center';
+      g.fillText((gu.gotFood?'✓ ':'')+ING[gu.ing].name+'＋'+SEA[gu.sea].name,bx+27,by-8);
+      g.fillStyle=gu.gotWater?'#4d9e57':'#2f7fb8';g.font='900 21px "PingFang TC",sans-serif';
+      g.fillText(gu.gotWater?'✓ 水送到了':'💧 還要一杯水',bx+27,by+21);
       var frac=Math.max(0,gu.patience/gu.maxPat);
-      progressBar(g,bx,by+48,150,frac,frac>.5?'#7bc47f':frac>.25?'#ffb347':'#ff7b6b');
-      if(gu.mood>0){g.font='26px sans-serif';g.fillText('❓',bx+86,by-26);}
+      progressBar(g,bx,by+51,158,frac,frac>.5?'#7bc47f':frac>.25?'#ffb347':'#ff7b6b');
+      if(gu.mood>0){g.font='26px sans-serif';g.fillText('❓',bx+92,by-28);}
     }
   });
-  /* 學校飯堂排隊的學生 */
-  if(G.queue.length){
-    g.fillStyle='rgba(255,255,255,.9)';rr(g,742,14,452,34,17);g.fill();
-    g.strokeStyle='#8fb8d8';g.lineWidth=2.5;rr(g,742,14,452,34,17);g.stroke();
-    g.fillStyle='#2f6da8';g.font='900 18px "PingFang TC",sans-serif';g.textAlign='center';
-    g.fillText('🎒 學生排隊等座位（不會逃單）',968,37);
-    G.queue.forEach(function(q,i){
-      drawCat(g,q.x,q.y,q.fur,{breed:q.breed,uniform:true,scale:.8,phase:i*1.9,
-        bob:Math.abs(Math.sin(now/300+i))*2});
-      if(i===0){g.fillStyle='#2f6da8';g.font='900 15px "PingFang TC",sans-serif';
-        g.fillText('下一個',q.x,q.y-58);}
-    });
-  }
   /* 地上的湯汁 */
   G.puddles.forEach(function(pd){
     g.fillStyle='rgba(214,140,60,.55)';
@@ -1994,7 +1974,7 @@ function syncChefBtn(){
   var label='🐱 我的貓咪';
   if(G&&G.chefs.length){
     var me=G.chefs[onlineRole?myChefIdx:0];
-    label='🐱 '+(onlineRole?('P'+(myChefIdx+1)+' · '):'')+pickLabel(me);
+    label='🐱 '+(onlineRole?('P'+(myChefIdx+1)+' '):'')+pickLabel(me);
   }
   if(label!==lastChefBtn){lastChefBtn=label;document.getElementById('chefBtn').textContent=label;}
 }
@@ -2265,7 +2245,7 @@ function disarmMenuBtn(){
   if(menuArmTimer)clearTimeout(menuArmTimer);
   menuArmTimer=null;
   var b=document.getElementById('menuBtn');
-  b.textContent='🏠 回遊戲介面';b.classList.remove('confirm');
+  b.textContent='🏠 回介面';b.classList.remove('confirm');
 }
 function returnToMenu(msg){
   disarmMenuBtn();cancelCountdown();
