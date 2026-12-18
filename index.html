@@ -107,7 +107,7 @@
   .coverCard{background:transparent;box-shadow:none;color:#5b3421;max-width:760px;overflow:visible}
   .coverCard h1{font-size:64px;margin:0;letter-spacing:4px;color:#e56b8c;
     text-shadow:0 3px 0 #fff,0 7px 0 rgba(217,93,132,.35)}
-  .coverCard .sub{font-size:17px;font-weight:800;color:#8a5a3b;margin:2px 0 0}
+  .verTag{position:absolute;left:10px;bottom:8px;font-size:12px;font-weight:800;color:rgba(255,255,255,.75);pointer-events:none}
   #coverCv{display:block;margin:2px auto 0;max-width:100%}
   .playBtn{font-size:27px;padding:15px 72px;min-height:64px;margin-top:4px}
   .wideCard{max-width:min(880px,97%)}
@@ -175,7 +175,6 @@
   @media (prefers-reduced-motion:reduce){#countNum.pop{animation:none}}
   @media (max-height:520px), (orientation:portrait) and (max-width:900px){
     .coverCard h1{font-size:44px}
-    .coverCard .sub{font-size:14px}
     #coverCv{height:118px;width:auto}
     .playBtn{font-size:21px;padding:10px 52px;min-height:50px}
     .modeBtn{padding:10px 10px 8px}
@@ -225,10 +224,10 @@
   <div class="overlay screen" id="coverOv">
     <div class="card coverCard">
       <h1>🐱 貓咪餐廳</h1>
-      <p class="sub">點哪裡，貓咪廚師就走到哪裡 · 把手機橫著拿就能玩（v7）</p>
       <canvas id="coverCv" width="560" height="190" aria-label="貓咪廚師們"></canvas>
       <button class="big playBtn" id="playBtn" type="button">▶ 開始遊玩</button>
     </div>
+    <div class="verTag">v8</div>
   </div>
 
   <!-- ② 選模式 -->
@@ -238,11 +237,9 @@
       <div class="modeBtns">
         <button class="modeBtn" id="soloBtn" type="button">
           <div class="ic">🐱</div><div class="t">單機模式</div>
-          <div class="d">自己一位貓咪廚師<br>選好貓咪和難度就開店</div>
         </button>
         <button class="modeBtn" id="onlineBtn" type="button">
           <div class="ic">🌐</div><div class="t">線上模式</div>
-          <div class="d">iPhone、安卓、電腦都能玩<br>輸入房號就能一起煮</div>
         </button>
       </div>
       <div class="footRow"><button class="backBtn" id="backToCover" type="button">← 回封面</button><span class="sp"></span></div>
@@ -592,6 +589,7 @@ function spawnGuest(){
     ing:cfg.ings[Math.floor(Math.random()*cfg.ings.length)],
     sea:cfg.seas[Math.floor(Math.random()*cfg.seas.length)],
     patience:G.diff.patience,maxPat:G.diff.patience,gotWater:false,gotFood:false,eatT:0,mood:0,
+    waterCd:0,waterStreak:0,sootheT:0,
     x:DOOR.x,y:DOOR.y,leaving:false,happy:false,pendingPay:0,pendingStar:0,
     uniform:!!cfg.uniform,sick:false,inAmb:false};
   var free=guestTables.filter(function(t){return !t.guest&&!t.dirty;});
@@ -605,6 +603,26 @@ function dirtyPlateCount(){
   if(G)G.chefs.forEach(function(c){if(c.hands&&c.hands.type==='dirty')n++;});
   stageTables.forEach(function(t){if(t.item&&t.item.type==='dirty')n++;});
   return n;
+}
+/* v8 喝水安撫：不管菜上了沒，客人喝到水就回耐心，之後照常緩慢衰減。
+   第一次回上限 30%；12 秒冷卻內連續再送，每次效果減半（15%→7.5%…），
+   冷卻結束才恢復全額，避免無限送水拖時間。回傳實際增加量（不超過上限）。 */
+function sootheGuest(t){
+  var g=t.guest;
+  if(g.waterCd>0)g.waterStreak=(g.waterStreak||0)+1;else g.waterStreak=0;
+  var gain=g.maxPat*0.30*Math.pow(0.5,g.waterStreak);
+  var before=g.patience;
+  g.patience=Math.min(g.maxPat,g.patience+gain);
+  gain=g.patience-before;
+  g.waterCd=12;g.sootheT=1.8;g.mood=0;
+  if(g.eatT>0){ /* 吃飯中被安撫：小費/星星跟著變好，只升不降 */
+    var frac=g.patience/g.maxPat;
+    g.pendingPay=Math.max(g.pendingPay||0,60+Math.round(50*frac));
+    g.pendingStar=Math.max(g.pendingStar||0,frac>.55?3:(frac>.28?2:1));
+  }
+  floater(t.x,t.y-118,gain>=1?('💗 耐心 +'+Math.round(gain)):'💗 好滿足','#ff8fab');
+  burst(t.x,t.y-70,'#8fd8ff',8);burst(t.x,t.y-70,'#ffb7c9',6);
+  return gain;
 }
 /* 主菜＋水都送到：客人先開吃，吃完才付錢（所以逃單只會發生在真的吃過的客人身上） */
 function guestDone(t){
@@ -727,12 +745,21 @@ function arrive(c){
     }
     if(!g){toast('這桌還沒有客人');return;}
     if(g.sick){toast('客人拉肚子了，救護人員馬上就來');return;}
-    if(g.eatT>0){toast('客人正在吃，等等再收盤子');return;}
     if(h&&h.type==='water'){
-      if(g.gotWater){toast('這位客人已經有水了');return;}
-      g.gotWater=true;c.hands=null;floater(t.x,t.y-80,'💧 謝謝','#8fd8ff');beep(1040,.15);
-      if(g.gotFood)guestDone(t);else toast('水送到了！再送主菜');updateHint();
+      /* 菜還沒上、菜上了、正在吃都可以送水安撫；耐心幾乎滿又不是訂單需要的水，
+         就先不消耗這杯，免得浪費 */
+      if(g.gotWater&&g.patience>=g.maxPat*0.98){
+        toast('💗 這位客人耐心滿滿、很滿足，先不用水');return;}
+      var firstWater=!g.gotWater;
+      g.gotWater=true;c.hands=null;beep(1040,.15);
+      sootheGuest(t);
+      if(firstWater&&g.gotFood)guestDone(t);
+      else if(g.eatT>0)toast('💧 客人喝了水，被安撫了，耐心增加了');
+      else if(firstWater)toast('💧 水送到了，客人被安撫了！再送主菜');
+      else toast('💧 又喝了一口水，耐心增加了（短時間連送效果會變小）');
+      updateHint();return;
     }
+    if(g.eatT>0){toast('客人正在吃，等等再收盤子');return;}
     else if(h&&h.type==='plated'&&h.burnt){
       /* 燒焦的給客人吃：拉肚子，救護人員來接走 */
       c.hands=null;g.sick=true;g.gotFood=true;G.sick++;G.lost++;
@@ -764,7 +791,7 @@ function updateHint(){
   else if(h.type==='chopped')msg=ING[h.ing].name+'絲切好了：點灶台煮';
   else if(h.type==='cooked')msg=h.burnt?'燒焦了！點垃圾桶丟掉重做，別給客人吃':('煮好了！可以點備餐桌先放著，或點盤子裝盤'+(h.sea?'':'、點右邊調味'));
   else if(h.type==='plated')msg=h.sea?'裝盤調味都好了：點客人出餐！':'已裝盤：點右邊加調味，再點客人出餐';
-  else if(h.type==='water')msg='拿著水：點客人送水';
+  else if(h.type==='water')msg='拿著水：點客人送水，喝水會回耐心、安撫牠（菜還沒上也可以）';
   else if(h.type==='dirty')msg='拿著髒盤子：點洗碗槽';
   else if(h.type==='plate')msg='拿著空盤子：點放著煮好菜的備餐桌就能裝盤';
   else if(h.type==='coil')msg='拿著蚊香：點客人桌，放在客人附近趕蚊子（1 分鐘）';
@@ -926,6 +953,8 @@ function update(dt){
       g.x+=dx/L*190*dt;g.y+=dy/L*190*dt;
     }
     if(g.mood>0)g.mood-=dt;
+    if(g.sootheT>0)g.sootheT=Math.max(0,g.sootheT-dt);
+    if(g.waterCd>0){g.waterCd=Math.max(0,g.waterCd-dt);if(g.waterCd<=0)g.waterStreak=0;}
     if(g.sick){ /* 拉肚子：等救護人員，不扣耐心 */ }
     else if(g.eatT>0){g.eatT-=dt;
       if(g.eatT<=0){
@@ -1843,6 +1872,9 @@ function draw(){
       g.fillText('🤢',gu.x+34,gu.y-52+Math.sin(now/200)*3);
       g.fillStyle='#4d9e57';g.font='900 18px "PingFang TC",sans-serif';
       g.fillText('拉肚子了…',gu.x,gu.y-78);}
+    if(gu.sootheT>0){g.font='26px sans-serif';g.textAlign='center';
+      g.fillText('💗',gu.x-30,gu.y-64-Math.sin(now/180)*4);
+      g.fillText('💧',gu.x+30,gu.y-58-Math.cos(now/200)*4);}
     if(gu.eatT>0)drawFood(g,t.x,t.y+28,{type:'plated',ing:gu.ing,sea:gu.sea},1.15);
     else if(!gu.leaving&&Math.hypot(gu.x-t.x,gu.y-t.y)<60){
       /* 訂單泡泡 */
@@ -1855,9 +1887,9 @@ function draw(){
       g.fillStyle=gu.gotFood?'#4d9e57':'#5b4632';g.font='900 21px "PingFang TC",sans-serif';g.textAlign='center';
       g.fillText((gu.gotFood?'✓ ':'')+ING[gu.ing].name+'＋'+SEA[gu.sea].name,bx+27,by-8);
       g.fillStyle=gu.gotWater?'#4d9e57':'#2f7fb8';g.font='900 21px "PingFang TC",sans-serif';
-      g.fillText(gu.gotWater?'✓ 水送到了':'💧 還要一杯水',bx+27,by+21);
+      g.fillText(gu.gotWater?'✓ 水（再送可安撫）':'💧 還要一杯水',bx+27,by+21);
       var frac=Math.max(0,gu.patience/gu.maxPat);
-      progressBar(g,bx,by+51,158,frac,frac>.5?'#7bc47f':frac>.25?'#ffb347':'#ff7b6b');
+      progressBar(g,bx,by+51,158,frac,gu.sootheT>0?'#3ecf6e':(frac>.5?'#7bc47f':frac>.25?'#ffb347':'#ff7b6b'));
       if(gu.mood>0){g.font='26px sans-serif';g.fillText('❓',bx+92,by-28);}
     }
   });
@@ -2006,6 +2038,8 @@ function guestFrame(dt){
   guestTables.forEach(function(t){
     var g=t.guest;if(!g)return;
     if(g.mood>0)g.mood-=dt;
+    if(g.sootheT>0)g.sootheT=Math.max(0,g.sootheT-dt);
+    if(g.waterCd>0)g.waterCd=Math.max(0,g.waterCd-dt);
     if(g.eatT>0)g.eatT=Math.max(.01,g.eatT-dt);
     else if(!g.leaving)g.patience=Math.max(0,g.patience-dt);
   });
@@ -2238,7 +2272,7 @@ function onPickChange(){
   if(selMode==='online')sendPick('pick');
 }
 function sendPick(type){
-  if(conn&&conn.open)conn.send({type:type,ver:7,fur:myPick.fur,breed:myPick.breed,apron:myApron(),
+  if(conn&&conn.open)conn.send({type:type,ver:8,fur:myPick.fur,breed:myPick.breed,apron:myApron(),
     diff:(onlineRole==='host')?selDiff:undefined,
     map:(onlineRole==='host')?selMap:undefined});
 }
@@ -2430,7 +2464,7 @@ document.getElementById('menuBtn').addEventListener('click',function(){
   disarmMenuBtn();
   if(onlineRole==='guest'){
     if(peerVer>=4&&conn&&conn.open){
-      conn.send({type:'homeReq',ver:7});
+      conn.send({type:'homeReq',ver:8});
       hint('👉 已通知房主，兩個人一起回遊戲介面換地圖…');
     }else toast('房主是舊版，請房主按「回遊戲介面」，或兩邊都重新整理更新');
     return;
@@ -2680,7 +2714,7 @@ function attemptHost(){
       onlineStatus('朋友加入了！一起選貓咪 🎉');
       selMode='online';
       openSelect();
-      if(conn&&conn.open)conn.send({type:'hello',ver:7});
+      if(conn&&conn.open)conn.send({type:'hello',ver:8});
       sendPick('pick');
     });
   });
@@ -2750,7 +2784,7 @@ function attemptJoin(){
       onlineStatus('加入成功！你是 P2，一起選貓咪');
       selMode='online';
       openSelect();
-      if(conn&&conn.open)conn.send({type:'hello',ver:7});
+      if(conn&&conn.open)conn.send({type:'hello',ver:8});
       sendPick('pick');
       /* 控制通道通了才開快照通道：舊版房主會把第二條關掉，不影響加入 */
       if(peer&&onlineRole==='guest')
@@ -2829,7 +2863,8 @@ function sendSnapshot(force,viaConn){
           return[t.dirty?1:0,g?[Math.round(g.x),Math.round(g.y),g.fur,g.breed,g.ing,g.sea,
             Math.round(g.patience*10)/10,g.maxPat,g.gotWater?1:0,g.gotFood?1:0,
             Math.round(g.eatT*100)/100,Math.round(g.mood*100)/100,
-            g.leaving?1:0,g.happy?1:0,g.uniform?1:0,g.sick?1:0,g.inAmb?1:0]:null];}),
+            g.leaving?1:0,g.happy?1:0,g.uniform?1:0,g.sick?1:0,g.inAmb?1:0,
+            Math.round((g.sootheT||0)*100)/100,Math.round((g.waterCd||0)*10)/10]:null];}),
         queue:G.queue.map(function(q){return[Math.round(q.x),Math.round(q.y),q.fur,q.breed,q.ing,q.sea];}),
         bugs:G.bugs.map(function(b){return[Math.round(b.x),Math.round(b.y),b.table,Math.round(b.ph*100)/100];}),
         coils:G.coils.map(function(co){return[Math.round(co.x),Math.round(co.y),Math.round(co.t*10)/10];}),
@@ -2909,6 +2944,7 @@ function applyCompactSnapshot(msg){
     gu.maxPat=b[7];gu.gotWater=!!b[8];gu.gotFood=!!b[9];gu.eatT=b[10];
     gu.mood=b[11];gu.leaving=!!b[12];gu.happy=!!b[13];
     gu.uniform=!!b[14];gu.sick=!!b[15];gu.inAmb=!!b[16];
+    gu.sootheT=b[17]||0;gu.waterCd=b[18]||0;
   });
   if(msg.dasher){
     tg.dasher=makeTarget(G.dasher?prev.dasher:null,msg.dasher[0],msg.dasher[1],now);
