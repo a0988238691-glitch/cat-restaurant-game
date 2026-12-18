@@ -73,6 +73,7 @@
   .row .lbl{width:100%;font-size:14px;font-weight:800;color:#9a7b55;letter-spacing:2px}
   .opt{background:#fff;border:2px solid #e4cf9f;color:#4a3421;border-radius:12px;padding:7px 16px;font-size:17px;font-weight:800;cursor:pointer;min-height:40px}
   .opt.sel{background:#ff8fab;border-color:#e56b8c;color:#fff}
+  .opt:disabled{opacity:.5;cursor:default}
   .big{background:#ff8fab;border:none;color:#fff;font-size:20px;font-weight:900;border-radius:999px;padding:12px 44px;cursor:pointer;margin-top:14px;min-height:52px;box-shadow:0 5px 0 #d95d84}
   .big:active{transform:translateY(3px);box-shadow:0 2px 0 #d95d84}
   /* 橫屏高度較矮（真橫向手機，或直向手機被轉成橫屏後約 390px 高）：
@@ -221,7 +222,7 @@
   <div class="overlay screen" id="coverOv">
     <div class="card coverCard">
       <h1>🐱 貓咪餐廳</h1>
-      <p class="sub">點哪裡，貓咪廚師就走到哪裡 · 把手機橫著拿就能玩（v5）</p>
+      <p class="sub">點哪裡，貓咪廚師就走到哪裡 · 把手機橫著拿就能玩（v6）</p>
       <canvas id="coverCv" width="560" height="190" aria-label="貓咪廚師們"></canvas>
       <button class="big playBtn" id="playBtn" type="button">▶ 開始遊玩</button>
     </div>
@@ -2132,7 +2133,7 @@ function onPickChange(){
   if(selMode==='online')sendPick('pick');
 }
 function sendPick(type){
-  if(conn&&conn.open)conn.send({type:type,ver:5,fur:myPick.fur,breed:myPick.breed,
+  if(conn&&conn.open)conn.send({type:type,ver:6,fur:myPick.fur,breed:myPick.breed,
     diff:(onlineRole==='host')?selDiff:undefined,
     map:(onlineRole==='host')?selMap:undefined});
 }
@@ -2322,7 +2323,7 @@ document.getElementById('menuBtn').addEventListener('click',function(){
   disarmMenuBtn();
   if(onlineRole==='guest'){
     if(peerVer>=4&&conn&&conn.open){
-      conn.send({type:'homeReq',ver:5});
+      conn.send({type:'homeReq',ver:6});
       hint('👉 已通知房主，兩個人一起回遊戲介面換地圖…');
     }else toast('房主是舊版，請房主按「回遊戲介面」，或兩邊都重新整理更新');
     return;
@@ -2350,6 +2351,25 @@ document.getElementById('soundBtn').addEventListener('click',function(){
 
 /* ================= 線上雙人（房號連線，房主同步畫面） ================= */
 function onlineStatus(msg){document.getElementById('onlineStatus').textContent=msg;}
+/* v6 連線穩定化：進房/建房自動重試（不用多按）、逾時判定、按鈕防重複點擊、
+   舊 peer 的事件不誤殺新嘗試。joinTry/hostTry 記錄進行中的嘗試。 */
+var joinTry=null,hostTry=null,netBusy=false;
+function setNetBusy(b){
+  netBusy=b;
+  ['hostBtn','joinBtn'].forEach(function(id){
+    var el=document.getElementById(id);if(el)el.disabled=b;
+  });
+}
+function cancelNetTries(){
+  if(joinTry&&joinTry.timer)clearTimeout(joinTry.timer);
+  if(hostTry&&hostTry.timer)clearTimeout(hostTry.timer);
+  joinTry=null;hostTry=null;setNetBusy(false);
+}
+function destroyPeerOnly(){
+  if(snapConn){try{snapConn.close();}catch(e){}snapConn=null;}
+  if(conn){try{conn.close();}catch(e){}conn=null;}
+  if(peer){try{peer.destroy();}catch(e){}peer=null;}
+}
 function makeRoomCode(){
   var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789',s='';
   for(var i=0;i<5;i++)s+=chars[Math.floor(Math.random()*chars.length)];
@@ -2357,9 +2377,8 @@ function makeRoomCode(){
 }
 function peerIdFor(code){return 'maomi-cat-kitchen-'+code.toLowerCase();}
 function leaveOnline(){
-  if(snapConn){try{snapConn.close();}catch(e){}snapConn=null;}
-  if(conn){try{conn.close();}catch(e){}conn=null;}
-  if(peer){try{peer.destroy();}catch(e){}peer=null;}
+  cancelNetTries();
+  destroyPeerOnly();
   onlineRole=null;myChefIdx=0;roomCodeStr='';
   peerPick=null;myReady=false;peerReady=false;
   peerVer=1;snapSeq=0;lastSnapSeq=-1;lastSnapAt=0;snapTargets=null;predHoldUntil=0;seenToastSeq=0;
@@ -2383,7 +2402,7 @@ function bindSnapConn(c){
 function bindConn(c){
   conn=c;
   c.on('data',function(msg){
-    if(!msg||!msg.type)return;
+    if(conn!==c||!msg||!msg.type)return; /* 舊通道的殘留訊息不處理 */
     if(msg.ver)peerVer=Math.max(peerVer,msg.ver);
     if(msg.type==='hello')return;
     if(onlineRole==='guest'&&msg.type==='tapAck'){
@@ -2433,6 +2452,7 @@ function bindConn(c){
   });
   c.on('close',function(){
     if(conn!==c||!onlineRole)return;
+    if(joinTry&&!c._opened)return; /* 進房重試中：交給 failJoin 處理，不跳斷線流程 */
     var wasGuest=onlineRole==='guest';
     var inGame=G&&G.running&&!G.over;
     if(snapConn){try{snapConn.close();}catch(e){}snapConn=null;}
@@ -2457,10 +2477,18 @@ function bindConn(c){
       onlineStatus('朋友離線了，可以重新建立房間');
     }
   });
-  c.on('error',function(){onlineStatus('連線出了一點問題，請再試一次');});
+  c.on('error',function(){
+    if(conn!==c)return;
+    if(joinTry&&!c._opened)return; /* 進房重試中：交給 failJoin */
+    onlineStatus('連線出了一點問題，請再試一次');
+  });
   if(c.on)c.on('iceStateChanged',function(state){
     if(conn!==c)return;
     if(state==='disconnected')toast('連線有點不穩，正在努力接回來…');
+    else if(state==='failed'){
+      if(joinTry&&!c._opened&&c._onJoinFail)c._onJoinFail('ice-failed');
+      else toast('連線中斷了，請檢查網路後重新加入房間');
+    }
   });
 }
 /* iPhone（Safari）和安卓（Chrome）走同一套 WebRTC 連線，房號互通。
@@ -2470,25 +2498,60 @@ var PEER_OPTS={config:{
   iceServers:[
     {urls:'stun:stun.l.google.com:19302'},
     {urls:'stun:stun1.l.google.com:19302'},
+    {urls:'stun:stun2.l.google.com:19302'},
     {urls:'stun:stun.cloudflare.com:3478'},
+    {urls:'stun:stun.qq.com:3478'},
+    {urls:'stun:stun.miwifi.com:3478'},
     {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],
      username:'peerjs',credential:'peerjsp'}
   ],
   sdpSemantics:'unified-plan',iceCandidatePoolSize:4}};
 function bindPeer(p){
-  /* 手機切背景/換網路會跟連線伺服器斷開：自動重連，房號不變、不用重開 */
+  /* 手機切背景/換網路會跟信令伺服器斷開：自動重連（每 3 秒再試，
+     直到接回），房號不變、不用重開房間。已連上的 P2P 通道不受影響。 */
   p.on('disconnected',function(){
-    if(peer===p&&onlineRole&&!p.destroyed){try{p.reconnect();}catch(e){}}
+    if(peer!==p||!onlineRole||p.destroyed)return;
+    if(!joinTry&&!hostTry)onlineStatus('跟連線伺服器斷開了，自動重連中…');
+    if(p._reconTimer)return;
+    var tryRecon=function(){
+      if(peer!==p||p.destroyed||!p.disconnected){
+        clearInterval(p._reconTimer);p._reconTimer=null;return;
+      }
+      try{p.reconnect();}catch(e){}
+    };
+    tryRecon();
+    p._reconTimer=setInterval(tryRecon,3000);
+  });
+  p.on('open',function(){
+    if(p._reconTimer){clearInterval(p._reconTimer);p._reconTimer=null;}
   });
 }
-function hostRoom(retries){
+function hostRoom(){
+  if(netBusy)return; /* 連線中防重複點擊 */
   if(typeof Peer==='undefined'){onlineStatus('線上連線載入失敗，請檢查網路後重新整理再試');return;}
   leaveOnline();
   onlineRole='host';myChefIdx=0;
+  hostTry={attempt:0,timer:null};
+  setNetBusy(true);
+  attemptHost();
+}
+function attemptHost(){
+  if(!hostTry)return;
+  hostTry.attempt++;
+  var att=hostTry.attempt;
+  destroyPeerOnly();
+  onlineRole='host';myChefIdx=0;
   roomCodeStr=makeRoomCode();
-  onlineStatus('正在建立房間…');
-  peer=new Peer(peerIdFor(roomCodeStr),PEER_OPTS);bindPeer(peer);
-  peer.on('open',function(){
+  onlineStatus(att>1?'建立房間沒成功，自動重試中（第 '+att+'/5 次）…':'正在建立房間…');
+  var p=new Peer(peerIdFor(roomCodeStr),PEER_OPTS);peer=p;bindPeer(p);
+  /* 信令太慢/被擋時 open 永遠不來：10 秒逾時自動換房號重試 */
+  hostTry.timer=setTimeout(function(){failHost(p,'timeout');},10000);
+  p.on('open',function(){
+    if(peer!==p)return;
+    if(p._openedOnce)return; /* 信令重連的 open：房間還在，不重跑 */
+    p._openedOnce=true;
+    if(hostTry&&hostTry.timer)clearTimeout(hostTry.timer);
+    hostTry=null;setNetBusy(false);
     var rc=document.getElementById('roomCode');
     rc.textContent=roomCodeStr;rc.hidden=false;
     document.getElementById('roomHint').hidden=false;
@@ -2496,7 +2559,8 @@ function hostRoom(retries){
     try{history.replaceState(null,'','#room='+roomCodeStr);}catch(e){}
     onlineStatus('房間建好了！等朋友輸入房號加入…');
   });
-  peer.on('connection',function(c){
+  p.on('connection',function(c){
+    if(peer!==p)return;
     if(c.label==='maomi-snap'||(c.metadata&&c.metadata.snap)){
       if(snapConn&&snapConn.open){try{snapConn.close();}catch(e){}}
       bindSnapConn(c);return;
@@ -2504,54 +2568,116 @@ function hostRoom(retries){
     if(conn&&conn.open){try{c.close();}catch(e){}return;}
     bindConn(c);
     c.on('open',function(){
+      if(peer!==p||conn!==c)return;
+      c._opened=true;
       onlineStatus('朋友加入了！一起選貓咪 🎉');
       selMode='online';
       openSelect();
-      if(conn&&conn.open)conn.send({type:'hello',ver:5});
+      if(conn&&conn.open)conn.send({type:'hello',ver:6});
       sendPick('pick');
     });
   });
-  peer.on('error',function(err){
-    if(err&&err.type==='unavailable-id'&&(retries||0)<4){hostRoom((retries||0)+1);return;}
-    if(err&&(err.type==='network'||err.type==='server-error'||err.type==='socket-error'))
-      onlineStatus('連不上連線伺服器，請確認網路正常後再按一次「建立房間」');
-    else onlineStatus('建立房間失敗，請檢查網路後再按一次「建立房間」');
+  p.on('error',function(err){
+    if(peer!==p)return; /* 舊 peer 的錯誤不誤殺新嘗試 */
+    if(p._openedOnce)return; /* 房間已建好後的信令錯誤交給自動重連 */
+    failHost(p,err&&err.type);
   });
 }
+function failHost(p,reason){
+  if(!hostTry||peer!==p)return;
+  if(hostTry.timer)clearTimeout(hostTry.timer);
+  var att=hostTry.attempt;
+  destroyPeerOnly();
+  if(att<5){
+    var delay=[800,1500,2500,4000][att-1];
+    onlineStatus(reason==='unavailable-id'
+      ?'房號被占用，換個房號自動重試中（第 '+(att+1)+'/5 次）…'
+      :'連不上連線伺服器，自動重試中（第 '+(att+1)+'/5 次）…');
+    hostTry.timer=setTimeout(attemptHost,delay);
+  }else{
+    hostTry=null;onlineRole=null;myChefIdx=0;setNetBusy(false);
+    onlineStatus('還是連不上連線伺服器：請確認網路正常（可換 Wi-Fi／行動數據）後再按一次「建立房間」');
+  }
+}
 function joinRoom(){
+  if(netBusy)return; /* 連線中防重複點擊，不建立重複連線 */
   if(typeof Peer==='undefined'){onlineStatus('線上連線載入失敗，請檢查網路後重新整理再試');return;}
   var code=document.getElementById('joinCode').value.trim().toUpperCase();
   if(code.length<4){onlineStatus('請輸入朋友給你的房號喔');return;}
   leaveOnline();
   onlineRole='guest';myChefIdx=1;
-  onlineStatus('正在加入房間 '+code+' …');
-  peer=new Peer(PEER_OPTS);bindPeer(peer);
-  peer.on('open',function(){
+  joinTry={code:code,attempt:0,timer:null};
+  setNetBusy(true);
+  attemptJoin();
+}
+function attemptJoin(){
+  if(!joinTry)return;
+  joinTry.attempt++;
+  var att=joinTry.attempt,code=joinTry.code;
+  destroyPeerOnly();
+  onlineRole='guest';myChefIdx=1;
+  onlineStatus(att>1?'還沒連上房間，自動重試中（第 '+att+'/6 次）…'
+                    :'正在加入房間 '+code+' …');
+  var p=new Peer(PEER_OPTS);peer=p;bindPeer(p);
+  /* 信令連不上時 open 永遠不來：12 秒逾時自動重試，不用使用者多按 */
+  joinTry.timer=setTimeout(function(){failJoin(p,'timeout');},12000);
+  p.on('open',function(){
+    if(peer!==p||!joinTry)return;
+    if(p._openedOnce)return; /* 信令重連的 open：不重複 connect */
+    p._openedOnce=true;
     /* 控制通道可靠有序（點按不能掉）；快照通道不等順序（舊畫面不擋新畫面）。
        房主若是舊版，快照通道會被關掉，改走控制通道的舊格式，照樣能玩。 */
-    var c=peer.connect(peerIdFor(code),{reliable:true,label:'maomi-ctl'});
+    var c=p.connect(peerIdFor(code),{reliable:true,label:'maomi-ctl'});
+    if(!c){failJoin(p,'disconnected');return;} /* 信令剛斷時 connect 會回傳 undefined */
     bindConn(c);
+    c._onJoinFail=function(r){failJoin(p,r);};
+    /* 房主還沒註冊好會收到 peer-unavailable；ICE 打不通則 open 永遠不來，
+       兩種都靠逾時/錯誤觸發自動重試。 */
+    if(joinTry.timer)clearTimeout(joinTry.timer);
+    joinTry.timer=setTimeout(function(){failJoin(p,'ice-timeout');},12000);
     c.on('open',function(){
+      if(peer!==p||conn!==c)return;
+      c._opened=true;
+      if(joinTry&&joinTry.timer)clearTimeout(joinTry.timer);
+      joinTry=null;setNetBusy(false);
       onlineStatus('加入成功！你是 P2，一起選貓咪');
       selMode='online';
       openSelect();
-      if(conn&&conn.open)conn.send({type:'hello',ver:5});
+      if(conn&&conn.open)conn.send({type:'hello',ver:6});
       sendPick('pick');
       /* 控制通道通了才開快照通道：舊版房主會把第二條關掉，不影響加入 */
       if(peer&&onlineRole==='guest')
         bindSnapConn(peer.connect(peerIdFor(code),
           {reliable:false,label:'maomi-snap',metadata:{snap:true}}));
     });
+    c.on('close',function(){if(!c._opened)failJoin(p,'closed');});
+    c.on('error',function(){if(!c._opened)failJoin(p,'conn-error');});
   });
-  peer.on('error',function(err){
-    if(err&&err.type==='peer-unavailable')onlineStatus('找不到這個房號，請確認朋友已經建立房間、房號沒打錯');
-    else if(err&&(err.type==='network'||err.type==='server-error'||err.type==='socket-error'))
-      onlineStatus('連不上連線伺服器，請確認網路正常後再試一次');
-    else onlineStatus('加入失敗，請檢查網路後再試一次');
-    onlineRole=null;myChefIdx=0;
+  p.on('error',function(err){
+    if(peer!==p)return; /* 舊 peer 的錯誤不誤殺新嘗試 */
+    if(joinTry){failJoin(p,err&&err.type);return;}
+    /* 已進房後的信令錯誤：不踢出房間，交給 bindPeer 自動重連 */
+    if(err&&(err.type==='network'||err.type==='server-error'||err.type==='socket-error'))
+      toast('跟連線伺服器斷開了，自動重連中…');
   });
 }
-document.getElementById('hostBtn').addEventListener('click',function(){hostRoom(0);});
+function failJoin(p,reason){
+  if(!joinTry||peer!==p)return;
+  if(joinTry.timer)clearTimeout(joinTry.timer);
+  var att=joinTry.attempt;
+  destroyPeerOnly();
+  if(att<6){
+    var delay=[800,1500,2500,4000,6000][att-1];
+    onlineStatus(reason==='peer-unavailable'
+      ?'還找不到房間（朋友可能還沒建好），自動重試中（第 '+(att+1)+'/6 次）…'
+      :'連線沒成功，自動重試中（第 '+(att+1)+'/6 次）…');
+    joinTry.timer=setTimeout(attemptJoin,delay);
+  }else{
+    joinTry=null;onlineRole=null;myChefIdx=0;setNetBusy(false);
+    onlineStatus('還是進不了房間：請確認朋友已建立房間、房號沒打錯，兩邊網路都正常（可換 Wi-Fi／行動數據）再按一次加入');
+  }
+}
+document.getElementById('hostBtn').addEventListener('click',hostRoom);
 document.getElementById('joinBtn').addEventListener('click',joinRoom);
 document.getElementById('joinCode').addEventListener('keydown',function(e){if(e.key==='Enter')joinRoom();});
 /* 房主同步畫面給 P2：新版只傳必要欄位的小包（不再整包 JSON 拷貝），
