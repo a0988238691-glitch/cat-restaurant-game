@@ -141,6 +141,8 @@
   .colorRow{display:flex;gap:8px;flex-wrap:wrap}
   .swatch{width:40px;height:40px;border-radius:50%;border:3px solid #e4cf9f;cursor:pointer;padding:0}
   .swatch.sel{border-color:#e56b8c;box-shadow:0 0 0 3px #ffd3e2}
+  .apronSwatch{color:rgba(255,255,255,.92);font-size:17px;line-height:1;
+    text-shadow:0 1px 2px rgba(90,40,20,.45)}
   #diffRow{justify-content:flex-start}
   #mapRow{justify-content:flex-start}
   #mapRow.disabled{opacity:.55;pointer-events:none}
@@ -188,8 +190,9 @@
     .selLbl{margin:2px 0 3px}
     .mapBtn{padding:3px 9px 2px}.mapBtn .mt{font-size:15px}.mapBtn .md{font-size:11.5px}
     .previewBox{flex-basis:112px}#previewCv{width:96px;height:96px}
-    .breedBtn{width:60px}.breedBtn canvas{width:40px;height:40px}
-    .swatch{width:28px;height:28px}
+    .breedBtn{width:60px}.breedBtn canvas{width:36px;height:36px}
+    .swatch{width:27px;height:27px}.apronSwatch{font-size:13px}
+    .selLbl{font-size:13px}
     .peerSlot{min-width:170px;padding:1px 10px 1px 4px}
     .peerSlot canvas{width:44px;height:44px}
     #peerBar{margin-bottom:4px}
@@ -222,7 +225,7 @@
   <div class="overlay screen" id="coverOv">
     <div class="card coverCard">
       <h1>🐱 貓咪餐廳</h1>
-      <p class="sub">點哪裡，貓咪廚師就走到哪裡 · 把手機橫著拿就能玩（v6）</p>
+      <p class="sub">點哪裡，貓咪廚師就走到哪裡 · 把手機橫著拿就能玩（v7）</p>
       <canvas id="coverCv" width="560" height="190" aria-label="貓咪廚師們"></canvas>
       <button class="big playBtn" id="playBtn" type="button">▶ 開始遊玩</button>
     </div>
@@ -290,8 +293,10 @@
         <div class="selRight">
           <div class="selLbl">選貓種</div>
           <div class="breedRow" id="breedRow"></div>
-          <div class="selLbl">選顏色</div>
+          <div class="selLbl">選毛色</div>
           <div class="colorRow" id="colorRow"></div>
+          <div class="selLbl">選圍裙顏色</div>
+          <div class="colorRow" id="apronRow"></div>
         </div>
       </div>
       <div class="row" id="diffRow"><span class="lbl" id="diffLbl">客人耐心</span>
@@ -371,9 +376,18 @@ var COLORS=[
   {fur:'#9aa7b8',name:'灰色'},{fur:'#7a5a44',name:'巧克力色'},{fur:'#f6c6d8',name:'粉紅色'},
   {fur:'#a8d8c8',name:'薄荷色'},{fur:'#c9b8e8',name:'紫色'}
 ];
+/* 可選的圍裙顏色（v7）；沒選過時 P1 預設粉紅、P2 預設薄荷綠，方便分辨 */
+var APRONS=[
+  {col:'#ff8fab',name:'粉紅圍裙'},{col:'#63c7a5',name:'薄荷綠圍裙'},
+  {col:'#5db9e8',name:'天空藍圍裙'},{col:'#ffd166',name:'奶油黃圍裙'},
+  {col:'#b79ced',name:'薰衣草紫圍裙'},{col:'#ff6b5e',name:'番茄紅圍裙'},
+  {col:'#ff9f68',name:'蜜桃橘圍裙'},{col:'#7bc47f',name:'蘋果綠圍裙'}
+];
+function validApron(c){return (typeof c==='string'&&/^#[0-9a-fA-F]{6}$/.test(c))?c:null;}
+function apronName(c){for(var i=0;i<APRONS.length;i++)if(APRONS[i].col===c)return APRONS[i].name;return '圍裙';}
 function breedName(id){for(var i=0;i<BREEDS.length;i++)if(BREEDS[i].id===id)return BREEDS[i].name;return '貓咪';}
 function colorName(fur){for(var i=0;i<COLORS.length;i++)if(COLORS[i].fur===fur)return COLORS[i].name;return '';}
-function pickLabel(p){return colorName(p.fur)+breedName(p.breed);}
+function pickLabel(p){return colorName(p.fur)+breedName(p.breed)+(p.apron?'・'+apronName(p.apron):'');}
 
 /* ---- 工作台（小尺寸，靠邊排，中間留大走道） ---- */
 function st(id,kind,x,y,w,h,label,ix,iy,extra){var o={id:id,kind:kind,x:x,y:y,w:w,h:h,label:label,ix:ix,iy:iy};if(extra)for(var k in extra)o[k]=extra[k];return o;}
@@ -437,7 +451,7 @@ function newGame(diffKey,picks,mapId){
     running:false,paused:false,over:false,time:240,prepT:60,coins:0,stars:0,served:0,lost:0,caught:0,escaped:0,
     diff:DIFF[diffKey],map:mapId||curMap,cleanPlates:TOTAL_PLATES,dirtyWaiting:0,spawnT:1.2,dashCooldown:0,
     queue:[],bugs:[],coils:[],puddles:[],amb:null,bugT:6,sick:0,fires:0,slips:0,bugsGone:0,
-    chefs:picks.map(function(p,i){return mkChef(spots[i][0],spots[i][1],aprons[i],
+    chefs:picks.map(function(p,i){return mkChef(spots[i][0],spots[i][1],validApron(p.apron)||aprons[i],
       picks.length>1?names[i]:'貓咪廚師',p.fur,p.breed);}),
     sel:0,dasher:null,helper:null,particles:[],floaters:[],shake:0
   };
@@ -1478,81 +1492,157 @@ function drawFood(g,x,y,it,scale){
   }
   g.restore();
 }
+/* 貓咪繪圖（v7 可愛版）：圓臉大眼＋腮紅＋鬍鬚＋肉球腳＋蓬鬆廚師帽。
+   純 Canvas 向量、不用外部圖片；只用基本形狀與線條，每幀畫多隻也不吃效能。
+   貓種特徵：虎斑額頭 M 紋＋臉頰紋、三花大斑塊、奶牛眼罩斑、暹羅深色面罩＋藍眼、
+   摺耳往下摺＋圓臉、純色額頭小呆毛。 */
 function drawCat(g,x,y,fur,opts){
   opts=opts||{};var bob=opts.bob||0,face=opts.face||1,s=opts.scale||1;
-  var pat=opts.breed||'plain',darkCol='#5b4632';
+  var pat=opts.breed||'plain',darkCol='#5b4632',now=performance.now();
   g.save();g.translate(x,y+bob);if(opts.rot)g.rotate(opts.rot);g.scale(s*face,s);
-  /* 尾巴（暹羅貓尾巴深色） */
-  g.strokeStyle=(pat==='siamese')?darkCol:fur;g.lineWidth=9;g.lineCap='round';
-  var wag=Math.sin(performance.now()/280+(opts.phase||0))*8;
-  g.beginPath();g.moveTo(-20,16);g.quadraticCurveTo(-42,8,-38,-14+wag);g.stroke();
-  /* 身體 */
-  g.fillStyle=fur;g.beginPath();g.ellipse(0,14,25,21,0,0,7);g.fill();
-  /* 身體花紋（圍裙會蓋住大半，客人貓看得最清楚） */
-  if(pat==='tabby'){g.strokeStyle='rgba(90,50,20,.38)';g.lineWidth=4;g.lineCap='round';
-    for(var ti=-14;ti<=13;ti+=9){g.beginPath();g.moveTo(ti,0);g.quadraticCurveTo(ti+3,12,ti,26);g.stroke();}}
-  else if(pat==='calico'){g.fillStyle='#f5a65b';g.beginPath();g.ellipse(-13,8,11,9,.5,0,7);g.fill();
-    g.fillStyle=darkCol;g.beginPath();g.ellipse(14,20,10,8,-.4,0,7);g.fill();}
-  else if(pat==='cow'){g.fillStyle='#3a3430';g.beginPath();g.ellipse(-12,16,11,9,.4,0,7);g.fill();
-    g.beginPath();g.ellipse(15,6,8,7,-.5,0,7);g.fill();}
-  else if(pat==='plain'||pat==='fold'){g.fillStyle='rgba(255,255,255,.45)';
-    g.beginPath();g.ellipse(0,20,13,12,0,0,7);g.fill();}
-  if(opts.apron){g.fillStyle=opts.apron;rr(g,-16,2,32,30,9);g.fill();
-    g.fillStyle='rgba(255,255,255,.85)';rr(g,-9,18,18,11,4);g.fill();}
-  if(opts.uniform){ /* 學校制服：深藍外套＋白襯衫＋紅領結 */
-    g.fillStyle='#2f4a7d';rr(g,-19,0,38,33,10);g.fill();
-    g.fillStyle='#ffffff';g.beginPath();g.moveTo(-8,1);g.lineTo(8,1);g.lineTo(0,20);g.closePath();g.fill();
-    g.fillStyle='#e23b3b';g.beginPath();g.moveTo(0,4);g.lineTo(-6,10);g.lineTo(0,15);g.lineTo(6,10);g.closePath();g.fill();
-    g.fillStyle='#ffd166';g.beginPath();g.arc(-13,12,2.4,0,7);g.arc(13,12,2.4,0,7);g.fill();
-  }
-  /* 腳（暹羅貓腳深色） */
+  /* 尾巴：粗粗的、尾巴尖一顆圓球，左右搖 */
+  var wag=Math.sin(now/280+(opts.phase||0))*7;
+  g.strokeStyle=(pat==='siamese')?darkCol:fur;g.lineWidth=10;g.lineCap='round';
+  g.beginPath();g.moveTo(-19,17);g.quadraticCurveTo(-43,10,-40,-13+wag);g.stroke();
+  if(pat==='tabby'){g.strokeStyle='rgba(90,50,20,.35)';g.lineWidth=4;
+    g.beginPath();g.moveTo(-41,-2+wag*.7);g.lineTo(-35,-4+wag*.7);g.stroke();
+    g.beginPath();g.moveTo(-42,6+wag*.4);g.lineTo(-36,4+wag*.4);g.stroke();}
   g.fillStyle=(pat==='siamese')?darkCol:fur;
-  g.beginPath();g.ellipse(-12,34,10,6,0,0,7);g.ellipse(12,34,10,6,0,0,7);g.fill();
-  /* 耳朵（摺耳貓耳朵往下摺；暹羅／奶牛耳朵深色） */
+  g.beginPath();g.arc(-40,-14+wag,6.5,0,7);g.fill();
+  /* 身體：圓滾滾 */
+  g.fillStyle=fur;g.beginPath();g.ellipse(0,15,26,22,0,0,7);g.fill();
+  /* 身體花紋（圍裙會蓋住大半，客人貓看得最清楚） */
+  if(pat==='tabby'){g.strokeStyle='rgba(90,50,20,.38)';g.lineWidth=4.5;g.lineCap='round';
+    for(var ti=-15;ti<=14;ti+=9.5){g.beginPath();g.moveTo(ti,0);g.quadraticCurveTo(ti+3,13,ti,28);g.stroke();}}
+  else if(pat==='calico'){g.fillStyle='#f5a65b';g.beginPath();g.ellipse(-14,7,12,10,.5,0,7);g.fill();
+    g.fillStyle=darkCol;g.beginPath();g.ellipse(15,21,11,8,-.4,0,7);g.fill();
+    g.fillStyle='#f5a65b';g.beginPath();g.ellipse(17,4,8,7,-.6,0,7);g.fill();}
+  else if(pat==='cow'){g.fillStyle='#3a3430';g.beginPath();g.ellipse(-13,17,12,10,.4,0,7);g.fill();
+    g.beginPath();g.ellipse(16,5,9,8,-.5,0,7);g.fill();}
+  else if(pat==='siamese'){g.fillStyle='rgba(91,70,50,.55)';
+    g.beginPath();g.ellipse(0,26,17,10,0,0,7);g.fill();}
+  /* 白肚肚 */
+  g.fillStyle='rgba(255,255,255,.5)';
+  g.beginPath();g.ellipse(0,22,13,12,0,0,7);g.fill();
+  /* 小手手（身體兩側） */
+  g.fillStyle=fur;
+  g.beginPath();g.ellipse(-25,16,7,11,.35,0,7);g.fill();
+  g.beginPath();g.ellipse(25,16,7,11,-.35,0,7);g.fill();
+  if(opts.apron){ /* 圍裙：肩帶＋愛心口袋＋下擺小波浪 */
+    g.strokeStyle=opts.apron;g.lineWidth=5;g.lineCap='round';
+    g.beginPath();g.moveTo(-11,-2);g.lineTo(-14,7);g.moveTo(11,-2);g.lineTo(14,7);g.stroke();
+    g.fillStyle=opts.apron;rr(g,-17,3,34,29,10);g.fill();
+    for(var fi=-12;fi<=12;fi+=8){g.beginPath();g.arc(fi,32,4.6,0,Math.PI);g.fill();}
+    g.fillStyle='rgba(255,255,255,.9)';rr(g,-10,17,20,12,5);g.fill();
+    g.fillStyle='#ff8fab';
+    g.beginPath();g.arc(-3.4,21.5,3.4,0,7);g.arc(3.4,21.5,3.4,0,7);g.fill();
+    g.beginPath();g.moveTo(-6.4,23);g.lineTo(6.4,23);g.lineTo(0,29.5);g.closePath();g.fill();
+  }
+  if(opts.uniform){ /* 學校制服：深藍外套＋白襯衫＋紅領結 */
+    g.fillStyle='#2f4a7d';rr(g,-20,0,40,34,11);g.fill();
+    g.fillStyle='#ffffff';g.beginPath();g.moveTo(-8,1);g.lineTo(8,1);g.lineTo(0,21);g.closePath();g.fill();
+    g.fillStyle='#e23b3b';g.beginPath();g.moveTo(0,4);g.lineTo(-6.5,10.5);g.lineTo(0,16);g.lineTo(6.5,10.5);g.closePath();g.fill();
+    g.fillStyle='#ffd166';g.beginPath();g.arc(-14,13,2.6,0,7);g.arc(14,13,2.6,0,7);g.fill();
+  }
+  /* 肉球腳：腳掌＋粉紅肉球 */
+  g.fillStyle=(pat==='siamese')?darkCol:fur;
+  g.beginPath();g.ellipse(-13,35,11,6.5,0,0,7);g.ellipse(13,35,11,6.5,0,0,7);g.fill();
+  g.fillStyle='rgba(255,150,170,.85)';
+  g.beginPath();g.ellipse(-13,36.5,4.6,3,0,0,7);g.ellipse(13,36.5,4.6,3,0,0,7);g.fill();
+  g.beginPath();g.arc(-18.5,33,1.9,0,7);g.arc(-13,32,1.9,0,7);g.arc(-7.5,33,1.9,0,7);
+  g.arc(7.5,33,1.9,0,7);g.arc(13,32,1.9,0,7);g.arc(18.5,33,1.9,0,7);g.fill();
+  /* 耳朵：圓圓的三角形＋粉紅內耳（摺耳往下摺；暹羅／奶牛耳朵深色） */
   var earCol=(pat==='siamese'||pat==='cow')?darkCol:fur;
   g.fillStyle=earCol;
   if(pat==='fold'){
-    g.beginPath();g.ellipse(-19,-33,11,7,-.7,0,7);g.fill();
-    g.beginPath();g.ellipse(19,-33,11,7,.7,0,7);g.fill();
+    g.beginPath();g.ellipse(-21,-30,12,8,-.75,0,7);g.fill();
+    g.beginPath();g.ellipse(21,-30,12,8,.75,0,7);g.fill();
     g.fillStyle='#ffb7c9';
-    g.beginPath();g.ellipse(-18,-31,6,3.5,-.7,0,7);g.fill();
-    g.beginPath();g.ellipse(18,-31,6,3.5,.7,0,7);g.fill();
+    g.beginPath();g.ellipse(-20,-28,6.5,4,-.75,0,7);g.fill();
+    g.beginPath();g.ellipse(20,-28,6.5,4,.75,0,7);g.fill();
   }else{
-    g.beginPath();g.moveTo(-24,-24);g.lineTo(-27,-46);g.lineTo(-6,-34);g.closePath();g.fill();
-    g.beginPath();g.moveTo(24,-24);g.lineTo(27,-46);g.lineTo(6,-34);g.closePath();g.fill();
+    g.beginPath();g.moveTo(-26,-22);g.quadraticCurveTo(-30,-44,-27,-47);
+    g.quadraticCurveTo(-16,-42,-6,-33);g.closePath();g.fill();
+    g.beginPath();g.moveTo(26,-22);g.quadraticCurveTo(30,-44,27,-47);
+    g.quadraticCurveTo(16,-42,6,-33);g.closePath();g.fill();
     g.fillStyle='#ffb7c9';
-    g.beginPath();g.moveTo(-21,-29);g.lineTo(-23,-41);g.lineTo(-11,-33);g.closePath();g.fill();
-    g.beginPath();g.moveTo(21,-29);g.lineTo(23,-41);g.lineTo(11,-33);g.closePath();g.fill();
+    g.beginPath();g.moveTo(-22,-27);g.quadraticCurveTo(-24,-39,-23,-41);
+    g.quadraticCurveTo(-16,-37,-11,-31);g.closePath();g.fill();
+    g.beginPath();g.moveTo(22,-27);g.quadraticCurveTo(24,-39,23,-41);
+    g.quadraticCurveTo(16,-37,11,-31);g.closePath();g.fill();
   }
-  /* 頭 */
-  g.fillStyle=fur;g.beginPath();g.arc(0,-14,27,0,7);g.fill();
+  /* 頭：大圓臉 */
+  g.fillStyle=fur;g.beginPath();g.ellipse(0,-14,29,26,0,0,7);g.fill();
   /* 頭上花紋 */
-  if(pat==='tabby'){g.strokeStyle='rgba(90,50,20,.42)';g.lineWidth=3.5;g.lineCap='round';
-    for(var hi=-11;hi<=11;hi+=11){g.beginPath();g.moveTo(hi,-39);g.lineTo(hi,-29);g.stroke();}
-    g.beginPath();g.moveTo(-25,-20);g.lineTo(-17,-18);g.moveTo(25,-20);g.lineTo(17,-18);g.stroke();}
-  else if(pat==='calico'){g.fillStyle='#f5a65b';g.beginPath();g.ellipse(-16,-27,12,10,.6,0,7);g.fill();
-    g.fillStyle=darkCol;g.beginPath();g.ellipse(17,-24,10,9,-.5,0,7);g.fill();}
-  else if(pat==='cow'){g.fillStyle='#3a3430';g.beginPath();g.ellipse(-15,-26,12,10,.5,0,7);g.fill();}
-  else if(pat==='siamese'){g.fillStyle='rgba(91,70,50,.88)';
-    g.beginPath();g.ellipse(0,-11,16,14,0,0,7);g.fill();}
-  /* 廚師帽 */
+  if(pat==='tabby'){g.strokeStyle='rgba(90,50,20,.45)';g.lineWidth=3.6;g.lineCap='round';
+    /* 額頭虎斑紋 */
+    g.beginPath();g.moveTo(-12,-37);g.lineTo(-10,-29);g.moveTo(-4,-38);g.lineTo(-3,-30);
+    g.moveTo(4,-38);g.lineTo(3,-30);g.moveTo(12,-37);g.lineTo(10,-29);g.stroke();
+    g.beginPath();g.moveTo(-27,-19);g.lineTo(-19,-17);g.moveTo(-26,-12);g.lineTo(-19,-12);
+    g.moveTo(27,-19);g.lineTo(19,-17);g.moveTo(26,-12);g.lineTo(19,-12);g.stroke();}
+  else if(pat==='calico'){g.fillStyle='#f5a65b';
+    g.beginPath();g.ellipse(-18,-28,13,11,.6,0,7);g.fill();
+    g.fillStyle=darkCol;g.beginPath();g.ellipse(19,-25,11,10,-.5,0,7);g.fill();
+    g.fillStyle=darkCol;g.beginPath();g.ellipse(-25,-2,6,7,.4,0,7);g.fill();}
+  else if(pat==='cow'){g.fillStyle='#3a3430';
+    g.beginPath();g.ellipse(-18,-29,12,10,.45,0,7);g.fill();
+    g.beginPath();g.ellipse(24,-3,7,8,-.4,0,7);g.fill();}
+  else if(pat==='siamese'){g.fillStyle='rgba(91,70,50,.9)';
+    g.beginPath();g.ellipse(0,-12,18,16,0,0,7);g.fill();}
+  else{ /* 純色／摺耳：額頭小呆毛 */
+    g.strokeStyle=fur;g.lineWidth=4;g.lineCap='round';
+    g.beginPath();g.moveTo(0,-39);g.quadraticCurveTo(1,-46,6,-47);g.stroke();
+    g.beginPath();g.moveTo(-5,-38);g.quadraticCurveTo(-7,-44,-11,-45);g.stroke();}
+  /* 廚師帽：蓬蓬的雲朵帽＋粉紅帽帶小愛心 */
   if(opts.hat){g.fillStyle='#fff';
-    g.beginPath();g.arc(-13,-40,12,0,7);g.arc(0,-47,15,0,7);g.arc(13,-40,12,0,7);g.fill();
-    rr(g,-17,-42,34,13,5);g.fill();g.strokeStyle='#e3d5c0';g.lineWidth=2;rr(g,-17,-42,34,13,5);g.stroke();}
-  if(opts.sick){g.fillStyle='rgba(120,200,110,.45)';g.beginPath();g.arc(0,-14,27,0,7);g.fill();}
-  /* 臉（暹羅貓深色臉配藍眼睛） */
-  var faceCol=(pat==='siamese')?'#bfe8ff':'#3a2c22';
-  g.fillStyle=faceCol;
-  if(opts.happy){g.strokeStyle=faceCol;g.lineWidth=3;g.lineCap='round';
-    g.beginPath();g.arc(-10,-16,5,Math.PI*1.08,Math.PI*1.92);g.stroke();
-    g.beginPath();g.arc(10,-16,5,Math.PI*1.08,Math.PI*1.92);g.stroke();}
-  else{g.beginPath();g.arc(-10,-16,3.4,0,7);g.arc(10,-16,3.4,0,7);g.fill();}
-  g.fillStyle='#ff8fab';g.beginPath();g.moveTo(-3.5,-8);g.lineTo(3.5,-8);g.lineTo(0,-4);g.closePath();g.fill();
-  g.strokeStyle=(pat==='siamese')?'#e8d5c0':'#3a2c22';g.lineWidth=2;g.lineCap='round';
-  g.beginPath();g.arc(-3.5,-3,3.5,.15,Math.PI*.75);g.stroke();
-  g.beginPath();g.arc(3.5,-3,3.5,Math.PI*.25,Math.PI*.85);g.stroke();
-  g.fillStyle='rgba(255,150,170,.55)';
-  g.beginPath();g.ellipse(-18,-7,6,4,0,0,7);g.ellipse(18,-7,6,4,0,0,7);g.fill();
+    g.beginPath();g.arc(-16,-39,11,0,7);g.arc(-6,-47,13,0,7);
+    g.arc(6,-48,13.5,0,7);g.arc(16,-39,11,0,7);g.fill();
+    rr(g,-19,-42,38,13,6);g.fill();
+    g.strokeStyle='#e8d9c4';g.lineWidth=2;rr(g,-19,-42,38,13,6);g.stroke();
+    g.fillStyle='#ffd3e2';rr(g,-19,-34.5,38,5.5,2.5);g.fill();
+    g.fillStyle='#ff8fab';
+    g.beginPath();g.arc(-2.2,-32.8,2.2,0,7);g.arc(2.2,-32.8,2.2,0,7);g.fill();
+    g.beginPath();g.moveTo(-4,-31.6);g.lineTo(4,-31.6);g.lineTo(0,-27.8);g.closePath();g.fill();}
+  if(opts.sick){g.fillStyle='rgba(120,200,110,.45)';
+    g.beginPath();g.ellipse(0,-14,29,26,0,0,7);g.fill();}
+  /* 白色口鼻區 */
+  if(pat!=='siamese'){g.fillStyle='rgba(255,255,255,.55)';
+    g.beginPath();g.ellipse(0,-3,13,9.5,0,0,7);g.fill();}
+  /* 大眼睛（暹羅藍眼睛）；開心時彎成月亮眼 */
+  var eyeCol=(pat==='siamese')?'#7fd4ff':'#3a2c22';
+  if(opts.happy){g.strokeStyle=eyeCol;g.lineWidth=3.4;g.lineCap='round';
+    g.beginPath();g.arc(-11,-15,5.6,Math.PI*1.05,Math.PI*1.95);g.stroke();
+    g.beginPath();g.arc(11,-15,5.6,Math.PI*1.05,Math.PI*1.95);g.stroke();}
+  else{
+    g.fillStyle=eyeCol;
+    g.beginPath();g.ellipse(-11,-16,4.6,5.8,0,0,7);g.fill();
+    g.beginPath();g.ellipse(11,-16,4.6,5.8,0,0,7);g.fill();
+    g.fillStyle='#fff';
+    g.beginPath();g.arc(-12.6,-18.4,1.9,0,7);g.arc(9.4,-18.4,1.9,0,7);g.fill();
+    g.beginPath();g.arc(-9.6,-13.2,1.1,0,7);g.arc(12.4,-13.2,1.1,0,7);g.fill();
+    /* 小睫毛 */
+    g.strokeStyle=eyeCol;g.lineWidth=2;g.lineCap='round';
+    g.beginPath();g.moveTo(-15.4,-19);g.lineTo(-17.6,-20.6);
+    g.moveTo(15.4,-19);g.lineTo(17.6,-20.6);g.stroke();
+  }
+  /* 粉紅小鼻子＋ ω 嘴 */
+  g.fillStyle='#ff8fab';
+  g.beginPath();g.moveTo(-4,-8.5);g.quadraticCurveTo(0,-10,4,-8.5);
+  g.quadraticCurveTo(2.5,-4.5,0,-4);g.quadraticCurveTo(-2.5,-4.5,-4,-8.5);g.fill();
+  g.strokeStyle=(pat==='siamese')?'#e8d5c0':'#3a2c22';g.lineWidth=2.1;g.lineCap='round';
+  g.beginPath();g.arc(-3.8,-3.4,3.8,.1,Math.PI*.78);g.stroke();
+  g.beginPath();g.arc(3.8,-3.4,3.8,Math.PI*.22,Math.PI*.9);g.stroke();
+  /* 腮紅 */
+  g.fillStyle='rgba(255,140,165,.6)';
+  g.beginPath();g.ellipse(-20,-6,7,4.6,-.25,0,7);g.fill();
+  g.beginPath();g.ellipse(20,-6,7,4.6,.25,0,7);g.fill();
+  /* 鬍鬚 */
+  g.strokeStyle=(pat==='siamese')?'rgba(255,240,220,.8)':'rgba(90,70,50,.55)';
+  g.lineWidth=1.7;g.lineCap='round';
+  g.beginPath();
+  g.moveTo(-17,-5);g.lineTo(-31,-7);g.moveTo(-17,-2);g.lineTo(-30,0);
+  g.moveTo(17,-5);g.lineTo(31,-7);g.moveTo(17,-2);g.lineTo(30,0);
+  g.stroke();
   g.restore();
 }
 function progressBar(g,x,y,w,frac,col){
@@ -2060,14 +2150,14 @@ function showEnd(){
 }
 /* ================= 遊戲介面流程：封面 → 模式 → 選貓 → 倒數 → 開店 ================= */
 var selDiff='easy',selMode='solo';
-var myPick={breed:'tabby',fur:'#f5a65b'},peerPick=null,myReady=false,peerReady=false;
+var myPick={breed:'tabby',fur:'#f5a65b',apron:null},peerPick=null,myReady=false,peerReady=false;
 var countdownTimer=null,countdownHideTimer=null;
 function showScreen(id){
   ['coverOv','modeOv','onlineOv','selectOv'].forEach(function(x){
     document.getElementById(x).hidden=(x!==id);
   });
 }
-function myApron(){return (onlineRole==='guest')?'#5fb878':'#ff8fab';}
+function myApron(){return validApron(myPick.apron)||((onlineRole==='guest')?'#63c7a5':'#ff8fab');}
 function drawPickCanvas(cvEl,pick,apron,scale,hat){
   var g=cvEl.getContext('2d');
   g.clearRect(0,0,cvEl.width,cvEl.height);
@@ -2076,9 +2166,9 @@ function drawPickCanvas(cvEl,pick,apron,scale,hat){
     {breed:pick.breed,apron:apron||null,hat:!!hat,scale:scale,phase:1});
 }
 /* 貓種按鈕（每顆都畫一隻小貓預覽，換顏色時跟著換） */
-var breedBtnEls={},colorBtnEls={};
+var breedBtnEls={},colorBtnEls={},apronBtnEls={};
 (function buildPickRows(){
-  var br=document.getElementById('breedRow'),cr=document.getElementById('colorRow');
+  var br=document.getElementById('breedRow'),cr=document.getElementById('colorRow'),ar=document.getElementById('apronRow');
   BREEDS.forEach(function(b){
     var btn=document.createElement('button');
     btn.type='button';btn.className='breedBtn';btn.dataset.breed=b.id;
@@ -2099,6 +2189,17 @@ var breedBtnEls={},colorBtnEls={};
     });
     cr.appendChild(btn);colorBtnEls[c.fur]=btn;
   });
+  APRONS.forEach(function(a){
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='swatch apronSwatch';btn.dataset.apron=a.col;
+    btn.style.background=a.col;btn.title=a.name;btn.setAttribute('aria-label',a.name);
+    btn.textContent='♥';
+    btn.addEventListener('click',function(){
+      if(myReady)return;
+      myPick.apron=a.col;beep(820,.07);onPickChange();
+    });
+    ar.appendChild(btn);apronBtnEls[a.col]=btn;
+  });
 })();
 function renderPickUI(){
   BREEDS.forEach(function(b){
@@ -2109,8 +2210,12 @@ function renderPickUI(){
   COLORS.forEach(function(c){
     colorBtnEls[c.fur].classList.toggle('sel',myPick.fur===c.fur);
   });
+  APRONS.forEach(function(a){
+    apronBtnEls[a.col].classList.toggle('sel',myApron()===a.col);
+  });
   drawPickCanvas(document.getElementById('previewCv'),myPick,myApron(),1.5,true);
-  document.getElementById('previewName').textContent=pickLabel(myPick);
+  document.getElementById('previewName').textContent=
+    pickLabel({breed:myPick.breed,fur:myPick.fur})+'・'+apronName(myApron());
   renderPeerBar();
 }
 function renderPeerBar(){
@@ -2119,8 +2224,8 @@ function renderPeerBar(){
   var p2=(onlineRole==='host')?peerPick:myPick;
   var r1=(onlineRole==='host')?myReady:peerReady;
   var r2=(onlineRole==='host')?peerReady:myReady;
-  drawPickCanvas(document.getElementById('p1Cv'),p1,'#ff8fab',.72,true);
-  drawPickCanvas(document.getElementById('p2Cv'),p2,'#5fb878',.72,true);
+  drawPickCanvas(document.getElementById('p1Cv'),p1,(p1&&validApron(p1.apron))||'#ff8fab',.72,true);
+  drawPickCanvas(document.getElementById('p2Cv'),p2,(p2&&validApron(p2.apron))||'#63c7a5',.72,true);
   document.getElementById('p1Desc').textContent=p1?pickLabel(p1):'等朋友加入…';
   document.getElementById('p2Desc').textContent=p2?pickLabel(p2):'等朋友加入…';
   document.getElementById('p1Ready').textContent=r1?'✓ 準備好了':'';
@@ -2133,7 +2238,7 @@ function onPickChange(){
   if(selMode==='online')sendPick('pick');
 }
 function sendPick(type){
-  if(conn&&conn.open)conn.send({type:type,ver:6,fur:myPick.fur,breed:myPick.breed,
+  if(conn&&conn.open)conn.send({type:type,ver:7,fur:myPick.fur,breed:myPick.breed,apron:myApron(),
     diff:(onlineRole==='host')?selDiff:undefined,
     map:(onlineRole==='host')?selMap:undefined});
 }
@@ -2190,13 +2295,15 @@ function openSelect(){
 function checkBothReady(){
   if(onlineRole!=='host'||!myReady||!peerReady||!peerPick)return;
   if(conn&&conn.open)conn.send({type:'start',diff:selDiff,map:selMap,
-    p1:{breed:myPick.breed,fur:myPick.fur},p2:{breed:peerPick.breed,fur:peerPick.fur}});
-  startGame([{breed:myPick.breed,fur:myPick.fur},{breed:peerPick.breed,fur:peerPick.fur}],selMap);
+    p1:{breed:myPick.breed,fur:myPick.fur,apron:myApron()},
+    p2:{breed:peerPick.breed,fur:peerPick.fur,apron:validApron(peerPick.apron)||'#63c7a5'}});
+  startGame([{breed:myPick.breed,fur:myPick.fur,apron:myApron()},
+    {breed:peerPick.breed,fur:peerPick.fur,apron:validApron(peerPick.apron)||'#63c7a5'}],selMap);
 }
 document.getElementById('continueBtn').addEventListener('click',function(){
   beep(880,.1);
   if(selMode==='solo'){
-    startGame([{breed:myPick.breed,fur:myPick.fur}],selMap);
+    startGame([{breed:myPick.breed,fur:myPick.fur,apron:myApron()}],selMap);
     return;
   }
   myReady=true;
@@ -2323,7 +2430,7 @@ document.getElementById('menuBtn').addEventListener('click',function(){
   disarmMenuBtn();
   if(onlineRole==='guest'){
     if(peerVer>=4&&conn&&conn.open){
-      conn.send({type:'homeReq',ver:6});
+      conn.send({type:'homeReq',ver:7});
       hint('👉 已通知房主，兩個人一起回遊戲介面換地圖…');
     }else toast('房主是舊版，請房主按「回遊戲介面」，或兩邊都重新整理更新');
     return;
@@ -2423,7 +2530,7 @@ function bindConn(c){
     }
     else if(msg.type==='pick'||msg.type==='ready'){
       /* 對方選的貓即時顯示在 P1／P2 格子裡 */
-      peerPick={breed:msg.breed||'tabby',fur:msg.fur||'#f5a65b'};
+      peerPick={breed:msg.breed||'tabby',fur:msg.fur||'#f5a65b',apron:validApron(msg.apron)};
       if(onlineRole==='guest'&&msg.diff){selDiff=msg.diff;setDiffUI();}
       if(onlineRole==='guest'&&msg.map&&MAPS[msg.map]){selMap=msg.map;setMapUI();applyMap(selMap);}
       if(msg.type==='ready'){
@@ -2573,7 +2680,7 @@ function attemptHost(){
       onlineStatus('朋友加入了！一起選貓咪 🎉');
       selMode='online';
       openSelect();
-      if(conn&&conn.open)conn.send({type:'hello',ver:6});
+      if(conn&&conn.open)conn.send({type:'hello',ver:7});
       sendPick('pick');
     });
   });
@@ -2643,7 +2750,7 @@ function attemptJoin(){
       onlineStatus('加入成功！你是 P2，一起選貓咪');
       selMode='online';
       openSelect();
-      if(conn&&conn.open)conn.send({type:'hello',ver:6});
+      if(conn&&conn.open)conn.send({type:'hello',ver:7});
       sendPick('pick');
       /* 控制通道通了才開快照通道：舊版房主會把第二條關掉，不影響加入 */
       if(peer&&onlineRole==='guest')
