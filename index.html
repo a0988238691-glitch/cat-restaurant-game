@@ -227,7 +227,7 @@
       <canvas id="coverCv" width="560" height="190" aria-label="貓咪廚師們"></canvas>
       <button class="big playBtn" id="playBtn" type="button">▶ 開始遊玩</button>
     </div>
-    <div class="verTag">v8</div>
+    <div class="verTag">v9</div>
   </div>
 
   <!-- ② 選模式 -->
@@ -440,6 +440,7 @@ var peerVer=1,snapSeq=0,lastSnapSeq=-1,lastSnapAt=0,snapTargets=null,predHoldUnt
    不會重複執行）。以前點按只送一次：只要那一包沒到房主、或房主切到背景讓 rAF 停掉，
    P2 自己畫面照樣預測走過去，卻永遠拿不到東西。 */
 var tapSeq=0,pendingTap=null,pendingTapTimer=null,lastTapSeqSeen=0,snapReqAt=0;
+var queuedGuestTap=null; /* 房主暫停/倒數中收到的 P2 點按先排隊，恢復後執行，不遺失 */
 /* 一局 4 分鐘：前 1 分鐘備料（沒有客人），之後客人才陸陸續續進來 */
 function newGame(diffKey,picks,mapId){
   picks=picks&&picks.length?picks:[{breed:'tabby',fur:'#f5a65b'}];
@@ -745,6 +746,7 @@ function arrive(c){
     }
     if(!g){toast('這桌還沒有客人');return;}
     if(g.sick){toast('客人拉肚子了，救護人員馬上就來');return;}
+    if(g.leaving){toast('這位客人已經要走了，來不及了');return;}
     if(h&&h.type==='water'){
       /* 菜還沒上、菜上了、正在吃都可以送水安撫；耐心幾乎滿又不是訂單需要的水，
          就先不消耗這杯，免得浪費 */
@@ -790,7 +792,7 @@ function updateHint(){
   else if(h.type==='raw')msg='拿著生'+ING[h.ing].name+'：點砧板切絲';
   else if(h.type==='chopped')msg=ING[h.ing].name+'絲切好了：點灶台煮';
   else if(h.type==='cooked')msg=h.burnt?'燒焦了！點垃圾桶丟掉重做，別給客人吃':('煮好了！可以點備餐桌先放著，或點盤子裝盤'+(h.sea?'':'、點右邊調味'));
-  else if(h.type==='plated')msg=h.sea?'裝盤調味都好了：點客人出餐！':'已裝盤：點右邊加調味，再點客人出餐';
+  else if(h.type==='plated')msg=h.burnt?'這盤燒焦了！點垃圾桶丟掉，給客人吃會拉肚子叫救護車':(h.sea?'裝盤調味都好了：點客人出餐！':'已裝盤：點右邊加調味，再點客人出餐');
   else if(h.type==='water')msg='拿著水：點客人送水，喝水會回耐心、安撫牠（菜還沒上也可以）';
   else if(h.type==='dirty')msg='拿著髒盤子：點洗碗槽';
   else if(h.type==='plate')msg='拿著空盤子：點放著煮好菜的備餐桌就能裝盤';
@@ -855,6 +857,12 @@ function tapAt(mx,my,forceIdx){
     if(c.hands&&c.hands.type==='coil')sendChef(c,mx,my,{kind:'placeCoil',x:mx,y:my});
     else sendChef(c,mx,my,null);
   }
+}
+function flushQueuedGuestTap(){
+  if(!queuedGuestTap||onlineRole!=='host')return;
+  if(!G||!G.running||G.paused||G.over)return;
+  var q=queuedGuestTap;queuedGuestTap=null;
+  tapAt(q.x,q.y,1);sendSnapshot(true);
 }
 /* P2 本地預測：點下去自己那隻貓立刻照同樣的路徑先走，不等房主回傳；
    真正的拿食材／切菜／出餐結果仍以房主快照為準（到達時不本地執行 arrive）。 */
@@ -1023,10 +1031,18 @@ function update(dt){
   });
   G.bugs=G.bugs.filter(function(b){
     var bt2=guestTables[b.table],gx=bt2?bt2.x:640,gy=bt2?(bt2.guest?bt2.guest.y:bt2.y-6):150;
-    var repelled=G.coils.some(function(co){return Math.hypot(co.x-b.x,co.y-b.y)<250;});
-    if(repelled){
-      b.x+=(b.x<640?-1:1)*300*dt;b.y-=90*dt;
-      if(b.x<-40||b.x>1320){G.bugsGone++;floater(Math.max(70,Math.min(1210,b.x)),90,'🦟💨 蚊子被趕跑了','#a8e6b0');return false;}
+    var nearCoil=null;
+    G.coils.forEach(function(co){if(Math.hypot(co.x-b.x,co.y-b.y)<250)nearCoil=co;});
+    if(nearCoil&&!b.flee){
+      /* 記住逃跑方向（遠離蚊香）：以前只往畫面邊緣推，推到蚊香範圍外就
+         又飛回來，在邊緣來回徘徊永遠趕不走、蚊子越積越多。 */
+      var fdx=b.x-nearCoil.x,fdy=b.y-nearCoil.y,fl=Math.hypot(fdx,fdy)||1;
+      b.flee={x:fdx/fl,y:fdy/fl-0.35};
+      var fl2=Math.hypot(b.flee.x,b.flee.y)||1;b.flee.x/=fl2;b.flee.y/=fl2;
+    }
+    if(b.flee){
+      b.x+=b.flee.x*320*dt;b.y+=b.flee.y*320*dt;
+      if(b.x<-40||b.x>1320||b.y<-40){G.bugsGone++;floater(Math.max(70,Math.min(1210,b.x)),90,'🦟💨 蚊子被趕跑了','#a8e6b0');return false;}
       return true;
     }
     b.ph+=dt*7;
@@ -1116,7 +1132,7 @@ function update(dt){
     }
     /* 踩到湯汁滑倒（拿拖把踩到會順手拖乾淨；剛漏的那隻 1.5 秒內不會滑） */
     for(var pdi=G.puddles.length-1;pdi>=0;pdi--){
-      var pud=G.puddles[pdi];pud.age+=dt;
+      var pud=G.puddles[pdi];if(ci===0)pud.age+=dt; /* 兩位廚師時不要計時兩倍 */
       if(Math.hypot(c.x-pud.x,c.y+30-pud.y)<pud.r+8){
         if(c.hands&&c.hands.type==='mop'){
           G.puddles.splice(pdi,1);floater(pud.x,pud.y-26,'✨ 拖乾淨了','#a8e6b0');ding();
@@ -1156,12 +1172,18 @@ function update(dt){
       if(Math.random()<dt*20)G.particles.push({x:c.x+24*c.face,y:c.y-16,
         vx:c.face*(120+Math.random()*90),vy:-30-Math.random()*40,t:0,life:.45,col:'#ffffff',r:4+Math.random()*4});
       if(c.act.t>=1.6){
-        if(fs){fs.fire=false;fs.fireT=0;}
-        G.fires++;c.act=null;ding();
-        /* 滅火器滅完火就直接用完：手上不再有，要用再去滅火器位置拿新的 */
-        if(c.hands&&c.hands.type==='ext')c.hands=null;
-        floater(c.x,c.y-92,'🧯 火滅了！滅火器用完了','#a8e6b0');
-        toast('🧯 火滅了！滅火器用完了，要用再去拿新的；燒焦的菜記得丟垃圾桶');updateHint();
+        c.act=null;
+        if(fs&&fs.fire){
+          fs.fire=false;fs.fireT=0;G.fires++;ding();
+          /* 滅火器滅完火就直接用完：手上不再有，要用再去滅火器位置拿新的 */
+          if(c.hands&&c.hands.type==='ext')c.hands=null;
+          floater(c.x,c.y-92,'🧯 火滅了！滅火器用完了','#a8e6b0');
+          toast('🧯 火滅了！滅火器用完了，要用再去拿新的；燒焦的菜記得丟垃圾桶');
+        }else{
+          /* 兩位廚師同時滅同一灶台：火已被另一位滅掉，這支滅火器沒用掉、保留 */
+          floater(c.x,c.y-92,'🧯 火已經滅了，滅火器留著','#a8e6b0');
+        }
+        updateHint();
       }
     }
     if(c.act&&c.act.kind==='mopping'){
@@ -2041,7 +2063,7 @@ function guestFrame(dt){
     if(g.sootheT>0)g.sootheT=Math.max(0,g.sootheT-dt);
     if(g.waterCd>0)g.waterCd=Math.max(0,g.waterCd-dt);
     if(g.eatT>0)g.eatT=Math.max(.01,g.eatT-dt);
-    else if(!g.leaving)g.patience=Math.max(0,g.patience-dt);
+    else if(!g.leaving&&!g.sick)g.patience=Math.max(0,g.patience-dt);
   });
   G.coils.forEach(function(co){co.t=Math.max(0,co.t-dt);});
   G.bugs.forEach(function(b){b.ph+=dt*7;});
@@ -2100,6 +2122,7 @@ function loop(ts){
     /* 朋友端不自己判定勝負／出餐，只把房主快照補間成連續畫面＋預測自己走路 */
     guestFrame(dt);
   }else if(G){
+    flushQueuedGuestTap();
     update(dt);
     if(onlineRole==='host'&&conn&&conn.open&&G.running){
       snapT-=dt;
@@ -2272,7 +2295,7 @@ function onPickChange(){
   if(selMode==='online')sendPick('pick');
 }
 function sendPick(type){
-  if(conn&&conn.open)conn.send({type:type,ver:8,fur:myPick.fur,breed:myPick.breed,apron:myApron(),
+  if(conn&&conn.open)conn.send({type:type,ver:9,fur:myPick.fur,breed:myPick.breed,apron:myApron(),
     diff:(onlineRole==='host')?selDiff:undefined,
     map:(onlineRole==='host')?selMap:undefined});
 }
@@ -2416,7 +2439,7 @@ function beginCountdown(){
     show('開店！',false);ding();meow();
     countdownHideTimer=setTimeout(function(){
       ov.hidden=true;countdownHideTimer=null;
-      if(G&&!G.over){G.running=true;syncHud();updateHint();}
+      if(G&&!G.over){G.running=true;syncHud();updateHint();flushQueuedGuestTap();}
     },600);
   },1000);
 }
@@ -2464,7 +2487,7 @@ document.getElementById('menuBtn').addEventListener('click',function(){
   disarmMenuBtn();
   if(onlineRole==='guest'){
     if(peerVer>=4&&conn&&conn.open){
-      conn.send({type:'homeReq',ver:8});
+      conn.send({type:'homeReq',ver:9});
       hint('👉 已通知房主，兩個人一起回遊戲介面換地圖…');
     }else toast('房主是舊版，請房主按「回遊戲介面」，或兩邊都重新整理更新');
     return;
@@ -2478,6 +2501,7 @@ document.getElementById('pauseBtn').addEventListener('click',function(){
   G.paused=!G.paused;
   this.textContent=G.paused?'▶ 繼續':'⏸ 暫停';
   if(onlineRole==='host')sendSnapshot(true);
+  if(!G.paused)flushQueuedGuestTap();
 });
 document.getElementById('chefBtn').addEventListener('click',function(){
   if(!G||!G.chefs.length)return;
@@ -2523,7 +2547,7 @@ function leaveOnline(){
   onlineRole=null;myChefIdx=0;roomCodeStr='';
   peerPick=null;myReady=false;peerReady=false;
   peerVer=1;snapSeq=0;lastSnapSeq=-1;lastSnapAt=0;snapTargets=null;predHoldUntil=0;seenToastSeq=0;
-  pendingTap=null;lastTapSeqSeen=0;snapReqAt=0;
+  pendingTap=null;lastTapSeqSeen=0;snapReqAt=0;queuedGuestTap=null;
   if(pendingTapTimer){clearInterval(pendingTapTimer);pendingTapTimer=null;}
   document.getElementById('roomCode').hidden=true;
   document.getElementById('roomHint').hidden=true;
@@ -2559,7 +2583,9 @@ function bindConn(c){
         if(msg.seq<=lastTapSeqSeen)return;
         lastTapSeqSeen=msg.seq;
       }
-      tapAt(msg.x,msg.y,1);
+      if(!G||!G.running||G.paused||G.over){
+        queuedGuestTap={x:msg.x,y:msg.y}; /* 暫停/倒數中：排隊，恢復後自動執行 */
+      }else tapAt(msg.x,msg.y,1);
       sendSnapshot(true); /* 立刻把 P2 新路徑/動作回傳，不等下一包 */
     }
     else if(msg.type==='pick'||msg.type==='ready'){
@@ -2597,9 +2623,12 @@ function bindConn(c){
     var wasGuest=onlineRole==='guest';
     var inGame=G&&G.running&&!G.over;
     if(snapConn){try{snapConn.close();}catch(e){}snapConn=null;}
-    conn=null;onlineRole=null;myChefIdx=0;
+    conn=null;
+    /* 房主遊戲進行中朋友斷線：保留房主身分與房間，朋友用同房號重加入可續局；
+       以前這裡把 onlineRole 清掉，重加入後 P2 的點按/快照全部被忽略。 */
+    if(wasGuest||!inGame){onlineRole=null;myChefIdx=0;}
     peerPick=null;myReady=false;peerReady=false;
-    peerVer=1;snapTargets=null;predHoldUntil=0;pendingTap=null;lastTapSeqSeen=0;
+    peerVer=1;snapTargets=null;predHoldUntil=0;pendingTap=null;lastTapSeqSeen=0;queuedGuestTap=null;
     if(wasGuest){
       toast('跟房主斷線了，回到選單');
       cancelCountdown();
@@ -2711,11 +2740,27 @@ function attemptHost(){
     c.on('open',function(){
       if(peer!==p||conn!==c)return;
       c._opened=true;
-      onlineStatus('朋友加入了！一起選貓咪 🎉');
-      selMode='online';
-      openSelect();
-      if(conn&&conn.open)conn.send({type:'hello',ver:8});
+      selMode='online';onlineRole='host';myChefIdx=0;
+      if(conn&&conn.open)conn.send({type:'hello',ver:9});
       sendPick('pick');
+      if(G&&G.chefs.length===2&&G.running&&!G.over){
+        /* 朋友斷線後用同房號重加入：直接續這一局，不回選貓、不重置進度。
+           稍等對方 hello/pick 到達確認版本，再送 start+快照讓 P2 跟上畫面。 */
+        onlineStatus('朋友重新加入了，繼續這一局 🎉');
+        toast('🎉 朋友重新加入了，繼續這一局');
+        showScreen(null);
+        document.getElementById('endOv').hidden=true;
+        setTimeout(function(){
+          if(conn!==c||!conn.open||!G||G.over)return;
+          conn.send({type:'start',diff:selDiff,map:curMap,
+            p1:{breed:G.chefs[0].breed,fur:G.chefs[0].fur,apron:G.chefs[0].col},
+            p2:{breed:G.chefs[1].breed,fur:G.chefs[1].fur,apron:G.chefs[1].col}});
+          setTimeout(function(){if(conn===c&&conn.open)sendSnapshot(true,true);},60);
+        },350);
+        return;
+      }
+      onlineStatus('朋友加入了！一起選貓咪 🎉');
+      openSelect();
     });
   });
   p.on('error',function(err){
@@ -2784,7 +2829,7 @@ function attemptJoin(){
       onlineStatus('加入成功！你是 P2，一起選貓咪');
       selMode='online';
       openSelect();
-      if(conn&&conn.open)conn.send({type:'hello',ver:8});
+      if(conn&&conn.open)conn.send({type:'hello',ver:9});
       sendPick('pick');
       /* 控制通道通了才開快照通道：舊版房主會把第二條關掉，不影響加入 */
       if(peer&&onlineRole==='guest')
